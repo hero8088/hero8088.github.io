@@ -1,98 +1,1771 @@
-
 <!DOCTYPE html>
-<html>
-<head lang="en">
- <meta charset="UTF-8">
-<style>
-  body, html, #main {
-      height: 98%;
-      width: 100%;
-      margin: 0;
-      padding: 0;
-  }
-	#scream {
-		display: none;
-	}
-</style>
- <script src="./jquery-2.2.4.min.js"></script>
-</head>
-<body>
-<img id="scream" width="500" height="500" src="./images/background.png" alt="The Scream">
-<canvas id="main" width="500" height="500" style="border: 1px solid red;">
-현재 브라우저에서 지원하지 않는 기능입니다.
-</canvas>
-<input type='color' id='myColor' value='#0000ff'>
-<button id="cls">clear</button>
- <script>
-  var iX, iY;
-  var bDraw = false;
-  
-  var canvas = document.getElementById("main");
-  var ctx = canvas.getContext("2d");
-  var bb = canvas.getBoundingClientRect();
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>전통 한국 벽걸이 달력 (2026년 11월 丙午年)</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('kr_wall_cal_theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) { /* 저장소 사용 불가 시 라이트 모드 */ }
+    })();
+  </script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Noto Serif KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
 
-$(document).ready(function(){
-  ctx.strokeStyle = "#0000ff"; // 초기색상
-  ctx.lineJoin = "round";    
-  ctx.lineWidth =2;             //선 두께
-
-  var img = document.getElementById("scream");
-  ctx.drawImage(img, 0, 0, window.innerWidth, window.innerHeight);
-
-	$('#cls').on('click', function(){
-    		// 컨텍스트 리셋
-    		ctx.beginPath();
-		ctx.drawImage(img, 0, 0, window.innerWidth, window.innerHeight);
-
-	});
-
-	$('#myColor').on('change', function(){
-    		  ctx.strokeStyle = $(this).val(); // 색상지정
-	});
-
-  function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+  <style>
+    :root {
+      --paper-bg: #f9f9f7;
+      --calendar-red: #c82323;
+      --calendar-blue: #154c96;
+      --calendar-black: #1b1b1b;
+      --header-tint: #b8c9c4;
+      --grid-border: #3a3a3a;
     }
 
-    window.addEventListener('resize', resizeCanvas, false);
-    resizeCanvas();
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #e5e4df;
+      color: var(--calendar-black);
+      margin: 0;
+      padding: 0;
+    }
 
+    /* 종이 질감의 달력 시트 */
+    .calendar-sheet {
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 0);
+      background-size: 16px 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+      border: 1px solid #d4d3ce;
+    }
 
-});
+    .big-month-num {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 900;
+      color: var(--calendar-red);
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+    }
 
-$('#main').on('touchstart mousedown', function(e){
-  var evt = (e.type.indexOf('touch') !== -1 ? e.originalEvent.touches[0] : e);
-  iX = evt.clientX - bb.left;
-  iY = evt.clientY - bb.top;
-  bDraw = true;
-  if(e.type.indexOf('touch') !== -1) e.preventDefault(); 
-});
+    .hanja-serif {
+      font-family: 'Noto Serif KR', serif;
+    }
 
-$('#main').on('touchmove mousemove', function(e){
-  if( bDraw )
-  {
-    var evt = (e.type.indexOf('touch') !== -1 ? e.originalEvent.touches[0] : e);
-    var iNewX = evt.clientX - bb.left;
-    var iNewY = evt.clientY - bb.top;
+    .day-number {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
 
-    ctx.beginPath();
-    ctx.moveTo( iX, iY );
-    ctx.lineTo( iNewX, iNewY );
-    ctx.closePath();
-    ctx.stroke();
+    /* 다음 달 윤곽선(속빈) 숫자 스타일 */
+    .hollow-number {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 900;
+      color: transparent;
+      -webkit-text-stroke: 1.2px #9ca3af;
+      line-height: 1.05;
+    }
 
-    iX = iNewX;
-    iY = iNewY;
-  }
-  if(e.type.indexOf('touch') !== -1) e.preventDefault(); 
-});
+    /* 달력 본문 격자 테두리 */
+    .cal-grid-table {
+      border-collapse: collapse;
+      width: 100%;
+      table-layout: fixed;
+    }
 
-$('#main').on('touchend mouseup', function(e){
-  bDraw = false;
-  if(e.type.indexOf('touch') !== -1) e.preventDefault(); 
-});
+    .cal-grid-table th,
+    .cal-grid-table td {
+      border: 1.2px solid var(--grid-border);
+    }
 
- </script>
+    .cal-header-row th {
+      background-color: var(--header-tint);
+      border-top: 1.8px solid #222;
+      border-bottom: 1.8px solid #222;
+    }
+
+    .text-cal-red {
+      color: var(--calendar-red);
+    }
+
+    .text-cal-blue {
+      color: var(--calendar-blue);
+    }
+
+    .text-cal-black {
+      color: var(--calendar-black);
+    }
+
+    /* 날짜 셀 호버 및 오늘 날짜 강조 */
+    .date-cell {
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .date-cell:hover {
+      background-color: rgba(184, 201, 196, 0.22);
+    }
+    .today-cell {
+      background: linear-gradient(180deg, rgba(204, 238, 232, 0.72) 0%, rgba(230, 246, 243, 0.55) 100%) !important;
+      box-shadow: inset 0 0 0 3px #0d8a7a !important;
+    }
+    .today-cell:hover {
+      background: linear-gradient(180deg, rgba(178, 228, 219, 0.8) 0%, rgba(210, 240, 234, 0.65) 100%) !important;
+    }
+    .today-badge {
+      background-color: #0d8a7a;
+      color: #ffffff;
+      font-weight: 800;
+      line-height: 1;
+      border-radius: 4px;
+      padding: 2px 5px;
+      box-shadow: 0 1px 2px rgba(13, 138, 122, 0.35);
+    }
+    .today-mini-day {
+      background-color: #0d8a7a !important;
+      color: #ffffff !important;
+      border-radius: 3px;
+      font-weight: 900 !important;
+    }
+
+    /* 좌우 미니 달력 클릭 인터랙션 */
+    .mini-cal-btn {
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .mini-cal-btn:hover {
+      background-color: rgba(184, 201, 196, 0.28);
+      border-color: #78716c;
+    }
+    .mini-cal-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* 상단 중앙 월 클릭 시 오늘(해당 연·월)로 복귀 */
+    .center-today-btn {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 2px 10px 4px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .center-today-btn:hover {
+      background-color: rgba(200, 35, 35, 0.08);
+    }
+    .center-today-btn:active {
+      transform: scale(0.985);
+    }
+
+    /* 좌측 사용자 일정 목록 (macOS 메모 앱 스타일) */
+    .notes-panel {
+      background: #f6f5f2;
+      border: 1px solid #d9d7d0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.10);
+    }
+    .notes-search {
+      background: rgba(0, 0, 0, 0.055);
+    }
+    .notes-search:focus-within {
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(225, 177, 44, 0.35);
+    }
+    .notes-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8a8780;
+      padding: 10px 10px 4px;
+      position: sticky;
+      top: 0;
+      background: #f6f5f2;
+      z-index: 1;
+    }
+    .notes-item {
+      position: relative;
+      padding: 8px 10px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .notes-item + .notes-item::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 0;
+      border-top: 1px solid #e3e1db;
+    }
+    .notes-item.is-past:not(.is-selected) .notes-item-title {
+      color: #7a776f;
+    }
+    .notes-item:hover {
+      background: rgba(0, 0, 0, 0.04);
+    }
+    .notes-item.is-selected {
+      background: #f5d567;
+    }
+    .notes-item.is-selected::before,
+    .notes-item.is-selected + .notes-item::before {
+      border-top-color: transparent;
+    }
+    .notes-item:focus-visible {
+      outline: 2px solid #e1b12c;
+      outline-offset: 1px;
+    }
+    .notes-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1c1b19;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .notes-item-meta {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: #6f6c66;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .notes-item-meta .notes-date {
+      color: #1c1b19;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    .notes-item.is-selected .notes-item-meta {
+      color: #4d4637;
+    }
+    .notes-tag {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+      margin-right: 4px;
+      vertical-align: 1px;
+    }
+    .notes-tag-holiday { background: #fde2e2; color: #b42323; }
+    .notes-tag-note { background: #e5e7eb; color: #44403c; }
+    .selected-cell {
+      box-shadow: inset 0 0 0 2.5px #e1b12c !important;
+      background-color: rgba(245, 213, 103, 0.22) !important;
+    }
+
+    /* ===== 다크 모드 (화면 전용, 인쇄는 항상 라이트) ===== */
+    @media screen {
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --paper-bg: #1f1e1c;
+        --calendar-red: #ff6b6b;
+        --calendar-blue: #7fa8ff;
+        --calendar-black: #ece9e2;
+        --header-tint: #2c3b38;
+        --grid-border: #57534c;
+      }
+      :root[data-theme="dark"] body { background-color: #121211; color: #ece9e2; }
+      :root[data-theme="dark"] .calendar-sheet {
+        background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+        border-color: #3a3834;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+      }
+      :root[data-theme="dark"] .cal-header-row th { border-top-color: #8f8a80; border-bottom-color: #8f8a80; }
+      :root[data-theme="dark"] .hollow-number { -webkit-text-stroke-color: #6f6a62; }
+      :root[data-theme="dark"] .date-cell:hover { background-color: rgba(184, 201, 196, 0.08); }
+      :root[data-theme="dark"] .today-cell { background: linear-gradient(180deg, rgba(13, 138, 122, 0.30) 0%, rgba(13, 138, 122, 0.16) 100%) !important; box-shadow: inset 0 0 0 3px #2bb3a0 !important; }
+      :root[data-theme="dark"] .today-cell:hover { background: linear-gradient(180deg, rgba(13, 138, 122, 0.40) 0%, rgba(13, 138, 122, 0.24) 100%) !important; }
+      :root[data-theme="dark"] .today-badge, :root[data-theme="dark"] .today-mini-day { background-color: #1a9e8c !important; }
+      :root[data-theme="dark"] .selected-cell { box-shadow: inset 0 0 0 2.5px #e1b12c !important; background-color: rgba(245, 213, 103, 0.12) !important; }
+      :root[data-theme="dark"] .mini-cal-btn:hover { background-color: rgba(184, 201, 196, 0.10); border-color: #8f8a80; }
+      :root[data-theme="dark"] .center-today-btn:hover { background-color: rgba(255, 107, 107, 0.10); }
+
+      /* 좌측 목록 */
+      :root[data-theme="dark"] .notes-panel { background: #1b1a18; border-color: #34322e; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+      :root[data-theme="dark"] .notes-section-title { background: #1b1a18; color: #8f8a80; }
+      :root[data-theme="dark"] .notes-search { background: rgba(255, 255, 255, 0.07); }
+      :root[data-theme="dark"] .notes-search:focus-within { background: #26251f; }
+      :root[data-theme="dark"] .notes-item:hover { background: rgba(255, 255, 255, 0.05); }
+      :root[data-theme="dark"] .notes-item + .notes-item::before { border-top-color: #2f2d29; }
+      :root[data-theme="dark"] .notes-item.is-selected { background: #8a6c12; }
+      :root[data-theme="dark"] .notes-item-title { color: #ece9e2; }
+      :root[data-theme="dark"] .notes-item-meta { color: #a39d92; }
+      :root[data-theme="dark"] .notes-item-meta .notes-date { color: #ece9e2; }
+      :root[data-theme="dark"] .notes-item.is-selected .notes-item-meta { color: #f3e3b0; }
+      :root[data-theme="dark"] .notes-item.is-past:not(.is-selected) .notes-item-title { color: #8f8a80; }
+      :root[data-theme="dark"] .notes-tag-holiday { background: rgba(255, 107, 107, 0.18); color: #ff9a9a; }
+      :root[data-theme="dark"] .notes-tag-note { background: #34322e; color: #cfcac0; }
+
+      /* Tailwind 색상 유틸리티 재정의 */
+      :root[data-theme="dark"] .text-stone-900,
+      :root[data-theme="dark"] .text-stone-800 { color: #ece9e2; }
+      :root[data-theme="dark"] .text-stone-700 { color: #cfcac0; }
+      :root[data-theme="dark"] .text-stone-600 { color: #b0aaa0; }
+      :root[data-theme="dark"] .text-stone-500 { color: #8f8a80; }
+      :root[data-theme="dark"] .text-stone-400 { color: #7a756c; }
+      :root[data-theme="dark"] .hover\:text-stone-700:hover { color: #ece9e2; }
+      :root[data-theme="dark"] .placeholder-stone-500::placeholder { color: #7a756c; }
+      :root[data-theme="dark"] .bg-white { background-color: #2a2926; }
+      :root[data-theme="dark"] .bg-white\/60 { background-color: rgba(42, 41, 38, 0.7); }
+      :root[data-theme="dark"] .bg-stone-50\/30,
+      :root[data-theme="dark"] .bg-stone-50\/40,
+      :root[data-theme="dark"] .bg-stone-50\/60 { background-color: rgba(255, 255, 255, 0.025); }
+      :root[data-theme="dark"] .bg-stone-100 { background-color: #34322e; }
+      :root[data-theme="dark"] .bg-stone-300 { background-color: #4a4741; }
+      :root[data-theme="dark"] .hover\:bg-stone-100:hover,
+      :root[data-theme="dark"] .hover\:bg-stone-200:hover { background-color: #3d3b36; }
+      :root[data-theme="dark"] .border-stone-100,
+      :root[data-theme="dark"] .border-stone-200,
+      :root[data-theme="dark"] .border-stone-300,
+      :root[data-theme="dark"] .border-stone-300\/70 { border-color: #3a3834; }
+      :root[data-theme="dark"] .border-stone-400 { border-color: #57534c; }
+      :root[data-theme="dark"] .border-stone-700 { border-color: #8f8a80; }
+      :root[data-theme="dark"] .bg-amber-100\/90 { background-color: rgba(161, 120, 22, 0.32); }
+      :root[data-theme="dark"] .border-amber-300 { border-color: #8a6a1f; }
+      :root[data-theme="dark"] .text-amber-950 { color: #ffe7a6; }
+      :root[data-theme="dark"] .text-amber-800 { color: #f2c96b; }
+      :root[data-theme="dark"] .bg-red-50 { background-color: rgba(255, 107, 107, 0.14); }
+      :root[data-theme="dark"] .hover\:bg-red-100:hover { background-color: rgba(255, 107, 107, 0.24); }
+      :root[data-theme="dark"] .text-red-700 { color: #ff9a9a; }
+      :root[data-theme="dark"] #toastMsg { background-color: #3d3b36; }
+      :root[data-theme="dark"] #memoModal textarea,
+      :root[data-theme="dark"] #memoModal input[type="text"] { background-color: #1f1e1c; color: #ece9e2; }
+    }
+
+    /* 일정 팝업 입력란·저장 버튼 (청록) */
+    .modal-input:focus {
+      border-color: #0d8a7a;
+      box-shadow: 0 0 0 2px rgba(13, 138, 122, 0.55);
+    }
+    .modal-save { background-color: #0d8a7a; }
+    .modal-save:hover { background-color: #0a6f62; }
+    :root[data-theme="dark"] .modal-input:focus {
+      border-color: #2bb3a0;
+      box-shadow: 0 0 0 2px rgba(43, 179, 160, 0.5);
+    }
+    :root[data-theme="dark"] .modal-save { background-color: #1a9e8c; }
+    :root[data-theme="dark"] .modal-save:hover { background-color: #22b5a1; }
+
+    /* 테마 전환 버튼 */
+    .theme-toggle .icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun { display: inline-block; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+    /* 인쇄용 스타일 */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print,
+      .today-badge {
+        display: none !important;
+      }
+      .today-cell,
+      .today-cell:hover {
+        background: var(--paper-bg) !important;
+        box-shadow: none !important;
+      }
+      .today-mini-day {
+        background-color: transparent !important;
+        color: inherit !important;
+        box-shadow: none !important;
+      }
+      .mini-cal-btn,
+      .mini-cal-btn:hover {
+        background-color: rgba(255, 255, 255, 0.6) !important;
+        border-color: #a8a29e !important;
+        transform: none !important;
+      }
+      .center-today-btn,
+      .center-today-btn:hover,
+      .center-today-btn:active {
+        background-color: transparent !important;
+        transform: none !important;
+      }
+      .calendar-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 8mm !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 sm:py-8 px-2 sm:px-6 flex flex-col items-center justify-center">
+  <div class="w-full max-w-[1280px] grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+  <!-- 좌측 사용자 일정 목록 (macOS 메모 앱 스타일) -->
+  <aside aria-label="사용자 일정 목록"
+         class="notes-panel order-2 lg:order-1 lg:col-span-4 xl:col-span-3 rounded-xl flex flex-col no-print lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]">
+    <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">사용자 일정</h2>
+        <span id="sidebarItemCountBadge"
+              class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-stone-600 border border-stone-300">0건</span>
+      </div>
+      <label class="notes-search mt-2 flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-stone-500 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="scheduleSearchInput" type="search" placeholder="검색"
+               class="w-full bg-transparent text-[13px] text-stone-800 placeholder-stone-500 focus:outline-none" />
+      </label>
+    </div>
+    <div id="userScheduleList" class="flex-1 overflow-y-auto px-1.5 pb-2 max-h-[420px] lg:max-h-none">
+      <!-- renderUserScheduleList()에서 동적 렌더링 -->
+    </div>
+  </aside>
+
+  <!-- 메인 달력 시트 -->
+  <main class="calendar-sheet order-1 lg:order-2 lg:col-span-8 xl:col-span-9 w-full p-4 sm:p-7 rounded-sm select-none">
+    <!-- 상단 벽걸이 고리 구멍 장식 -->
+    <div class="flex justify-center mb-1 no-print">
+      <div class="w-4 h-4 rounded-full bg-stone-300 border border-stone-400 shadow-inner" title="벽걸이 타공"></div>
+    </div>
+
+    <!-- 1. 상단 헤더 영역: 좌측 전월 미니달력 / 중앙 큰 월 & 간지 / 우측 익월 미니달력 -->
+    <header class="grid grid-cols-12 items-start gap-2 sm:gap-4 mb-3 sm:mb-4">
+      <!-- 좌측 이전 달 미니 달력 -->
+      <div class="col-span-3 sm:col-span-2">
+        <div id="prevMiniCalWrapper"
+             role="button"
+             tabindex="0"
+             title="이전 달로 이동"
+             aria-label="이전 달로 이동"
+             class="mini-cal-btn bg-white/60 border border-stone-400 p-1.5 sm:p-2 rounded-xs">
+          <div id="prevMiniCal"></div>
+        </div>
+      </div>
+
+      <!-- 중앙 큰 월 숫자 및 연도/영문/간지 -->
+      <div class="col-span-6 sm:col-span-8 flex flex-col items-center justify-center pt-0.5">
+        <div id="centerMonthBtn"
+             role="button"
+             tabindex="0"
+             title="오늘 달력으로 이동"
+             aria-label="오늘 달력으로 이동"
+             class="center-today-btn flex flex-col items-center justify-center select-none">
+          <div id="mainMonthNumber" class="big-month-num text-[76px] sm:text-[108px] md:text-[124px]">
+            11
+          </div>
+          <div class="mt-1 sm:mt-1.5 flex flex-wrap items-baseline justify-center gap-1.5 sm:gap-2 text-stone-900">
+            <span id="mainYearNum" class="text-base sm:text-xl md:text-2xl font-black tracking-tight">2026</span>
+            <span id="mainMonthEng" class="text-sm sm:text-lg md:text-xl font-extrabold tracking-widest uppercase">NOVEMBER</span>
+            <span id="mainYearGanji" class="hanja-serif text-base sm:text-xl md:text-2xl font-bold">丙午年</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측 다음 달 미니 달력 -->
+      <div class="col-span-3 sm:col-span-2">
+        <div id="nextMiniCalWrapper"
+             role="button"
+             tabindex="0"
+             title="다음 달로 이동"
+             aria-label="다음 달로 이동"
+             class="mini-cal-btn bg-white/60 border border-stone-400 p-1.5 sm:p-2 rounded-xs">
+          <div id="nextMiniCal"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 메인 달력 그리드 -->
+    <section class="w-full overflow-x-auto">
+      <table class="cal-grid-table">
+        <thead>
+          <tr class="cal-header-row">
+            <th class="py-1.5 sm:py-2 text-center">
+              <div class="hanja-serif text-base sm:text-xl font-black text-cal-red leading-none">日</div>
+              <div class="text-[8px] sm:text-[10px] font-extrabold text-cal-red tracking-wider mt-0.5">SUN</div>
+            </th>
+            <th class="py-1.5 sm:py-2 text-center">
+              <div class="hanja-serif text-base sm:text-xl font-black text-cal-black leading-none">月</div>
+              <div class="text-[8px] sm:text-[10px] font-extrabold text-cal-black tracking-wider mt-0.5">MON</div>
+            </th>
+            <th class="py-1.5 sm:py-2 text-center">
+              <div class="hanja-serif text-base sm:text-xl font-black text-cal-black leading-none">火</div>
+              <div class="text-[8px] sm:text-[10px] font-extrabold text-cal-black tracking-wider mt-0.5">TUE</div>
+            </th>
+            <th class="py-1.5 sm:py-2 text-center">
+              <div class="hanja-serif text-base sm:text-xl font-black text-cal-black leading-none">水</div>
+              <div class="text-[8px] sm:text-[10px] font-extrabold text-cal-black tracking-wider mt-0.5">WED</div>
+            </th>
+            <th class="py-1.5 sm:py-2 text-center">
+              <div class="hanja-serif text-base sm:text-xl font-black text-cal-black leading-none">木</div>
+              <div class="text-[8px] sm:text-[10px] font-extrabold text-cal-black tracking-wider mt-0.5">THU</div>
+            </th>
+            <th class="py-1.5 sm:py-2 text-center">
+              <div class="hanja-serif text-base sm:text-xl font-black text-cal-black leading-none">金</div>
+              <div class="text-[8px] sm:text-[10px] font-extrabold text-cal-black tracking-wider mt-0.5">FRI</div>
+            </th>
+            <th class="py-1.5 sm:py-2 text-center">
+              <div class="hanja-serif text-base sm:text-xl font-black text-cal-blue leading-none">土</div>
+              <div class="text-[8px] sm:text-[10px] font-extrabold text-cal-blue tracking-wider mt-0.5">SAT</div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="calendarBody">
+          <!-- 자바스크립트로 주간 행 렌더링 -->
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. 하단 사용자 일정 Export / Import 바 (기존 1~31 스트립 대체) -->
+    <section aria-label="사용자 입력 일정 내보내기 및 가져오기"
+             class="mt-3 sm:mt-4 pt-3 border-t-2 border-stone-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 no-print">
+      <div class="text-[11px] sm:text-xs text-stone-700">
+        <span class="font-bold text-stone-900">사용자 일정 백업·복원</span>
+        <span id="userScheduleSummary" class="ml-1.5 text-stone-500"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" type="button" aria-pressed="false" title="다크 모드로 전환"
+                class="theme-toggle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
+          <svg class="icon-moon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7z"/></svg>
+          <svg class="icon-sun w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>
+          <span id="themeToggleLabel">다크 모드</span>
+        </button>
+        <button id="exportUserDataBtn" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
+          사용자 일정 Export
+        </button>
+        <button id="importUserDataBtn" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-700 hover:bg-red-800 transition cursor-pointer">
+          사용자 일정 Import
+        </button>
+        <input id="importUserDataInput" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <!-- 일정/메모/커스텀공휴일 편집 모달 -->
+  <div id="memoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-stone-200">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold text-stone-900">날짜 일정 메모</h3>
+          <p id="modalSubtitle" class="text-xs text-stone-500 mt-0.5">입력한 내용은 브라우저에 저장됩니다.</p>
+        </div>
+        <button id="closeModalBtn" type="button" class="text-stone-400 hover:text-stone-700 text-xl leading-none px-1">&times;</button>
+      </div>
+      <div id="customHolidaySection" class="hidden">
+        <input id="customHolidayCheck" type="checkbox" />
+        <input id="customHolidayNameInput" type="text" />
+      </div>
+
+      <div class="mt-4">
+        <label for="memoInput" id="memoInputLabel" class="block text-xs font-semibold text-stone-700 mb-1.5">표시할 메모 내용 (줄바꿈 가능)</label>
+        <textarea id="memoInput" rows="8" placeholder="예: 가족 모임, 세금 납부, 병원 예약..." class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none"></textarea>
+      </div>
+
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="deleteMemoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">
+          메모 삭제
+        </button>
+        <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">
+          취소
+        </button>
+        <button id="saveMemoBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">
+          저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 알림 토스트 메시지 -->
+  <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg no-print">
+    저장되었습니다.
+  </div>
+
+  <script>
+    /**
+     * 1. 기본 달력 상수 및 내장 데이터 (Export 대상에서 제외됨)
+     */
+    const MONTH_NAMES_ENG = [
+      'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+      'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+    ];
+
+    const CHEONGAN_HANJA = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+    const JIJI_HANJA = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+    const CHEONGAN_KR = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+    const JIJI_KR = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+
+    // 2026년 11월 정밀 데이터
+    const EXACT_2026_11_DATA = {
+      1:  { lunar: '9.22', ganji: '신유', icon: 'sun' },
+      2:  { lunar: '9.23', ganji: '임술', icon: 'cloud' },
+      3:  { lunar: '9.24', ganji: '계해', label: '학생독립운동기념일' },
+      4:  { lunar: '9.25', ganji: '갑자', icon: 'leaf' },
+      5:  { lunar: '9.26', ganji: '을축', icon: 'sprout' },
+      6:  { lunar: '9.27', ganji: '병인', icon: 'wind' },
+      7:  { lunar: '9.28', ganji: '정묘', label: '입동', isSolarTerm: true },
+      8:  { lunar: '9.29', ganji: '무진', icon: 'sun' },
+      9:  { lunar: '10.1', ganji: '기사', label: '소방의 날' },
+      10: { lunar: '10.2', ganji: '경오', icon: 'cycle' },
+      11: { lunar: '10.3', ganji: '신미', label: '농업인의 날·보행자의 날' },
+      12: { lunar: '10.4', ganji: '임신', icon: 'cloud' },
+      13: { lunar: '10.5', ganji: '계유', icon: 'leaf' },
+      14: { lunar: '10.6', ganji: '갑술', icon: 'wave' },
+      15: { lunar: '10.7', ganji: '을해', icon: 'sprout' },
+      16: { lunar: '10.8', ganji: '병자', icon: 'wind' },
+      17: { lunar: '10.9', ganji: '정축', label: '순국선열의 날' },
+      18: { lunar: '10.10', ganji: '무인', icon: 'flower' },
+      19: { lunar: '10.11', ganji: '기묘', label: '아동학대예방의 날' },
+      20: { lunar: '10.12', ganji: '경진', icon: 'sun' },
+      21: { lunar: '10.13', ganji: '신사', icon: 'cloud' },
+      22: { lunar: '10.14', ganji: '임오', label: '소설', isSolarTerm: true },
+      23: { lunar: '10.15', ganji: '계미', icon: 'moon' },
+      24: { lunar: '10.16', ganji: '갑신', icon: 'leaf' },
+      25: { lunar: '10.17', ganji: '을유', icon: 'sprout' },
+      26: { lunar: '10.18', ganji: '병술', icon: 'wind' },
+      27: { lunar: '10.19', ganji: '정해', icon: 'flower' },
+      28: { lunar: '10.20', ganji: '무자', icon: 'wave' },
+      29: { lunar: '10.21', ganji: '기축', icon: 'sun' },
+      30: { lunar: '10.22', ganji: '경인', icon: 'cloud' }
+    };
+
+    // 고정 양력 국경일/공휴일/기념일
+    const SOLAR_EVENTS = {
+      '1-1':   { label: '신정', isHoliday: true },
+      '3-1':   { label: '삼일절', isHoliday: true },
+      '4-5':   { label: '식목일', isHoliday: false },
+      '5-1':   { label: '노동절', isHoliday: true },
+      '5-5':   { label: '어린이날', isHoliday: true },
+      '5-8':   { label: '어버이날', isHoliday: false },
+      '5-15':  { label: '스승의 날', isHoliday: false },
+      '6-6':   { label: '현충일', isHoliday: true },
+      '7-17':  { label: '제헌절', isHoliday: true },
+      '8-15':  { label: '광복절', isHoliday: true },
+      '10-1':  { label: '국군의 날', isHoliday: false },
+      '10-3':  { label: '개천절', isHoliday: true },
+      '10-9':  { label: '한글날', isHoliday: true },
+      '11-3':  { label: '학생독립운동기념일', isHoliday: false },
+      '11-9':  { label: '소방의 날', isHoliday: false },
+      '11-11': { label: '농업인의 날·보행자의 날', isHoliday: false },
+      '11-17': { label: '순국선열의 날', isHoliday: false },
+      '11-19': { label: '아동학대예방의 날', isHoliday: false },
+      '12-25': { label: '성탄절', isHoliday: true }
+    };
+
+    // 24절기 근사 양력 날짜
+    const SOLAR_TERMS = {
+      '1-5': '소한', '1-20': '대한',
+      '2-4': '입춘', '2-19': '우수',
+      '3-5': '경칩', '3-20': '춘분',
+      '4-5': '청명', '4-20': '곡우',
+      '5-5': '입하', '5-21': '소만',
+      '6-6': '망종', '6-21': '하지',
+      '7-7': '소서', '7-22': '대서',
+      '8-7': '입추', '8-23': '처서',
+      '9-7': '백로', '9-23': '추분',
+      '10-8': '한로', '10-23': '상강',
+      '11-7': '입동', '11-22': '소설',
+      '12-7': '대설', '12-22': '동지'
+    };
+
+    // 음력 명절 매핑
+    const LUNAR_FESTIVALS = {
+      '1-15': { label: '정월대보름', isHoliday: false },
+      '4-8':  { label: '부처님오신날', isHoliday: true },
+      '5-5':  { label: '단오', isHoliday: false },
+      '7-7':  { label: '칠석', isHoliday: false }
+    };
+
+    // 연도별 설날(구정)·추석 기준일
+    const MAJOR_LUNAR_HOLIDAY_ANCHORS = {
+      2025: { seollal: [2025, 1, 29], chuseok: [2025, 10, 6] },
+      2026: { seollal: [2026, 2, 17], chuseok: [2026, 9, 25] },
+      2027: { seollal: [2027, 2, 7],  chuseok: [2027, 9, 15] },
+      2028: { seollal: [2028, 1, 26], chuseok: [2028, 10, 3] },
+      2029: { seollal: [2029, 2, 13], chuseok: [2029, 9, 22] },
+      2030: { seollal: [2030, 2, 3],  chuseok: [2030, 9, 12] }
+    };
+
+    // 명시적 대체공휴일 맵 ("YYYY-MM-DD" -> 라벨)
+    const EXPLICIT_SUBSTITUTE_HOLIDAYS = {
+      '2026-03-02': '대체공휴일',
+      '2026-05-25': '대체공휴일',
+      '2026-08-17': '대체공휴일',
+      '2026-10-05': '대체공휴일',
+      '2027-02-09': '대체공휴일',
+      '2027-05-03': '대체공휴일',
+      '2027-07-19': '대체공휴일',
+      '2027-08-16': '대체공휴일',
+      '2027-10-04': '대체공휴일',
+      '2027-10-11': '대체공휴일',
+      '2027-12-27': '대체공휴일'
+    };
+
+    // 기본 세무/납부 안내 문구 (사용자가 직접 수정한 경우만 Export 대상에 포함)
+    const DEFAULT_TAX_NOTES = {
+      '2026-11': '10일 원천징수세액(법인세분) 납부\n30일 소득세 중간예납 납부',
+      'default': '10일 원천세 신고·납부\n매월 말일 주요 일정 확인'
+    };
+
+    // 수시 지정 공휴일(임시공휴일·선거일 등) 초기 테이블 ("YYYY-MM-DD" -> 명칭)
+    const INITIAL_CUSTOM_HOLIDAYS = {};
+
+    /**
+     * 2. 오늘 날짜 및 애플리케이션 상태
+     */
+    function getTodayDateString() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Seoul',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const y = parts.find((p) => p.type === 'year')?.value;
+        const m = parts.find((p) => p.type === 'month')?.value;
+        const d = parts.find((p) => p.type === 'day')?.value;
+        if (y && m && d) return `${y}-${m}-${d}`;
+      } catch (e) {
+        // Fallback 로컬 날짜
+      }
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    const TODAY_DATE_STR = getTodayDateString();
+    const [initY, initM] = TODAY_DATE_STR.split('-').map(Number);
+    const TODAY_YEAR = initY || 2026;
+    const TODAY_MONTH = initM || 11;
+
+    let currentYear = TODAY_YEAR;
+    let currentMonth = TODAY_MONTH;
+
+    // 사용자 입력 데이터 상태
+    let userMemos = {};          // { "YYYY-MM-DD": ["일정1", "일정2", ...] } (하루 여러 건)
+    let taxMemos = {};           // { "YYYY-MM": "사용자 수정 세무/하단 메모" }
+    let savedCustomHolidays = { ...INITIAL_CUSTOM_HOLIDAYS }; // { "YYYY-MM-DD": "커스텀 공휴일 명칭" }
+    let activeEditTarget = null;
+    let selectedScheduleKey = null;  // 좌측 목록에서 선택한 항목 ("YYYY-MM-DD#순번")
+    let selectedDateKey = null;      // 선택 항목의 날짜 (달력 칸 강조용)
+    let scheduleSearchText = '';
+
+    function formatDateKey(year, month, day) {
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function getDefaultTaxText(taxKey) {
+      return DEFAULT_TAX_NOTES[taxKey] !== undefined
+        ? DEFAULT_TAX_NOTES[taxKey]
+        : DEFAULT_TAX_NOTES['default'];
+    }
+
+    // 이전 버전(문자열 1건)과 새 버전(배열 여러 건) 모두 배열로 정규화
+    function normalizeMemoList(v) {
+      const arr = Array.isArray(v) ? v : (typeof v === 'string' ? [v] : []);
+      return arr
+        .filter((t) => typeof t === 'string')
+        .map((t) => t.trim())
+        .filter(Boolean);
+    }
+
+    function sanitizeUserData() {
+      const cleanMemos = {};
+      Object.entries(userMemos || {}).forEach(([k, v]) => {
+        const list = normalizeMemoList(v);
+        if (list.length) cleanMemos[k] = list;
+      });
+      userMemos = cleanMemos;
+
+      const cleanHolidays = {};
+      Object.entries(savedCustomHolidays || {}).forEach(([k, v]) => {
+        if (typeof v === 'string' && v.trim()) cleanHolidays[k] = v.trim();
+      });
+      savedCustomHolidays = cleanHolidays;
+
+      // 기본 안내 문구와 동일하지 않고 실제로 사용자가 수정한 값만 유지
+      const cleanTax = {};
+      Object.entries(taxMemos || {}).forEach(([k, v]) => {
+        if (typeof v === 'string') {
+          const trimmed = v.trim();
+          if (trimmed && trimmed !== getDefaultTaxText(k).trim()) {
+            cleanTax[k] = trimmed;
+          }
+        }
+      });
+      taxMemos = cleanTax;
+    }
+
+    function loadStoredData() {
+      try {
+        const savedMemos = localStorage.getItem('kr_wall_cal_memos_v1');
+        const savedTax = localStorage.getItem('kr_wall_cal_tax_v1');
+        const savedHolidays = localStorage.getItem('kr_wall_cal_custom_holidays_v1');
+        if (savedMemos !== null) userMemos = JSON.parse(savedMemos) || {};
+        if (savedTax !== null) taxMemos = JSON.parse(savedTax) || {};
+        if (savedHolidays !== null) {
+          savedCustomHolidays = JSON.parse(savedHolidays) || {};
+        } else {
+          savedCustomHolidays = { ...INITIAL_CUSTOM_HOLIDAYS };
+        }
+        sanitizeUserData();
+      } catch (e) {
+        console.warn('저장된 데이터를 불러오는 중 오류 발생:', e);
+      }
+    }
+
+    function saveStoredData() {
+      try {
+        sanitizeUserData();
+        localStorage.setItem('kr_wall_cal_memos_v1', JSON.stringify(userMemos));
+        localStorage.setItem('kr_wall_cal_tax_v1', JSON.stringify(taxMemos));
+        localStorage.setItem('kr_wall_cal_custom_holidays_v1', JSON.stringify(savedCustomHolidays));
+      } catch (e) {
+        console.warn('데이터 저장 중 오류 발생:', e);
+      }
+    }
+
+    function getCustomHolidayName(dateKey) {
+      return savedCustomHolidays[dateKey] || '';
+    }
+
+    /**
+     * 3. 간지 / 음력 / 명절 / 대체공휴일 계산 로직
+     */
+    function getYearGanjiHanja(year) {
+      const idx = ((year - 4) % 60 + 60) % 60;
+      return `${CHEONGAN_HANJA[idx % 10]}${JIJI_HANJA[idx % 12]}年`;
+    }
+
+    function getDayGanjiKr(year, month, day) {
+      const baseUtc = Date.UTC(2026, 10, 1);
+      const targetUtc = Date.UTC(year, month - 1, day);
+      const diffDays = Math.round((targetUtc - baseUtc) / 86400000);
+      const idx = ((57 + diffDays) % 60 + 60) % 60;
+      return `${CHEONGAN_KR[idx % 10]}${JIJI_KR[idx % 12]}`;
+    }
+
+    function getLunarInfo(year, month, day) {
+      if (year === 2026 && month === 11 && EXACT_2026_11_DATA[day]) {
+        return EXACT_2026_11_DATA[day].lunar;
+      }
+      try {
+        const d = new Date(year, month - 1, day, 12, 0, 0);
+        const formatter = new Intl.DateTimeFormat('ko-KR-u-ca-chinese', {
+          month: 'numeric',
+          day: 'numeric'
+        });
+        const parts = formatter.formatToParts(d);
+        let mPart = '';
+        let dPart = '';
+        for (const p of parts) {
+          if (p.type === 'month') mPart = p.value.replace(/[^0-9]/g, '');
+          if (p.type === 'day') dPart = p.value.replace(/[^0-9]/g, '');
+        }
+        if (mPart && dPart) {
+          return `${mPart}.${dPart}`;
+        }
+      } catch (e) {
+        // Fallback
+      }
+      const approxDay = ((day + 20) % 30) + 1;
+      const approxMonth = month === 1 ? 12 : month - 1;
+      return `${approxMonth}.${approxDay}`;
+    }
+
+    function getLunarDetail(year, month, day) {
+      try {
+        const d = new Date(year, month - 1, day, 12, 0, 0);
+        const formatter = new Intl.DateTimeFormat('ko-KR-u-ca-chinese', {
+          month: 'numeric',
+          day: 'numeric'
+        });
+        const parts = formatter.formatToParts(d);
+        let mPart = '';
+        let dPart = '';
+        let isLeap = false;
+        for (const p of parts) {
+          if (p.type === 'month') {
+            mPart = p.value.replace(/[^0-9]/g, '');
+            if (p.value.includes('윤') || p.value.toLowerCase().includes('bis')) {
+              isLeap = true;
+            }
+          }
+          if (p.type === 'day') dPart = p.value.replace(/[^0-9]/g, '');
+          if (p.type === 'relatedYear' && p.value.includes('윤')) {
+            isLeap = true;
+          }
+        }
+        if (mPart && dPart) {
+          return { lunarMonth: Number(mPart), lunarDay: Number(dPart), isLeap };
+        }
+      } catch (e) {
+        // Fallback
+      }
+      const fallbackStr = getLunarInfo(year, month, day);
+      const [fm, fd] = fallbackStr.split('.').map(Number);
+      return { lunarMonth: fm || 1, lunarDay: fd || 1, isLeap: false };
+    }
+
+    function diffDaysUtc(y1, m1, d1, y2, m2, d2) {
+      return Math.round((Date.UTC(y1, m1 - 1, d1) - Date.UTC(y2, m2 - 1, d2)) / 86400000);
+    }
+
+    function getHolidayAndFestivalInfo(year, month, day) {
+      const dateKey = formatDateKey(year, month, day);
+
+      if (EXPLICIT_SUBSTITUTE_HOLIDAYS[dateKey]) {
+        return {
+          label: EXPLICIT_SUBSTITUTE_HOLIDAYS[dateKey],
+          isHoliday: true,
+          title: `${EXPLICIT_SUBSTITUTE_HOLIDAYS[dateKey]} (${dateKey})`
+        };
+      }
+
+      const lunar = getLunarDetail(year, month, day);
+      const anchor = MAJOR_LUNAR_HOLIDAY_ANCHORS[year];
+
+      // 설날(구정) 3일 연휴
+      if (anchor && anchor.seollal) {
+        const [sy, sm, sd] = anchor.seollal;
+        const deltaSeollal = diffDaysUtc(year, month, day, sy, sm, sd);
+        if (deltaSeollal === -1) return { label: '설날연휴', isHoliday: true, title: '설날연휴 (구정 전날)' };
+        if (deltaSeollal === 0) return { label: '설날(구정)', isHoliday: true, title: '설날 · 구정 (음력 1월 1일)' };
+        if (deltaSeollal === 1) return { label: '설날연휴', isHoliday: true, title: '설날연휴 (구정 다음날)' };
+      } else if (!lunar.isLeap) {
+        if (lunar.lunarMonth === 1 && lunar.lunarDay === 1) return { label: '설날(구정)', isHoliday: true, title: '설날 · 구정 (음력 1월 1일)' };
+        if (lunar.lunarMonth === 1 && lunar.lunarDay === 2) return { label: '설날연휴', isHoliday: true, title: '설날연휴 (음력 1월 2일)' };
+        const nd = new Date(year, month - 1, day + 1);
+        const tomorrowLunar = getLunarDetail(nd.getFullYear(), nd.getMonth() + 1, nd.getDate());
+        if (!tomorrowLunar.isLeap && tomorrowLunar.lunarMonth === 1 && tomorrowLunar.lunarDay === 1) {
+          return { label: '설날연휴', isHoliday: true, title: '설날연휴 (구정 전날)' };
+        }
+      }
+
+      // 추석 3일 연휴
+      if (anchor && anchor.chuseok) {
+        const [cy, cm, cd] = anchor.chuseok;
+        const deltaChuseok = diffDaysUtc(year, month, day, cy, cm, cd);
+        if (deltaChuseok === -1) return { label: '추석연휴', isHoliday: true, title: '추석연휴 (음력 8월 14일)' };
+        if (deltaChuseok === 0) return { label: '추석', isHoliday: true, title: '추석 (음력 8월 15일)' };
+        if (deltaChuseok === 1) return { label: '추석연휴', isHoliday: true, title: '추석연휴 (음력 8월 16일)' };
+      } else if (!lunar.isLeap && lunar.lunarMonth === 8) {
+        if (lunar.lunarDay === 14) return { label: '추석연휴', isHoliday: true, title: '추석연휴 (음력 8월 14일)' };
+        if (lunar.lunarDay === 15) return { label: '추석', isHoliday: true, title: '추석 (음력 8월 15일)' };
+        if (lunar.lunarDay === 16) return { label: '추석연휴', isHoliday: true, title: '추석연휴 (음력 8월 16일)' };
+      }
+
+      // 기타 음력 명절
+      if (!lunar.isLeap) {
+        const festivalKey = `${lunar.lunarMonth}-${lunar.lunarDay}`;
+        if (LUNAR_FESTIVALS[festivalKey]) {
+          const fest = LUNAR_FESTIVALS[festivalKey];
+          return {
+            label: fest.label,
+            isHoliday: fest.isHoliday,
+            title: `${fest.label} (음력 ${lunar.lunarMonth}.${lunar.lunarDay})`
+          };
+        }
+      }
+
+      // 일반 대체공휴일 규칙
+      const dow = new Date(year, month - 1, day).getDay();
+      if (dow >= 1 && dow <= 5) {
+        for (let back = 1; back <= 3; back++) {
+          const prevDate = new Date(year, month - 1, day - back);
+          const py = prevDate.getFullYear();
+          const pm = prevDate.getMonth() + 1;
+          const pd = prevDate.getDate();
+          const pKey = `${pm}-${pd}`;
+          const pDow = prevDate.getDay();
+
+          const baseSolar = SOLAR_EVENTS[pKey];
+          const isTargetHoliday = Boolean(baseSolar && baseSolar.isHoliday);
+          if (!isTargetHoliday) continue;
+
+          if (back === 1 && (pDow === 0 || pDow === 6)) {
+            return {
+              label: '대체공휴일',
+              isHoliday: true,
+              title: `${baseSolar.label} 대체공휴일`
+            };
+          }
+          if (back === 2 && pDow === 6) {
+            const sunDate = new Date(py, pm - 1, pd + 1);
+            if (sunDate.getFullYear() === year && sunDate.getMonth() + 1 === month && sunDate.getDate() === day - 1) {
+              return {
+                label: '대체공휴일',
+                isHoliday: true,
+                title: `${baseSolar.label} 대체공휴일`
+              };
+            }
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function getTraditionalMiniIcon(type) {
+      const icons = {
+        sun: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>`,
+        cloud: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4.5 12h7a2.5 2.5 0 0 0 .4-4.97A3.5 3.5 0 0 0 5.2 6.2 2.8 2.8 0 0 0 4.5 12z"/></svg>`,
+        leaf: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M13 3C7 3 3 7 3 13c6 0 10-4 10-10z"/><path d="M3 13l6-6"/></svg>`,
+        sprout: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 14V7"/><path d="M8 9C8 6 5 4 3 5c0 3 2 4 5 4z"/><path d="M8 7c0-3 3-5 5-4 0 3-2 4-5 4z"/></svg>`,
+        wind: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 6h8.5a1.5 1.5 0 1 0-1.5-1.5"/><path d="M2 9.5h10.5a1.5 1.5 0 1 1-1.5 1.5"/><path d="M3 12.5h5"/></svg>`,
+        cycle: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12.5 6A5 5 0 0 0 4 4.5L2.5 6"/><path d="M3.5 10A5 5 0 0 0 12 11.5l1.5-1.5"/></svg>`,
+        wave: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 6c2-1.5 4-1.5 6 0s4 1.5 6 0"/><path d="M2 10c2-1.5 4-1.5 6 0s4 1.5 6 0"/></svg>`,
+        flower: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2"/><circle cx="8" cy="4" r="1.5"/><circle cx="8" cy="12" r="1.5"/><circle cx="4" cy="8" r="1.5"/><circle cx="12" cy="8" r="1.5"/></svg>`,
+        moon: `<svg class="w-3 h-3 inline-block text-stone-700" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="4.5"/></svg>`
+      };
+      return icons[type] || icons.sun;
+    }
+
+    /**
+     * 4. 미니 달력 및 메인 달력 렌더링
+     */
+    function renderMiniCalendar(containerId, targetYear, targetMonth) {
+      const container = document.getElementById(containerId);
+      const firstDay = new Date(targetYear, targetMonth - 1, 1).getDay();
+      const daysInMonth = new Date(targetYear, targetMonth, 0).getDate();
+
+      const hanjaDays = ['日', '月', '火', '水', '木', '金', '土'];
+      let html = `
+        <div class="text-center font-black text-cal-red text-sm sm:text-base leading-none mb-1">
+          ${targetMonth}
+        </div>
+        <table class="w-full text-center border-collapse text-[9px] sm:text-[10px] leading-tight">
+          <thead>
+            <tr class="border-b border-stone-400">
+              ${hanjaDays.map((d, i) => {
+                const color = i === 0 ? 'text-cal-red' : (i === 6 ? 'text-cal-blue' : 'text-stone-800');
+                return `<th class="py-0.5 font-bold hanja-serif ${color}">${d}</th>`;
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      let dayCounter = 1;
+      for (let row = 0; row < 6; row++) {
+        if (dayCounter > daysInMonth) break;
+        html += '<tr>';
+        for (let col = 0; col < 7; col++) {
+          if ((row === 0 && col < firstDay) || dayCounter > daysInMonth) {
+            html += '<td class="py-0.2"></td>';
+          } else {
+            const fullKey = formatDateKey(targetYear, targetMonth, dayCounter);
+            const mdKey = `${targetMonth}-${dayCounter}`;
+            const festivalInfo = getHolidayAndFestivalInfo(targetYear, targetMonth, dayCounter);
+            const customHoliday = getCustomHolidayName(fullKey);
+            const isHoliday = Boolean(SOLAR_EVENTS[mdKey]?.isHoliday || festivalInfo?.isHoliday || customHoliday);
+            const isTodayMini = (fullKey === TODAY_DATE_STR);
+
+            let colorClass = 'text-stone-800';
+            if (col === 0 || isHoliday) colorClass = 'text-cal-red font-bold';
+            else if (col === 6) colorClass = 'text-cal-blue font-bold';
+
+            const todayClass = isTodayMini ? 'today-mini-day' : '';
+            html += `<td class="py-[1px] font-semibold ${colorClass} ${todayClass}">${dayCounter}</td>`;
+            dayCounter++;
+          }
+        }
+        html += '</tr>';
+      }
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function updateUserScheduleSummary() {
+      sanitizeUserData();
+      const memoCount = Object.values(userMemos).reduce((n, list) => n + list.length, 0);
+      const holidayCount = Object.keys(savedCustomHolidays).length;
+      const taxCount = Object.keys(taxMemos).length;
+      const summaryEl = document.getElementById('userScheduleSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `메모 ${memoCount}건 · 커스텀 공휴일 ${holidayCount}건`;
+      }
+    }
+
+    function renderCalendar() {
+      document.getElementById('mainMonthNumber').textContent = currentMonth;
+      document.getElementById('mainYearNum').textContent = currentYear;
+      document.getElementById('mainMonthEng').textContent = MONTH_NAMES_ENG[currentMonth - 1];
+      document.getElementById('mainYearGanji').textContent = getYearGanjiHanja(currentYear);
+
+      const centerBtn = document.getElementById('centerMonthBtn');
+      if (centerBtn) {
+        const todayJumpLabel = `오늘(${TODAY_YEAR}년 ${TODAY_MONTH}월)로 이동`;
+        centerBtn.setAttribute('title', todayJumpLabel);
+        centerBtn.setAttribute('aria-label', todayJumpLabel);
+      }
+
+      const prevYear = currentMonth === 1 ? currentYear - 1 : currentYear;
+      const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
+      const nextYear = currentMonth === 12 ? currentYear + 1 : currentYear;
+      const nextMonth = currentMonth === 12 ? 1 : currentMonth + 1;
+
+      renderMiniCalendar('prevMiniCal', prevYear, prevMonth);
+      renderMiniCalendar('nextMiniCal', nextYear, nextMonth);
+
+      const firstDayOfWeek = new Date(currentYear, currentMonth - 1, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+      const totalCellsNeeded = firstDayOfWeek + daysInMonth;
+      const totalRows = Math.ceil(totalCellsNeeded / 7);
+      const totalSlots = totalRows * 7;
+
+      const tbody = document.getElementById('calendarBody');
+      let rowsHtml = '';
+      let nextMonthTrailingDay = 1;
+
+      for (let r = 0; r < totalRows; r++) {
+        rowsHtml += '<tr>';
+        for (let c = 0; c < 7; c++) {
+          const slotIndex = r * 7 + c;
+          const dayNum = slotIndex - firstDayOfWeek + 1;
+
+          if (dayNum < 1) {
+            rowsHtml += `<td class="h-20 sm:h-28 p-1.5 align-top bg-stone-50/40"></td>`;
+          } else if (dayNum <= daysInMonth) {
+            const dateKey = formatDateKey(currentYear, currentMonth, dayNum);
+            const mdKey = `${currentMonth}-${dayNum}`;
+            const isToday = (dateKey === TODAY_DATE_STR);
+            const isExact2026Nov = (currentYear === 2026 && currentMonth === 11);
+            const exactInfo = isExact2026Nov ? EXACT_2026_11_DATA[dayNum] : null;
+
+            const lunarStr = exactInfo ? exactInfo.lunar : getLunarInfo(currentYear, currentMonth, dayNum);
+            const ganjiStr = exactInfo ? exactInfo.ganji : getDayGanjiKr(currentYear, currentMonth, dayNum);
+            const solarEvent = SOLAR_EVENTS[mdKey];
+            const solarTerm = SOLAR_TERMS[mdKey];
+            const festivalInfo = getHolidayAndFestivalInfo(currentYear, currentMonth, dayNum);
+            const customHoliday = getCustomHolidayName(dateKey);
+
+            const isHoliday = Boolean(solarEvent?.isHoliday || festivalInfo?.isHoliday || customHoliday);
+            let numColorClass = 'text-cal-black';
+            if (c === 0 || isHoliday) numColorClass = 'text-cal-red';
+            else if (c === 6) numColorClass = 'text-cal-blue';
+
+            const eventLabel = customHoliday || festivalInfo?.label || exactInfo?.label || solarEvent?.label || solarTerm || '';
+            const eventTitle = customHoliday ? `${customHoliday} (커스텀 공휴일)` : (festivalInfo?.title || eventLabel);
+            const iconTypes = ['sun', 'cloud', 'leaf', 'sprout', 'wind', 'cycle', 'wave', 'flower', 'moon'];
+            const miniIconType = exactInfo?.icon || iconTypes[(dayNum + currentMonth) % iconTypes.length];
+            const dayMemos = userMemos[dateKey] || [];
+            const firstLine = (t) => t.split('\n')[0];
+            const shownMemos = dayMemos.slice(0, 2);
+            const moreCount = dayMemos.length - shownMemos.length;
+
+            rowsHtml += `
+              <td data-date-key="${dateKey}" data-day-label="${currentYear}년 ${currentMonth}월 ${dayNum}일 (음력 ${lunarStr} · ${ganjiStr}일)"
+                  class="date-cell cursor-pointer h-20 sm:h-28 p-1 sm:p-1.5 align-top relative group ${isToday ? 'today-cell' : ''} ${selectedDateKey === dateKey ? 'selected-cell' : ''}">
+                <div class="flex flex-col items-center justify-between h-full relative">
+                  ${isToday ? `<span class="today-badge text-[9px] sm:text-[10px] absolute top-0 right-0">오늘</span>` : ''}
+
+                  <div class="day-number text-2xl sm:text-4xl md:text-[42px] mt-0.5 ${numColorClass}">
+                    ${dayNum}
+                  </div>
+
+                  <div class="w-full text-center mt-0.5 leading-tight">
+                    ${
+                      eventLabel
+                        ? `<div class="text-[8.5px] sm:text-[10.5px] font-extrabold tracking-tighter leading-tight px-0.5 break-keep ${isHoliday ? 'text-cal-red' : 'text-stone-900'}" title="${eventTitle}">
+                             ${eventLabel}
+                           </div>`
+                        : `<div class="flex items-center justify-center gap-0.5 sm:gap-1 text-[9px] sm:text-[11px] text-stone-800">
+                             <span class="hidden sm:inline-flex">${getTraditionalMiniIcon(miniIconType)}</span>
+                             <span class="font-bold tracking-tight">${lunarStr}</span>
+                             <span class="text-[8px] sm:text-[10px] text-stone-600">${ganjiStr}</span>
+                           </div>`
+                    }
+
+                    ${
+                      dayMemos.length
+                        ? `${shownMemos.map((m) => `<div class="mt-0.5 px-1 py-0.5 rounded bg-amber-100/90 border border-amber-300 text-[9px] sm:text-[10px] font-semibold text-amber-950 truncate" title="${escapeHtml(m)}">${escapeHtml(firstLine(m))}</div>`).join('')}${moreCount > 0 ? `<div class="mt-0.5 text-[9px] sm:text-[10px] font-bold text-amber-800">+${moreCount}건 더</div>` : ''}`
+                        : `<div class="hidden group-hover:block text-[9px] text-stone-400 mt-0.5 no-print">+ 메모</div>`
+                    }
+                  </div>
+                </div>
+              </td>
+            `;
+          } else {
+            const isLastCell = (slotIndex === totalSlots - 1);
+            const taxKey = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+            const taxText = taxMemos[taxKey] !== undefined
+              ? taxMemos[taxKey]
+              : getDefaultTaxText(taxKey);
+
+            // 우측 하단 세무 안내 칸은 사용하지 않음 (다음 달 날짜로 표시)
+            if (false && isLastCell && nextMonthTrailingDay > 1) {
+              rowsHtml += `
+                <td id="taxNoteCell" data-tax-key="${taxKey}"
+                    class="date-cell cursor-pointer h-20 sm:h-28 p-1.5 sm:p-2 align-middle bg-stone-50/60 ${selectedScheduleKey === 'tax:' + taxKey ? 'selected-cell' : ''}">
+                  <div class="text-[8.5px] sm:text-[10.5px] leading-snug text-stone-800 font-medium whitespace-pre-line break-keep">
+                    ${taxText}
+                  </div>
+                </td>
+              `;
+            } else {
+              rowsHtml += `
+                <td class="h-20 sm:h-28 p-1.5 sm:p-2 align-top bg-stone-50/30">
+                  <div class="flex flex-col items-center justify-between h-full">
+                    <div class="hollow-number text-2xl sm:text-4xl mt-0.5">
+                      ${nextMonthTrailingDay}
+                    </div>
+                    <div class="w-4/5 border-b border-stone-400 mb-1"></div>
+                  </div>
+                </td>
+              `;
+            }
+            nextMonthTrailingDay++;
+          }
+        }
+        rowsHtml += '</tr>';
+      }
+
+      tbody.innerHTML = rowsHtml;
+
+      document.querySelectorAll('[data-date-key]').forEach((cell) => {
+        cell.addEventListener('click', () => {
+          const dateKey = cell.getAttribute('data-date-key');
+          const dayLabel = cell.getAttribute('data-day-label');
+          const currentHoliday = getCustomHolidayName(dateKey);
+          openMemoModal({
+            type: 'date',
+            key: dateKey,
+            title: `${dayLabel}`,
+            subtitle: '입력한 일정의 수정·삭제는 왼쪽 목록에서 할 수 있습니다.',
+            isCustomHoliday: Boolean(currentHoliday),
+            customHolidayName: currentHoliday
+          });
+        });
+      });
+
+      const taxCell = document.getElementById('taxNoteCell');
+      if (taxCell) {
+        taxCell.addEventListener('click', () => {
+          const taxKey = taxCell.getAttribute('data-tax-key');
+          openMemoModal({
+            type: 'tax',
+            key: taxKey,
+            title: `${currentYear}년 ${currentMonth}월 우측 하단 안내 문구`,
+            subtitle: '세무 납부 일정이나 월간 공지 문구를 자유롭게 수정할 수 있습니다.',
+            value: taxMemos[taxKey] !== undefined ? taxMemos[taxKey] : getDefaultTaxText(taxKey)
+          });
+        });
+      }
+
+      updateUserScheduleSummary();
+      renderUserScheduleList();
+    }
+
+    /**
+     * 4-1. 좌측 사용자 일정 목록 (macOS 메모 앱 스타일)
+     */
+    const WEEKDAY_KR = ['일', '월', '화', '수', '목', '금', '토'];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function collectScheduleItems() {
+      sanitizeUserData();
+      const items = [];
+      const dateKeys = new Set([...Object.keys(userMemos), ...Object.keys(savedCustomHolidays)]);
+      dateKeys.forEach((dateKey) => {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        if (!y || !m || !d) return;
+        const memos = userMemos[dateKey] || [];
+        const holiday = savedCustomHolidays[dateKey] || '';
+        const dateLabel = `${m}. ${d}. (${WEEKDAY_KR[new Date(y, m - 1, d).getDay()]})`;
+        if (!memos.length) {
+          items.push({
+            kind: 'date', key: `${dateKey}#h`, dateKey, sortKey: dateKey, order: 0,
+            year: y, month: m, day: d, holiday,
+            title: holiday, preview: '커스텀 공휴일', dateLabel, memoIndex: -1
+          });
+          return;
+        }
+        memos.forEach((memo, idx) => {
+          const lines = memo.split('\n').map((t) => t.trim()).filter(Boolean);
+          items.push({
+            kind: 'date', key: `${dateKey}#${idx}`, dateKey, sortKey: dateKey, order: idx,
+            year: y, month: m, day: d,
+            holiday: idx === 0 ? holiday : '',
+            title: lines[0] || '(제목 없음)',
+            preview: lines.slice(1).join(' '),
+            dateLabel, memoIndex: idx
+          });
+        });
+      });
+      [].forEach((monthKey) => { // 하단 안내 칸 제거로 목록에서도 제외
+        const [y, m] = monthKey.split('-').map(Number);
+        if (!y || !m) return;
+        const lines = taxMemos[monthKey].split('\n').map((t) => t.trim()).filter(Boolean);
+        items.push({
+          kind: 'tax',
+          key: 'tax:' + monthKey,
+          monthKey,
+          sortKey: monthKey + '-99',
+          year: y, month: m, day: null,
+          title: lines[0] || '하단 안내 문구',
+          preview: lines.slice(1).join(' '),
+          dateLabel: `${m}월 하단 메모`
+        });
+      });
+      // 다가오는 일정(오늘 포함)은 가까운 날짜순, 지난 일정은 최근 것부터 맨 아래에 표시
+      items.forEach((it) => {
+        it.isPast = it.kind === 'tax'
+          ? it.monthKey < TODAY_DATE_STR.slice(0, 7)
+          : it.sortKey < TODAY_DATE_STR;
+      });
+      const upcoming = items.filter((it) => !it.isPast)
+        .sort((a, b) => (a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : (a.order || 0) - (b.order || 0)));
+      const past = items.filter((it) => it.isPast)
+        .sort((a, b) => (a.sortKey < b.sortKey ? 1 : a.sortKey > b.sortKey ? -1 : (a.order || 0) - (b.order || 0)));
+      return [...upcoming, ...past];
+    }
+
+    function renderUserScheduleList() {
+      const listEl = document.getElementById('userScheduleList');
+      const badgeEl = document.getElementById('sidebarItemCountBadge');
+      if (!listEl) return;
+
+      const allItems = collectScheduleItems();
+      if (badgeEl) badgeEl.textContent = `${allItems.length}건`;
+
+      const q = scheduleSearchText.trim().toLowerCase();
+      const items = q
+        ? allItems.filter((it) => [it.title, it.preview, it.holiday || '', it.dateLabel, it.sortKey]
+            .join(' ').toLowerCase().includes(q))
+        : allItems;
+
+      if (!items.length) {
+        listEl.innerHTML = `
+          <div class="px-4 py-10 text-center text-[12px] text-stone-500 leading-relaxed">
+            ${q ? '검색 결과가 없습니다.' : '아직 입력한 일정이 없습니다.<br/>달력의 날짜를 눌러 메모를 추가해 보세요.'}
+          </div>`;
+        return;
+      }
+
+      const thisMonthPrefix = `${TODAY_YEAR}-${String(TODAY_MONTH).padStart(2, '0')}`;
+      let html = '';
+      let lastGroup = null;
+      items.forEach((it) => {
+        const isTodayItem = it.kind === 'date' && it.dateKey === TODAY_DATE_STR;
+        const groupKey = it.isPast
+          ? 'past'
+          : (isTodayItem ? 'today' : `${it.year}-${String(it.month).padStart(2, '0')}`);
+        if (groupKey !== lastGroup) {
+          const groupLabel = groupKey === 'past'
+            ? '지난 일정'
+            : groupKey === 'today'
+              ? '오늘'
+              : groupKey === thisMonthPrefix
+                ? '이번 달'
+                : (it.year === TODAY_YEAR ? `${it.month}월` : `${it.year}년 ${it.month}월`);
+          html += `<div class="notes-section-title">${groupLabel}</div>`;
+          lastGroup = groupKey;
+        }
+        const tag = it.kind === 'tax'
+          ? '<span class="notes-tag notes-tag-note">하단</span>'
+          : (it.holiday ? '<span class="notes-tag notes-tag-holiday">공휴일</span>' : '');
+        const isSel = selectedScheduleKey === it.key;
+        html += `
+          <div class="notes-item ${isSel ? 'is-selected' : ''} ${it.isPast ? 'is-past' : ''}" role="button" tabindex="0"
+               data-schedule-key="${escapeHtml(it.key)}" data-date="${escapeHtml(it.dateKey || '')}" data-memo-index="${it.memoIndex ?? -1}" data-year="${it.year}" data-month="${it.month}">
+            <div class="notes-item-title">${tag}${escapeHtml(it.title)}</div>
+            <div class="notes-item-meta"><span class="notes-date">${escapeHtml(it.dateLabel)}</span>${escapeHtml(it.preview || (it.kind === 'tax' ? '' : '추가 텍스트 없음'))}</div>
+          </div>`;
+      });
+      listEl.innerHTML = html;
+
+      listEl.querySelectorAll('.notes-item').forEach((el) => {
+        const select = () => {
+          selectedScheduleKey = el.getAttribute('data-schedule-key');
+          selectedDateKey = el.getAttribute('data-date') || null;
+          currentYear = Number(el.getAttribute('data-year'));
+          currentMonth = Number(el.getAttribute('data-month'));
+          renderCalendar();
+          const focusEl = listEl.querySelector(`[data-schedule-key="${CSS.escape(selectedScheduleKey)}"]`);
+          if (focusEl) focusEl.focus({ preventScroll: true });
+        };
+        const openEdit = () => {
+          const dateKey = el.getAttribute('data-date');
+          if (dateKey) openScheduleEditModal(dateKey, Number(el.getAttribute('data-memo-index')));
+        };
+        el.addEventListener('click', () => { select(); openEdit(); });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            select();
+            openEdit();
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const all = [...listEl.querySelectorAll('.notes-item')];
+            const idx = all.indexOf(el);
+            const next = all[idx + (e.key === 'ArrowDown' ? 1 : -1)];
+            if (next) {
+              selectedScheduleKey = next.getAttribute('data-schedule-key');
+              selectedDateKey = next.getAttribute('data-date') || null;
+              currentYear = Number(next.getAttribute('data-year'));
+              currentMonth = Number(next.getAttribute('data-month'));
+              renderCalendar();
+              const n = listEl.querySelector(`[data-schedule-key="${CSS.escape(selectedScheduleKey)}"]`);
+              if (n) n.focus();
+            }
+          }
+        });
+      });
+    }
+
+    /**
+     * 5. 사용자 입력 데이터 Export / Import (내장 달력 데이터 제외)
+     */
+    function buildUserExportPayload() {
+      sanitizeUserData();
+      return {
+        schema: 'kr-wall-calendar-user-data-v2',
+        exportedAt: new Date().toISOString(),
+        userMemos: JSON.parse(JSON.stringify(userMemos)),
+        customHolidays: { ...savedCustomHolidays },
+        customBottomNotes: { ...taxMemos }
+      };
+    }
+
+    function exportUserSchedulesToJson() {
+      try {
+        const payload = buildUserExportPayload();
+        const totalCount =
+          Object.values(payload.userMemos).reduce((n, list) => n + list.length, 0) +
+          Object.keys(payload.customHolidays).length +
+          Object.keys(payload.customBottomNotes).length;
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `calendar-user-schedules-${TODAY_DATE_STR}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast(`사용자 입력 일정 ${totalCount}건을 JSON으로 내보냈습니다.`);
+      } catch (err) {
+        console.error('Export 오류:', err);
+        showToast('내보내기 중 오류가 발생했습니다.');
+      }
+    }
+
+    function importUserSchedulesFromJsonText(rawText) {
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (err) {
+        showToast('올바른 JSON 파일 형식이 아닙니다.');
+        return;
+      }
+
+      if (!parsed || typeof parsed !== 'object') {
+        showToast('가져올 일정 데이터 구조가 올바르지 않습니다.');
+        return;
+      }
+
+      const importedMemos = parsed.userMemos && typeof parsed.userMemos === 'object' ? parsed.userMemos : {};
+      const importedHolidays = parsed.customHolidays && typeof parsed.customHolidays === 'object' ? parsed.customHolidays : {};
+      const importedBottomNotes = parsed.customBottomNotes && typeof parsed.customBottomNotes === 'object' ? parsed.customBottomNotes : {};
+
+      let appliedCount = 0;
+
+      Object.entries(importedMemos).forEach(([dateKey, value]) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
+        const existing = userMemos[dateKey] || [];
+        normalizeMemoList(value).forEach((text) => {
+          if (!existing.includes(text)) {
+            existing.push(text);
+            appliedCount++;
+          }
+        });
+        if (existing.length) userMemos[dateKey] = existing;
+      });
+
+      Object.entries(importedHolidays).forEach(([dateKey, name]) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateKey) && typeof name === 'string') {
+          const clean = name.trim();
+          if (clean) {
+            savedCustomHolidays[dateKey] = clean;
+            appliedCount++;
+          }
+        }
+      });
+
+      Object.entries(importedBottomNotes).forEach(([monthKey, note]) => {
+        if (/^\d{4}-\d{2}$/.test(monthKey) && typeof note === 'string') {
+          const clean = note.trim();
+          if (clean && clean !== getDefaultTaxText(monthKey).trim()) {
+            taxMemos[monthKey] = clean;
+            appliedCount++;
+          }
+        }
+      });
+
+      saveStoredData();
+      renderCalendar();
+      showToast(`사용자 일정 ${appliedCount}건을 가져와 반영했습니다.`);
+    }
+
+    /**
+     * 6. 모달, 토스트 및 월 이동 핸들러
+     */
+    function openMemoModal(target) {
+      activeEditTarget = target;
+      document.getElementById('modalTitle').textContent = target.title;
+      document.getElementById('modalSubtitle').textContent = target.subtitle;
+
+      const holidaySection = document.getElementById('customHolidaySection');
+      const holidayCheck = document.getElementById('customHolidayCheck');
+      const holidayInput = document.getElementById('customHolidayNameInput');
+
+      if (false) { // 커스텀 공휴일 입력은 팝업에서 제거됨
+        holidaySection.classList.remove('hidden');
+        holidayCheck.checked = Boolean(target.isCustomHoliday);
+        holidayInput.value = target.customHolidayName || '';
+      } else {
+        holidaySection.classList.add('hidden');
+        holidayCheck.checked = false;
+        holidayInput.value = '';
+      }
+
+      const deleteBtn = document.getElementById('deleteMemoBtn');
+      const label = document.getElementById('memoInputLabel');
+      if (target.type === 'edit') {
+        deleteBtn.classList.remove('hidden');
+        label.textContent = '일정 내용 수정 (줄바꿈 가능)';
+      } else {
+        deleteBtn.classList.add('hidden');
+        label.textContent = '내용';
+      }
+
+      const input = document.getElementById('memoInput');
+      input.value = target.type === 'edit' ? (target.value || '') : '';
+      const modal = document.getElementById('memoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    // 왼쪽 목록 항목 → 해당 일정 1건 수정 창
+    function openScheduleEditModal(dateKey, memoIndex) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dayLabel = `${y}년 ${m}월 ${d}일 (${WEEKDAY_KR[new Date(y, m - 1, d).getDay()]})`;
+      if (memoIndex < 0) {
+        // 메모 없이 커스텀 공휴일만 있는 날
+        const holiday = getCustomHolidayName(dateKey);
+        openMemoModal({
+          type: 'date', key: dateKey, title: dayLabel,
+          subtitle: '커스텀 공휴일을 수정하거나 새 일정을 추가합니다.',
+          isCustomHoliday: Boolean(holiday), customHolidayName: holiday
+        });
+        return;
+      }
+      const list = userMemos[dateKey] || [];
+      openMemoModal({
+        type: 'edit', key: dateKey, index: memoIndex,
+        title: `${dayLabel} 일정 수정`,
+        subtitle: `이 날의 일정 ${list.length}건 중 ${memoIndex + 1}번째 일정입니다.`,
+        value: list[memoIndex] || ''
+      });
+    }
+
+    function closeMemoModal() {
+      const modal = document.getElementById('memoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeEditTarget = null;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function goToPrevMonth() {
+      if (currentMonth === 1) {
+        currentYear--;
+        currentMonth = 12;
+      } else {
+        currentMonth--;
+      }
+      renderCalendar();
+    }
+
+    function goToNextMonth() {
+      if (currentMonth === 12) {
+        currentYear++;
+        currentMonth = 1;
+      } else {
+        currentMonth++;
+      }
+      renderCalendar();
+    }
+
+    function goToTodayMonth() {
+      const alreadyOnTodayMonth = (currentYear === TODAY_YEAR && currentMonth === TODAY_MONTH);
+      currentYear = TODAY_YEAR;
+      currentMonth = TODAY_MONTH;
+      renderCalendar();
+      if (alreadyOnTodayMonth) {
+        showToast(`오늘(${TODAY_YEAR}년 ${TODAY_MONTH}월) 달력에 있습니다.`);
+      } else {
+        showToast(`오늘(${TODAY_YEAR}년 ${TODAY_MONTH}월)로 이동했습니다.`);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStoredData();
+      renderCalendar();
+
+      const prevWrapper = document.getElementById('prevMiniCalWrapper');
+      const nextWrapper = document.getElementById('nextMiniCalWrapper');
+      const centerBtn = document.getElementById('centerMonthBtn');
+      const exportBtn = document.getElementById('exportUserDataBtn');
+      const importBtn = document.getElementById('importUserDataBtn');
+      const importInput = document.getElementById('importUserDataInput');
+
+      prevWrapper.addEventListener('click', goToPrevMonth);
+      prevWrapper.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goToPrevMonth();
+        }
+      });
+
+      nextWrapper.addEventListener('click', goToNextMonth);
+      nextWrapper.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goToNextMonth();
+        }
+      });
+
+      centerBtn.addEventListener('click', goToTodayMonth);
+      centerBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goToTodayMonth();
+        }
+      });
+
+      exportBtn.addEventListener('click', exportUserSchedulesToJson);
+
+      const themeBtn = document.getElementById('themeToggleBtn');
+      const syncThemeBtn = () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.getElementById('themeToggleLabel').textContent = isDark ? '라이트 모드' : '다크 모드';
+        themeBtn.setAttribute('aria-pressed', String(isDark));
+        themeBtn.setAttribute('title', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+      };
+      syncThemeBtn();
+      themeBtn.addEventListener('click', () => {
+        const nextDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+        if (nextDark) document.documentElement.setAttribute('data-theme', 'dark');
+        else document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('kr_wall_cal_theme', nextDark ? 'dark' : 'light'); } catch (e) { /* 무시 */ }
+        syncThemeBtn();
+      });
+
+      const searchInput = document.getElementById('scheduleSearchInput');
+      searchInput.addEventListener('input', () => {
+        scheduleSearchText = searchInput.value;
+        renderUserScheduleList();
+      });
+
+      importBtn.addEventListener('click', () => {
+        importInput.value = '';
+        importInput.click();
+      });
+
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          importUserSchedulesFromJsonText(String(ev.target?.result || ''));
+        };
+        reader.onerror = () => {
+          showToast('파일을 읽는 중 오류가 발생했습니다.');
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeMemoModal);
+      document.getElementById('cancelModalBtn').addEventListener('click', closeMemoModal);
+
+      document.getElementById('saveMemoBtn').addEventListener('click', () => {
+        if (!activeEditTarget) return;
+        const val = document.getElementById('memoInput').value.trim();
+        const t = activeEditTarget;
+
+        if (t.type === 'edit') {
+          const list = [...(userMemos[t.key] || [])];
+          if (val) list[t.index] = val;
+          else list.splice(t.index, 1);
+          if (list.length) userMemos[t.key] = list;
+          else delete userMemos[t.key];
+          selectedScheduleKey = null;
+        } else if (activeEditTarget.type === 'date') {
+          // 날짜 클릭 창: 새 일정 1건 추가 (기존 일정은 그대로)
+          if (val) userMemos[t.key] = [...(userMemos[t.key] || []), val];
+
+        } else if (activeEditTarget.type === 'tax') {
+          const defaultVal = getDefaultTaxText(activeEditTarget.key).trim();
+          if (val && val !== defaultVal) {
+            taxMemos[activeEditTarget.key] = val;
+          } else {
+            delete taxMemos[activeEditTarget.key];
+          }
+        }
+
+        saveStoredData();
+        closeMemoModal();
+        renderCalendar();
+        showToast('달력 내용이 저장되었습니다.');
+      });
+
+      document.getElementById('deleteMemoBtn').addEventListener('click', () => {
+        if (!activeEditTarget) return;
+        const t = activeEditTarget;
+        if (t.type === 'edit') {
+          const list = [...(userMemos[t.key] || [])];
+          list.splice(t.index, 1);
+          if (list.length) userMemos[t.key] = list;
+          else delete userMemos[t.key];
+          selectedScheduleKey = null;
+        } else if (activeEditTarget.type === 'tax') {
+          delete taxMemos[activeEditTarget.key];
+        }
+        saveStoredData();
+        closeMemoModal();
+        renderCalendar();
+        showToast('일정이 삭제되었습니다.');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMemoModal();
+      });
+    });
+  </script>
 </body>
 </html>
