@@ -509,6 +509,10 @@
     :root[data-theme="dark"] .task-file-ext { background: rgba(43,179,160,.16); color: #4fd1bd; }
     :root[data-theme="dark"] .task-icon-btn { color: #cfcac0; }
     :root[data-theme="dark"] .task-db-warn { background: #3a3020; color: #f3d08a; }
+    .memo-ms-btn { color: #7048e8; background: rgba(112, 72, 232, 0.09); }
+    .memo-ms-btn:hover { background: rgba(112, 72, 232, 0.17); }
+    :root[data-theme="dark"] .memo-ms-btn { color: #b39bff; background: rgba(155, 123, 255, 0.14); }
+    :root[data-theme="dark"] .memo-ms-btn:hover { background: rgba(155, 123, 255, 0.24); }
     /* 마일스톤 툴팁 */
     .ms-tip {
       position: fixed;
@@ -797,7 +801,7 @@
     <section aria-label="사용자 입력 일정 내보내기 및 가져오기"
              class="mt-3 sm:mt-4 pt-3 border-t-2 border-stone-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 no-print">
       <div class="text-[11px] sm:text-xs text-stone-700">
-        <span class="font-bold text-stone-900">사용자 일정 백업·복원</span>
+        <span class="font-bold text-stone-900">데이터 백업·복원</span>
         <span id="userScheduleSummary" class="ml-1.5 text-stone-500"></span>
       </div>
       <div class="flex items-center gap-2">
@@ -807,17 +811,17 @@
           <svg class="icon-sun w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>
           <span id="themeToggleLabel">다크 모드</span>
         </button>
-        <button id="exportUserDataBtn" type="button"
+        <button id="exportUserDataBtn" type="button" title="메모·마일스톤·주요업무(첨부 포함)를 JSON 파일 하나로 저장"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
-          사용자 일정 Export
+          전체 백업
         </button>
-        <button id="excelExportBtn" type="button" title="사용자 메모·마일스톤을 날짜별 엑셀 파일로 저장"
+        <button id="excelExportBtn" type="button" title="사용자 메모·마일스톤·주요업무 히스토리를 날짜별 엑셀 파일로 저장"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0d8a7a] hover:bg-[#0b7568] transition cursor-pointer">
           엑셀 다운로드
         </button>
-        <button id="importUserDataBtn" type="button"
+        <button id="importUserDataBtn" type="button" title="백업 JSON 파일을 불러와 현재 데이터에 합치기"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-700 hover:bg-red-800 transition cursor-pointer">
-          사용자 일정 Import
+          전체 복원
         </button>
         <input id="importUserDataInput" type="file" accept="application/json,.json" class="hidden" />
       </div>
@@ -885,6 +889,10 @@
       </div>
 
       <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="memoToMilestoneBtn" type="button" title="이 날짜로 마일스톤 추가"
+                class="memo-ms-btn mr-auto inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold transition">
+          <span class="text-[11px] tracking-[-1px]">★</span> 마일스톤
+        </button>
         <button id="deleteMemoBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">
           메모 삭제
         </button>
@@ -1616,7 +1624,9 @@
       const taxCount = Object.keys(taxMemos).length;
       const summaryEl = document.getElementById('userScheduleSummary');
       if (summaryEl) {
-        summaryEl.textContent = `메모 ${memoCount}건 · 커스텀 공휴일 ${holidayCount}건`;
+        let taskN = 0, attN = 0;
+        try { taskN = tasks.length; attN = attachments.length; } catch (e) { /* 초기화 전 */ }
+        summaryEl.textContent = `메모 ${memoCount}건 · 마일스톤 ${milestones.length}개 · 주요업무 ${taskN}건${attN ? ` · 첨부 ${attN}건` : ''}`;
       }
     }
 
@@ -2185,10 +2195,10 @@
       el.textContent = n === total ? `총 ${total}일` : `총 ${total}일 중 ${n}일 적용`;
     }
 
-    function openMilestoneModal(id) {
+    function openMilestoneModal(id, dateKey) {
       editingMilestoneId = id || null;
       const m = id ? milestones.find((x) => x.id === id) : null;
-      const defaultDate = selectedDateKey || TODAY_DATE_STR;
+      const defaultDate = dateKey || selectedDateKey || TODAY_DATE_STR;
       document.getElementById('milestoneModalTitle').textContent = m ? '마일스톤 수정' : '마일스톤 추가';
       document.getElementById('milestoneNameInput').value = m ? m.name : '';
       document.getElementById('milestoneStartInput').value = m ? m.start : defaultDate;
@@ -2437,6 +2447,7 @@
 
     // ----- 목록 -----
     function renderTaskList() {
+      updateUserScheduleSummary();
       const listEl = document.getElementById('taskList');
       if (!listEl) return;
       if (!tasks.length) {
@@ -3039,6 +3050,14 @@ ${merges}
     }
 
 
+    function backupCountText(payload) {
+      const memo = Object.values(payload.userMemos || {}).reduce((n, list) => n + list.length, 0);
+      const parts = [`메모 ${memo}건`, `마일스톤 ${(payload.milestones || []).length}개`, `주요업무 ${(payload.tasks || []).length}건`];
+      const files = (payload.taskFiles || []).length;
+      if (files) parts.push(`첨부 ${files}건`);
+      return parts.join(', ');
+    }
+
     async function exportUserSchedulesToJson() {
       // 저장 위치를 직접 고를 수 있는 브라우저(크롬·엣지)는 저장 대화상자를 띄움
       if (typeof window.showSaveFilePicker === 'function') {
@@ -3049,14 +3068,14 @@ ${merges}
             Object.keys(payload.customHolidays).length +
             Object.keys(payload.customBottomNotes).length;
           const handle = await window.showSaveFilePicker({
-            suggestedName: `calendar-user-schedules-${TODAY_DATE_STR}.json`,
-            types: [{ description: '달력 일정 백업 (JSON)', accept: { 'application/json': ['.json'] } }]
+            suggestedName: `calendar-backup-${TODAY_DATE_STR}.json`,
+            types: [{ description: '달력 전체 백업 (JSON)', accept: { 'application/json': ['.json'] } }]
           });
           Object.assign(payload, await buildTaskExportPart());
           const writable = await handle.createWritable();
           await writable.write(JSON.stringify(payload, null, 2));
           await writable.close();
-          showToast(`사용자 일정 ${totalCount}건을 "${handle.name}"에 저장했습니다.`);
+          showToast(`${backupCountText(payload)}을 "${handle.name}"에 백업했습니다.`);
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return; // 사용자가 취소
@@ -3075,13 +3094,13 @@ ${merges}
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `calendar-user-schedules-${TODAY_DATE_STR}.json`;
+        link.download = `calendar-backup-${TODAY_DATE_STR}.json`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        showToast(`사용자 입력 일정 ${totalCount}건을 JSON으로 내보냈습니다.`);
+        showToast(`${backupCountText(payload)}을 백업 파일로 저장했습니다.`);
       } catch (err) {
         console.error('Export 오류:', err);
         showToast('내보내기 중 오류가 발생했습니다.');
@@ -3191,6 +3210,7 @@ ${merges}
 
       const deleteBtn = document.getElementById('deleteMemoBtn');
       const label = document.getElementById('memoInputLabel');
+      document.getElementById('memoToMilestoneBtn').classList.toggle('hidden', target.type === 'edit' || !target.key);
       if (target.type === 'edit') {
         deleteBtn.classList.remove('hidden');
         label.textContent = '일정 내용 수정 (줄바꿈 가능)';
@@ -3315,6 +3335,12 @@ ${merges}
       });
 
       exportBtn.addEventListener('click', exportUserSchedulesToJson);
+      document.getElementById('memoToMilestoneBtn').addEventListener('click', () => {
+        const key = activeEditTarget && activeEditTarget.key;
+        if (!key) return;
+        closeMemoModal();
+        openMilestoneModal(null, key);
+      });
       setupMilestoneTooltip();
       document.getElementById('excelExportBtn').addEventListener('click', openExcelModal);
       document.getElementById('closeExcelModalBtn').addEventListener('click', closeExcelModal);
