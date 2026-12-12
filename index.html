@@ -351,6 +351,280 @@
     :root[data-theme="dark"] .modal-save { background-color: #1a9e8c; }
     :root[data-theme="dark"] .modal-save:hover { background-color: #22b5a1; }
 
+    /* 넓은 화면: 좌측 일정 · 가운데 달력 · 우측 북마크 3단 */
+    @media (min-width: 1280px) {
+      #layoutGrid {
+        grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(220px, 280px);
+      }
+      #layoutGrid > * { grid-column: auto !important; }
+    }
+
+    /* 중간 화면: 좌측 열에 일정 목록과 북마크를 위아래로 */
+    @media (min-width: 1024px) and (max-width: 1279.98px) {
+      #layoutGrid { grid-template-rows: auto 1fr; }
+      #leftCol { grid-column: 1 / span 4; grid-row: 1; position: static; max-height: none; }
+      #schedulePanel { max-height: 420px; }
+      #rightCol { grid-column: 1 / span 4; grid-row: 2; position: static; max-height: none; }
+      #calendarSheet { grid-column: 5 / span 8; grid-row: 1 / span 2; }
+    }
+
+    /* 마일스톤 */
+    .ms-lv-3 { --ms: #e8590c; }
+    .ms-lv-2 { --ms: #7048e8; }
+    .ms-lv-1 { --ms: #868e96; }
+    :root[data-theme="dark"] .ms-lv-3 { --ms: #ff8a4c; }
+    :root[data-theme="dark"] .ms-lv-2 { --ms: #9b7bff; }
+    :root[data-theme="dark"] .ms-lv-1 { --ms: #a3a9b0; }
+    .ms-day-stars {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      pointer-events: none;
+    }
+    .ms-day-stars.under-badge { margin-top: 16px; }
+    @media (min-width: 640px) { .ms-day-stars.under-badge { margin-top: 18px; } }
+    .ms-day-star {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1.5px;
+      color: var(--ms);
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) { .ms-day-star { font-size: 12px; } }
+    .ms-item { padding-left: 14px !important; }
+    .ms-item::after {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 9px;
+      bottom: 9px;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--ms);
+    }
+    .ms-stars { color: var(--ms); font-size: 10px; letter-spacing: -1px; margin-left: 4px; }
+    .ms-dday {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+      margin-left: 6px;
+      vertical-align: 1px;
+      background: rgba(0, 0, 0, 0.06);
+      color: #57534e;
+    }
+    .ms-dday.is-now { background: rgba(13, 138, 122, 0.14); color: #0d8a7a; }
+    :root[data-theme="dark"] .ms-dday { background: rgba(255, 255, 255, 0.08); color: #cfcac0; }
+    :root[data-theme="dark"] .ms-dday.is-now { background: rgba(43, 179, 160, 0.18); color: #4fd1bd; }
+    /* 주요업무 */
+    .task-overview-line { margin-top: 2px; font-size: 11px; font-weight: 600; color: #0d8a7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :root[data-theme="dark"] .task-overview-line { color: #4fd1bd; }
+    .task-counts { display: flex; gap: 6px; margin-top: 6px; }
+    .task-counts .tc {
+      --c: 13, 138, 122;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px 2px 6px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; line-height: 1.4;
+      color: rgb(var(--c)); background: rgba(var(--c), 0.10);
+      box-shadow: inset 0 0 0 1px rgba(var(--c), 0.16);
+      transition: background-color .12s, box-shadow .12s, transform .12s;
+    }
+    .task-counts .tc svg { width: 12px; height: 12px; }
+    .task-counts .tc-history { --c: 13, 138, 122; }
+    .task-counts .tc-image { --c: 214, 98, 41; }
+    .task-counts .tc-file { --c: 59, 110, 201; }
+    .task-counts .tc.is-zero { color: #a8a29e; background: rgba(0, 0, 0, 0.035); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+    .task-counts .tc:hover { color: rgb(var(--c)); background: rgba(var(--c), 0.18); box-shadow: inset 0 0 0 1px rgba(var(--c), 0.35); transform: translateY(-1px); }
+    .task-counts .tc:focus-visible { outline: 2px solid rgb(var(--c)); outline-offset: 1px; }
+    :root[data-theme="dark"] .task-counts .tc-history { --c: 79, 209, 189; }
+    :root[data-theme="dark"] .task-counts .tc-image { --c: 255, 146, 92; }
+    :root[data-theme="dark"] .task-counts .tc-file { --c: 120, 162, 255; }
+    :root[data-theme="dark"] .task-counts .tc { background: rgba(var(--c), 0.14); }
+    :root[data-theme="dark"] .task-counts .tc.is-zero { color: #6f6a62; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+    :root[data-theme="dark"] .task-counts .tc:hover { color: rgb(var(--c)); background: rgba(var(--c), 0.22); }
+    .task-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e7e3db; }
+    .task-tab { position: relative; padding: 8px 12px; font-size: 12.5px; font-weight: 700; color: #78716c; border-radius: 8px 8px 0 0; transition: color .12s, background-color .12s; }
+    .task-tab:hover { color: #292524; background: rgba(0,0,0,.035); }
+    .task-tab.is-active { color: #0d8a7a; }
+    .task-tab.is-active::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; border-radius: 2px; background: #0d8a7a; }
+    .task-tab-count { display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 3px; border-radius: 999px; font-size: 10px; background: rgba(0,0,0,.06); color: inherit; text-align: center; }
+    .task-tab.is-active .task-tab-count { background: rgba(13,138,122,.12); }
+    .task-hist-form { display: flex; gap: 8px; align-items: flex-start; }
+    @media (max-width: 560px) { .task-hist-form { flex-wrap: wrap; } }
+    .task-hist-list { position: relative; }
+    .task-hist-item { position: relative; display: flex; gap: 12px; padding: 8px 4px 12px 4px; }
+    .task-hist-item:not(:last-child)::before { content: ''; position: absolute; left: 9px; top: 20px; bottom: -6px; width: 2px; background: #e7e3db; }
+    .task-hist-dot { flex-shrink: 0; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: #fff; border: 3px solid #0d8a7a; position: relative; z-index: 1; }
+    .task-hist-date { font-size: 11.5px; font-weight: 800; color: #0d8a7a; }
+    .task-hist-text { font-size: 13px; color: #292524; white-space: pre-wrap; word-break: break-word; margin-top: 2px; line-height: 1.5; }
+    .task-x { flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; font-size: 16px; line-height: 1; color: #a8a29e; transition: background-color .12s, color .12s; }
+    .task-x:hover { background: rgba(201,42,42,.1); color: #c92a2a; }
+    .task-empty { padding: 28px 0; text-align: center; font-size: 12px; color: #a8a29e; }
+    .task-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px; border: 1.5px dashed #c9c4ba; border-radius: 12px; cursor: pointer; text-align: center; transition: border-color .12s, background-color .12s; }
+    .task-drop strong { font-size: 12.5px; color: #44403c; }
+    .task-drop span { font-size: 11px; color: #8a8780; }
+    .task-drop:hover, .task-drop.is-over { border-color: #0d8a7a; background: rgba(13,138,122,.05); }
+    .task-drop:focus-visible { outline: 2px solid #0d8a7a; outline-offset: 2px; }
+    .task-image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .task-thumb { position: relative; margin: 0; border: 1px solid #e7e3db; border-radius: 10px; overflow: hidden; background: #f5f3ef; }
+    .task-thumb img { display: block; width: 100%; height: 110px; object-fit: cover; cursor: zoom-in; }
+    .task-thumb figcaption { display: flex; justify-content: space-between; gap: 6px; padding: 5px 8px; font-size: 10.5px; color: #78716c; background: #fff; border-top: 1px solid #eee9e0; }
+    .task-thumb-actions { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .12s; }
+    .task-thumb:hover .task-thumb-actions, .task-thumb:focus-within .task-thumb-actions { opacity: 1; }
+    @media (hover: none) { .task-thumb-actions { opacity: 1; } }
+    .task-thumb-actions button { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: rgba(28,25,23,.72); color: #fff; font-size: 16px; line-height: 1; }
+    .task-thumb-actions button:hover { background: rgba(28,25,23,.9); }
+    .task-thumb-actions svg, .task-icon-btn svg { width: 14px; height: 14px; }
+    .task-file-list { display: flex; flex-direction: column; }
+    .task-file-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; }
+    .task-file-row + .task-file-row { border-top: 1px solid #eee9e0; }
+    .task-file-ext { flex-shrink: 0; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(13,138,122,.1); color: #0d8a7a; font-size: 10px; font-weight: 800; letter-spacing: -.3px; }
+    .task-file-name { font-size: 13px; font-weight: 700; color: #292524; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .task-file-meta { font-size: 11px; color: #8a8780; margin-top: 1px; }
+    .task-icon-btn { flex-shrink: 0; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; color: #57534e; transition: background-color .12s; }
+    .task-icon-btn:hover { background: rgba(0,0,0,.06); color: #0d8a7a; }
+    .task-del-btn { color: #b42318; background: rgba(201,42,42,.07); }
+    .task-del-btn:hover, .task-del-btn.is-armed { background: #c92a2a; color: #fff; }
+    .task-db-warn { margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: #8a5a00; background: #fff4d6; }
+    :root[data-theme="dark"] .task-tabs { border-color: #3a3833; }
+    :root[data-theme="dark"] .task-tab { color: #a8a29e; }
+    :root[data-theme="dark"] .task-tab:hover { color: #ece8e1; background: rgba(255,255,255,.05); }
+    :root[data-theme="dark"] .task-tab.is-active { color: #4fd1bd; }
+    :root[data-theme="dark"] .task-tab.is-active::after { background: #4fd1bd; }
+    :root[data-theme="dark"] .task-tab-count { background: rgba(255,255,255,.08); }
+    :root[data-theme="dark"] .task-hist-item:not(:last-child)::before { background: #3a3833; }
+    :root[data-theme="dark"] .task-hist-dot { background: #2a2926; border-color: #4fd1bd; }
+    :root[data-theme="dark"] .task-hist-date { color: #4fd1bd; }
+    :root[data-theme="dark"] .task-hist-text, :root[data-theme="dark"] .task-file-name { color: #ece8e1; }
+    :root[data-theme="dark"] .task-drop { border-color: #57534c; }
+    :root[data-theme="dark"] .task-drop strong { color: #ece8e1; }
+    :root[data-theme="dark"] .task-thumb { border-color: #3a3833; background: #1f1e1c; }
+    :root[data-theme="dark"] .task-thumb figcaption { background: #2a2926; border-color: #3a3833; color: #a8a29e; }
+    :root[data-theme="dark"] .task-file-row + .task-file-row { border-color: #3a3833; }
+    :root[data-theme="dark"] .task-file-ext { background: rgba(43,179,160,.16); color: #4fd1bd; }
+    :root[data-theme="dark"] .task-icon-btn { color: #cfcac0; }
+    :root[data-theme="dark"] .task-db-warn { background: #3a3020; color: #f3d08a; }
+    /* 마일스톤 툴팁 */
+    .ms-tip {
+      position: fixed;
+      z-index: 60;
+      width: 272px;
+      background: #ffffff;
+      border: 1px solid #e2ded6;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(28, 25, 23, 0.18), 0 2px 6px rgba(28, 25, 23, 0.08);
+      font-family: 'Noto Sans KR', sans-serif;
+      color: #292524;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      overflow: hidden;
+    }
+    .ms-tip.show { opacity: 1; transform: translateY(0); }
+    .ms-tip-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px;
+      background: #f5f3ef;
+      border-bottom: 1px solid #e7e3db;
+      font-size: 12px; font-weight: 800; letter-spacing: -0.2px;
+    }
+    .ms-tip-count { font-size: 10.5px; font-weight: 700; color: #0d8a7a; background: rgba(13, 138, 122, 0.12); padding: 2px 7px; border-radius: 999px; }
+    .ms-tip-body { padding: 4px 0; }
+    .ms-tip-row {
+      display: grid;
+      grid-template-columns: 4px 1fr auto;
+      column-gap: 10px;
+      padding: 8px 12px;
+    }
+    .ms-tip-row + .ms-tip-row { border-top: 1px dashed #e7e3db; }
+    .ms-tip-bar { border-radius: 2px; background: var(--ms); grid-row: span 2; }
+    .ms-tip-name { font-size: 13px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+    .ms-tip-period { grid-column: 2 / span 2; font-size: 11px; color: #78716c; margin-top: 2px; }
+    .ms-tip-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+    .ms-tip-stars { font-size: 11px; letter-spacing: -1px; color: var(--ms); line-height: 1; white-space: nowrap; }
+    .ms-tip .ms-dday { margin-left: 0; vertical-align: 0; white-space: nowrap; }
+    :root[data-theme="dark"] .ms-tip { background: #22211f; border-color: #3a3833; color: #ece8e1; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55); }
+    :root[data-theme="dark"] .ms-tip-head { background: #2a2926; border-color: #3a3833; }
+    :root[data-theme="dark"] .ms-tip-count { color: #4fd1bd; background: rgba(43, 179, 160, 0.18); }
+    :root[data-theme="dark"] .ms-tip-row + .ms-tip-row { border-color: #3a3833; }
+    :root[data-theme="dark"] .ms-tip-period { color: #a8a29e; }
+    @media print { .ms-tip { display: none !important; } }
+    .ms-level-btn {
+      flex: 1;
+      padding: 7px 0;
+      border-radius: 10px;
+      border: 1.5px solid #d6d3d1;
+      font-size: 12px;
+      font-weight: 700;
+      color: #57534e;
+      background: transparent;
+      transition: all 0.12s ease;
+    }
+    .ms-level-btn.is-active { border-color: var(--ms); color: var(--ms); background: color-mix(in srgb, var(--ms) 10%, transparent); }
+    :root[data-theme="dark"] .ms-level-btn { border-color: #57534c; color: #cfcac0; }
+    :root[data-theme="dark"] .ms-level-btn.is-active { border-color: var(--ms); color: var(--ms); }
+    @media print {
+      .ms-day-star { color: #333 !important; }
+    }
+
+    /* 우측 북마크 */
+    .bm-add-btn { color: #0d8a7a; background: rgba(13, 138, 122, 0.10); }
+    .bm-add-btn:hover { background: rgba(13, 138, 122, 0.18); }
+    .bm-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: background-color 0.12s ease;
+    }
+    .bm-item:hover { background: rgba(0, 0, 0, 0.045); }
+    .bm-item:focus-visible { outline: 2px solid #0d8a7a; outline-offset: 1px; }
+    .bm-avatar {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .bm-name { font-size: 13px; font-weight: 700; color: #1c1b19; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bm-host { font-size: 11px; color: #6f6c66; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bm-edit {
+      flex: none;
+      opacity: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #6f6c66;
+      transition: opacity 0.12s ease, background-color 0.12s ease;
+    }
+    .bm-item:hover .bm-edit, .bm-item:focus-within .bm-edit, .bm-edit:focus-visible { opacity: 1; }
+    .bm-edit:hover { background: rgba(0, 0, 0, 0.08); color: #1c1b19; }
+    @media (hover: none) { .bm-edit { opacity: 1; } }
+    :root[data-theme="dark"] .bm-add-btn { color: #4fd1bd; background: rgba(43, 179, 160, 0.14); }
+    :root[data-theme="dark"] .bm-add-btn:hover { background: rgba(43, 179, 160, 0.24); }
+    :root[data-theme="dark"] .bm-item:hover { background: rgba(255, 255, 255, 0.05); }
+    :root[data-theme="dark"] .bm-name { color: #ece9e2; }
+    :root[data-theme="dark"] .bm-host { color: #a39d92; }
+    :root[data-theme="dark"] .bm-edit { color: #a39d92; }
+    :root[data-theme="dark"] .bm-edit:hover { background: rgba(255, 255, 255, 0.08); color: #ece9e2; }
+
     /* 테마 전환 버튼 */
     .theme-toggle .icon-sun { display: none; }
     :root[data-theme="dark"] .theme-toggle .icon-sun { display: inline-block; }
@@ -401,13 +675,15 @@
   </style>
 </head>
 <body class="min-h-screen py-4 sm:py-8 px-2 sm:px-6 flex flex-col items-center justify-center">
-  <div class="w-full max-w-[1280px] grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
-  <!-- 좌측 사용자 일정 목록 (macOS 메모 앱 스타일) -->
-  <aside aria-label="사용자 일정 목록"
-         class="notes-panel order-2 lg:order-1 lg:col-span-4 xl:col-span-3 rounded-xl flex flex-col no-print lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]">
+  <div id="layoutGrid" class="w-full max-w-[1640px] grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+  <!-- 좌측 열: 마일스톤 + 사용자 메모 -->
+  <div id="leftCol" class="order-2 lg:order-1 lg:col-span-4 flex flex-col gap-4 no-print lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]">
+  <!-- 사용자 메모 목록 (macOS 메모 앱 스타일) -->
+  <aside id="schedulePanel" aria-label="사용자 메모 목록"
+         class="notes-panel rounded-xl flex flex-col min-h-0 flex-1">
     <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
       <div class="flex items-center justify-between">
-        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">사용자 일정</h2>
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">사용자 메모</h2>
         <span id="sidebarItemCountBadge"
               class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-stone-600 border border-stone-300">0건</span>
       </div>
@@ -421,9 +697,10 @@
       <!-- renderUserScheduleList()에서 동적 렌더링 -->
     </div>
   </aside>
+  </div>
 
   <!-- 메인 달력 시트 -->
-  <main class="calendar-sheet order-1 lg:order-2 lg:col-span-8 xl:col-span-9 w-full p-4 sm:p-7 rounded-sm select-none">
+  <main id="calendarSheet" class="calendar-sheet order-1 lg:order-2 lg:col-span-8 w-full p-4 sm:p-7 rounded-sm select-none">
     <!-- 상단 벽걸이 고리 구멍 장식 -->
     <div class="flex justify-center mb-1 no-print">
       <div class="w-4 h-4 rounded-full bg-stone-300 border border-stone-400 shadow-inner" title="벽걸이 타공"></div>
@@ -534,6 +811,10 @@
                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
           사용자 일정 Export
         </button>
+        <button id="excelExportBtn" type="button" title="사용자 메모·마일스톤을 날짜별 엑셀 파일로 저장"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0d8a7a] hover:bg-[#0b7568] transition cursor-pointer">
+          엑셀 다운로드
+        </button>
         <button id="importUserDataBtn" type="button"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-700 hover:bg-red-800 transition cursor-pointer">
           사용자 일정 Import
@@ -542,6 +823,45 @@
       </div>
     </section>
   </main>
+
+  <!-- 우측 열: 마일스톤 + 주요업무 -->
+  <div id="rightCol" class="order-3 lg:col-span-4 flex flex-col gap-4 no-print xl:sticky xl:top-6 xl:max-h-[calc(100vh-3rem)]">
+  <!-- 마일스톤 -->
+  <aside id="milestonePanel" aria-label="마일스톤 목록"
+         class="notes-panel rounded-xl flex flex-col min-h-0 shrink max-h-[50vh]">
+    <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">마일스톤</h2>
+        <button id="addMilestoneBtn" type="button" title="마일스톤 추가" aria-label="마일스톤 추가"
+                class="bm-add-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+          <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+          추가
+        </button>
+      </div>
+    </div>
+    <div id="milestoneList" class="flex-1 overflow-y-auto px-1.5 pb-2">
+      <!-- renderMilestoneList()에서 동적 렌더링 -->
+    </div>
+  </aside>
+
+  <!-- 주요업무 -->
+  <aside id="taskPanel" aria-label="주요업무 목록"
+         class="notes-panel rounded-xl flex flex-col min-h-0 flex-1">
+    <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">주요업무</h2>
+        <button id="addTaskBtn" type="button" title="주요업무 추가" aria-label="주요업무 추가"
+                class="bm-add-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+          <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+          추가
+        </button>
+      </div>
+    </div>
+    <div id="taskList" class="flex-1 overflow-y-auto px-1.5 pb-2 max-h-[420px] xl:max-h-none min-h-[60px]">
+      <!-- renderTaskList()에서 동적 렌더링 -->
+    </div>
+  </aside>
+  </div>
   </div>
 
   <!-- 일정/메모/커스텀공휴일 편집 모달 -->
@@ -576,6 +896,197 @@
         </button>
       </div>
     </div>
+  </div>
+
+  <!-- 마일스톤 추가/수정 모달 -->
+  <div id="milestoneModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-stone-200">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 id="milestoneModalTitle" class="text-base font-bold text-stone-900">마일스톤 추가</h3>
+        <button id="closeMilestoneModalBtn" type="button" class="text-stone-400 hover:text-stone-700 text-xl leading-none px-1">&times;</button>
+      </div>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="milestoneNameInput" class="block text-xs font-semibold text-stone-700 mb-1.5">마일스톤명</label>
+          <input id="milestoneNameInput" type="text" placeholder="예: 1차 개발 완료, 통합 테스트"
+                 class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="block text-xs font-semibold text-stone-700">날짜</span>
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-stone-700 cursor-pointer">
+              <input id="milestoneRangeCheck" type="checkbox" class="rounded" />
+              기간으로 설정
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="milestoneStartInput" type="date"
+                   class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+            <span id="milestoneRangeTilde" class="hidden text-stone-500 text-sm">~</span>
+            <input id="milestoneEndInput" type="date"
+                   class="modal-input hidden flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+          </div>
+          <div id="milestoneSkipRow" class="hidden mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-stone-700 cursor-pointer">
+              <input id="milestoneSkipHolidays" type="checkbox" class="rounded" />
+              공휴일 제외
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-semibold text-stone-700 cursor-pointer">
+              <input id="milestoneSkipWeekends" type="checkbox" class="rounded" />
+              주말(토·일) 제외
+            </label>
+            <span id="milestoneDayCount" class="text-[11px] text-stone-500"></span>
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-semibold text-stone-700 mb-1.5">중요도</span>
+          <div class="flex gap-2" role="radiogroup" aria-label="중요도">
+            <button type="button" class="ms-level-btn ms-lv-3" data-level="3" role="radio">★★★ 높음</button>
+            <button type="button" class="ms-level-btn ms-lv-2" data-level="2" role="radio">★★ 보통</button>
+            <button type="button" class="ms-level-btn ms-lv-1" data-level="1" role="radio">★ 낮음</button>
+          </div>
+        </div>
+        <p id="milestoneError" class="hidden text-[11px] font-semibold text-red-700"></p>
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="deleteMilestoneBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 transition">
+          삭제
+        </button>
+        <button id="cancelMilestoneBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">
+          취소
+        </button>
+        <button id="saveMilestoneBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">
+          저장하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 엑셀 다운로드 기간 모달 -->
+  <div id="excelModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-stone-200">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <h3 class="text-base font-bold text-stone-900">엑셀 다운로드</h3>
+        <button id="closeExcelModalBtn" type="button" class="text-stone-400 hover:text-stone-700 text-xl leading-none px-1">&times;</button>
+      </div>
+      <div class="mt-4 space-y-3">
+        <div>
+          <span class="block text-xs font-semibold text-stone-700 mb-1.5">다운로드 기간</span>
+          <div class="flex items-center gap-2">
+            <input id="excelStartInput" type="date"
+                   class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+            <span class="text-stone-500 text-sm">~</span>
+            <input id="excelEndInput" type="date"
+                   class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+          </div>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <button type="button" class="excel-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition" data-preset="month">보고 있는 달</button>
+            <button type="button" class="excel-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition" data-preset="year">보고 있는 해</button>
+            <button type="button" class="excel-preset px-2.5 py-1 rounded-lg text-[11px] font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition" data-preset="all">입력된 전체</button>
+          </div>
+          <p id="excelRangeInfo" class="mt-2 text-[11px] text-stone-500"></p>
+        </div>
+        <p id="excelError" class="hidden text-[11px] font-semibold text-red-700"></p>
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="cancelExcelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">
+          취소
+        </button>
+        <button id="confirmExcelBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">
+          다운로드
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 주요업무 상세 모달 -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-stone-200 flex flex-col max-h-[90vh]">
+      <div class="flex items-center gap-2 px-5 pt-4 pb-3 border-b border-stone-100">
+        <input id="taskNameInput" type="text" placeholder="업무명 (예: 가상계좌 풀 방식 전환)" maxlength="200"
+               class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-[15px] font-bold text-stone-900 focus:outline-none" />
+        <select id="taskStatusSelect" aria-label="상태"
+                class="modal-input rounded-xl border border-stone-300 px-2.5 py-2 text-xs font-semibold text-stone-800 bg-white focus:outline-none">
+          <option value="doing">진행 중</option>
+          <option value="wait">대기</option>
+          <option value="done">완료</option>
+        </select>
+        <button id="closeTaskModalBtn" type="button" class="text-stone-400 hover:text-stone-700 text-xl leading-none px-1" aria-label="닫기">&times;</button>
+      </div>
+      <div class="px-5 pt-3">
+        <div class="task-tabs" role="tablist">
+          <button type="button" class="task-tab" data-tab="overview" role="tab">개요</button>
+          <button type="button" class="task-tab" data-tab="history" role="tab">히스토리 <span id="taskTabCountHistory" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab" data-tab="image" role="tab">스냅샷 이미지 <span id="taskTabCountImage" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab" data-tab="file" role="tab">파일 <span id="taskTabCountFile" class="task-tab-count">0</span></button>
+        </div>
+      </div>
+      <div class="shrink min-h-0 h-[413px] overflow-y-auto px-5 py-4">
+        <!-- 개요 -->
+        <div id="taskPane-overview" class="space-y-4">
+          <div>
+            <span class="block text-xs font-semibold text-stone-700 mb-1.5">수행기간</span>
+            <div class="flex items-center gap-2">
+              <input id="taskPeriodStart" type="date"
+                     class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+              <span class="text-stone-500 text-sm">~</span>
+              <input id="taskPeriodEnd" type="date"
+                     class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+              <span id="taskPeriodInfo" class="shrink-0 text-[11px] font-semibold text-stone-500 min-w-[64px] text-right"></span>
+            </div>
+          </div>
+          <div>
+            <label for="taskMembersInput" class="block text-xs font-semibold text-stone-700 mb-1.5">수행인력</label>
+            <input id="taskMembersInput" type="text" maxlength="300" placeholder="예: 홍길동(PL), 김철수, 이영희"
+                   class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+          </div>
+          <div>
+            <label for="taskSummaryInput" class="block text-xs font-semibold text-stone-700 mb-1.5">수행내용</label>
+            <textarea id="taskSummaryInput" rows="8" placeholder="업무 범위, 주요 산출물, 목표 등을 적어 주세요."
+                      class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none resize-y leading-relaxed"></textarea>
+          </div>
+        </div>
+        <!-- 히스토리 -->
+        <div id="taskPane-history" class="hidden">
+          <div class="task-hist-form">
+            <input id="taskHistDate" type="date"
+                   class="modal-input rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+            <textarea id="taskHistText" rows="2" placeholder="진행 내용 (Ctrl+Enter로 추가)"
+                      class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none resize-y"></textarea>
+            <button id="addTaskHistBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition self-stretch">추가</button>
+          </div>
+          <ul id="taskHistList" class="task-hist-list mt-4"></ul>
+        </div>
+        <!-- 스냅샷 이미지 -->
+        <div id="taskPane-image" class="hidden">
+          <p class="task-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
+          <div id="taskImageDrop" class="task-drop" role="button" tabindex="0">
+            <strong>이미지를 끌어다 놓거나 클릭해서 선택</strong>
+            <span>화면 캡처 후 이 창에서 Ctrl+V로 바로 붙여넣을 수도 있습니다</span>
+          </div>
+          <input id="taskImageInput" type="file" accept="image/*" multiple class="hidden" />
+          <div id="taskImageGrid" class="task-image-grid mt-3"></div>
+        </div>
+        <!-- 파일 -->
+        <div id="taskPane-file" class="hidden">
+          <p class="task-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
+          <div id="taskFileDrop" class="task-drop" role="button" tabindex="0">
+            <strong>파일을 끌어다 놓거나 클릭해서 선택</strong>
+            <span>엑셀·PPT·PDF 등 어떤 파일이든 첨부할 수 있습니다</span>
+          </div>
+          <input id="taskFileInput" type="file" multiple class="hidden" />
+          <ul id="taskFileList" class="task-file-list mt-3"></ul>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-5 py-3 border-t border-stone-100">
+        <button id="deleteTaskBtn" type="button" class="task-del-btn px-3 py-2 rounded-xl text-xs font-semibold transition">업무 삭제</button>
+        <button id="doneTaskBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+      </div>
+    </div>
+  </div>
+  <div id="taskLightbox" class="fixed inset-0 z-[70] hidden flex-col items-center justify-center bg-black/85 p-6 no-print cursor-zoom-out">
+    <img id="taskLightboxImg" alt="" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl" />
+    <div id="taskLightboxCap" class="mt-3 text-xs text-white/80"></div>
   </div>
 
   <!-- 알림 토스트 메시지 -->
@@ -748,7 +1259,13 @@
     let savedCustomHolidays = { ...INITIAL_CUSTOM_HOLIDAYS }; // { "YYYY-MM-DD": "커스텀 공휴일 명칭" }
     let activeEditTarget = null;
     let selectedScheduleKey = null;  // 좌측 목록에서 선택한 항목 ("YYYY-MM-DD#순번")
-    let selectedDateKey = null;      // 선택 항목의 날짜 (달력 칸 강조용)
+    let selectedDateKey = null;
+    let bookmarks = [];              // [{ id, name, url }] 우측 북마크 목록
+    let milestones = [];             // [{ id, name, start, end, level }] 좌측 마일스톤 (level 3 높음 · 2 보통 · 1 낮음)
+    let editingMilestoneId = null;
+    let milestoneLevel = 2;
+    let bookmarkSearchText = '';
+    let editingBookmarkId = null;      // 선택 항목의 날짜 (달력 칸 강조용)
     let scheduleSearchText = '';
 
     function formatDateKey(year, month, day) {
@@ -813,6 +1330,18 @@
       } catch (e) {
         console.warn('저장된 데이터를 불러오는 중 오류 발생:', e);
       }
+      try {
+        const savedMilestones = localStorage.getItem('kr_wall_cal_milestones_v1');
+        milestones = savedMilestones !== null ? normalizeMilestones(JSON.parse(savedMilestones)) : [];
+      } catch (e) {
+        milestones = [];
+      }
+      try {
+        const savedBookmarks = localStorage.getItem('kr_wall_cal_bookmarks_v1');
+        bookmarks = savedBookmarks !== null ? normalizeBookmarks(JSON.parse(savedBookmarks)) : [];
+      } catch (e) {
+        bookmarks = [];
+      }
     }
 
     function saveStoredData() {
@@ -821,6 +1350,8 @@
         localStorage.setItem('kr_wall_cal_memos_v1', JSON.stringify(userMemos));
         localStorage.setItem('kr_wall_cal_tax_v1', JSON.stringify(taxMemos));
         localStorage.setItem('kr_wall_cal_custom_holidays_v1', JSON.stringify(savedCustomHolidays));
+        localStorage.setItem('kr_wall_cal_bookmarks_v1', JSON.stringify(bookmarks));
+        localStorage.setItem('kr_wall_cal_milestones_v1', JSON.stringify(milestones));
       } catch (e) {
         console.warn('데이터 저장 중 오류 발생:', e);
       }
@@ -1152,18 +1683,25 @@
             const iconTypes = ['sun', 'cloud', 'leaf', 'sprout', 'wind', 'cycle', 'wave', 'flower', 'moon'];
             const miniIconType = exactInfo?.icon || iconTypes[(dayNum + currentMonth) % iconTypes.length];
             const dayMemos = userMemos[dateKey] || [];
+            const dayMs = milestonesOn(dateKey);
+            // 숫자 왼쪽에 중요도 별 표시 (중요도별 1줄씩, 최대 3줄)
+            const msLevels = [...new Set(dayMs.map((m) => m.level))].sort((a, b) => b - a);
+            const msStars = msLevels.length
+              ? `<span class="ms-day-stars pl-0.5 ${isToday ? 'under-badge' : ''}">${msLevels.map((lv) => `<span class="ms-day-star ms-lv-${lv}">${MS_STARS[lv]}</span>`).join('')}</span>`
+              : '';
             const firstLine = (t) => t.split('\n')[0];
             const shownMemos = dayMemos.slice(0, 2);
             const moreCount = dayMemos.length - shownMemos.length;
 
             rowsHtml += `
               <td data-date-key="${dateKey}" data-day-label="${currentYear}년 ${currentMonth}월 ${dayNum}일 (음력 ${lunarStr} · ${ganjiStr}일)"
+                  ${dayMs.length ? 'data-has-ms="1"' : ''}
                   class="date-cell cursor-pointer h-20 sm:h-28 p-1 sm:p-1.5 align-top relative group ${isToday ? 'today-cell' : ''} ${selectedDateKey === dateKey ? 'selected-cell' : ''}">
                 <div class="flex flex-col items-center justify-between h-full relative">
-                  ${isToday ? `<span class="today-badge text-[9px] sm:text-[10px] absolute top-0 right-0">오늘</span>` : ''}
+                  ${isToday ? `<span class="today-badge text-[9px] sm:text-[10px] absolute top-0 left-0">오늘</span>` : ''}
 
-                  <div class="day-number text-2xl sm:text-4xl md:text-[42px] mt-0.5 ${numColorClass}">
-                    ${dayNum}
+                  <div class="w-full flex items-center justify-between gap-1 pr-0.5 mt-0.5">
+                    ${msStars || '<span></span>'}<span class="day-number text-2xl sm:text-4xl md:text-[42px] ${numColorClass}">${dayNum}</span>
                   </div>
 
                   <div class="w-full text-center mt-0.5 leading-tight">
@@ -1209,7 +1747,7 @@
               rowsHtml += `
                 <td class="h-20 sm:h-28 p-1.5 sm:p-2 align-top bg-stone-50/30">
                   <div class="flex flex-col items-center justify-between h-full">
-                    <div class="hollow-number text-2xl sm:text-4xl mt-0.5">
+                    <div class="hollow-number text-2xl sm:text-4xl mt-0.5 w-full text-right pr-0.5">
                       ${nextMonthTrailingDay}
                     </div>
                     <div class="w-4/5 border-b border-stone-400 mb-1"></div>
@@ -1257,6 +1795,7 @@
 
       updateUserScheduleSummary();
       renderUserScheduleList();
+      renderMilestoneList();
     }
 
     /**
@@ -1425,6 +1964,806 @@
     }
 
     /**
+     * 4-3. 좌측 마일스톤
+     */
+    const MS_LEVEL_LABEL = { 3: '높음', 2: '보통', 1: '낮음' };
+    const MS_STARS = { 3: '★★★', 2: '★★', 1: '★' };
+
+    function isValidDateKey(v) {
+      return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    }
+
+    function normalizeMilestones(list) {
+      if (!Array.isArray(list)) return [];
+      const out = [];
+      list.forEach((m) => {
+        if (!m || typeof m !== 'object') return;
+        const name = typeof m.name === 'string' ? m.name.trim() : '';
+        if (!name || !isValidDateKey(m.start)) return;
+        let end = isValidDateKey(m.end) ? m.end : m.start;
+        if (end < m.start) end = m.start;
+        const level = [1, 2, 3].includes(Number(m.level)) ? Number(m.level) : 2;
+        out.push({
+          id: typeof m.id === 'string' && m.id ? m.id : 'ms' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          name, start: m.start, end, level,
+          skipHolidays: Boolean(m.skipHolidays) && end !== m.start,
+          skipWeekends: Boolean(m.skipWeekends) && end !== m.start
+        });
+      });
+      return out;
+    }
+
+    // 공휴일 여부 (법정 공휴일·대체공휴일·명절·커스텀 공휴일)
+    function isPublicHoliday(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      if (SOLAR_EVENTS[`${m}-${d}`]?.isHoliday) return true;
+      if (getCustomHolidayName(dateKey)) return true;
+      return Boolean(getHolidayAndFestivalInfo(y, m, d)?.isHoliday);
+    }
+
+    function isWeekend(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      return dow === 0 || dow === 6;
+    }
+
+    function isMilestoneDay(m, dateKey) {
+      if (dateKey < m.start || dateKey > m.end) return false;
+      if (m.start === m.end) return true;
+      if (m.skipWeekends && isWeekend(dateKey)) return false;
+      if (m.skipHolidays && isPublicHoliday(dateKey)) return false;
+      return true;
+    }
+
+    function addDaysKey(key, n) {
+      const [y, m, d] = key.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + n);
+      return formatDateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    }
+
+    function countMilestoneDays(m) {
+      let n = 0;
+      for (let k = m.start, guard = 0; k <= m.end && guard < 3700; k = addDaysKey(k, 1), guard++) {
+        if (isMilestoneDay(m, k)) n++;
+      }
+      return n;
+    }
+
+    function milestonesOn(dateKey) {
+      return milestones
+        .filter((m) => isMilestoneDay(m, dateKey))
+        .sort((a, b) => b.level - a.level || (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+    }
+
+    function shortDate(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      const w = WEEKDAY_KR[new Date(y, m - 1, d).getDay()];
+      return `${y === TODAY_YEAR ? '' : y + '. '}${m}. ${d}.(${w})`;
+    }
+
+    function daysBetween(a, b) {
+      const [y1, m1, d1] = a.split('-').map(Number);
+      const [y2, m2, d2] = b.split('-').map(Number);
+      return diffDaysUtc(y2, m2, d2, y1, m1, d1);
+    }
+
+    function milestonePeriodText(m, hideSkip) {
+      if (m.start === m.end) return shortDate(m.start);
+      const skip = [m.skipHolidays ? '공휴일' : '', m.skipWeekends ? '주말' : ''].filter(Boolean).join('·');
+      return `${shortDate(m.start)} ~ ${shortDate(m.end)} · ${countMilestoneDays(m)}일${skip && !hideSkip ? ` (${skip} 제외)` : ''}`;
+    }
+
+    function milestoneDday(m) {
+      if (TODAY_DATE_STR < m.start) return { text: `D-${daysBetween(TODAY_DATE_STR, m.start)}`, now: false, state: 'upcoming' };
+      if (TODAY_DATE_STR > m.end) return { text: '종료', now: false, state: 'past' };
+      if (m.start === m.end) return { text: 'D-day', now: true, state: 'now' };
+      const left = daysBetween(TODAY_DATE_STR, m.end);
+      return { text: left === 0 ? '오늘 종료' : `진행 중 · ${left}일 남음`, now: true, state: 'now' };
+    }
+
+    // 날짜 칸 마일스톤 툴팁
+    function setupMilestoneTooltip() {
+      const tbody = document.getElementById('calendarBody');
+      if (!tbody) return;
+      const tip = document.createElement('div');
+      tip.className = 'ms-tip';
+      tip.setAttribute('role', 'tooltip');
+      document.body.appendChild(tip);
+      let curKey = null;
+      const place = (x, y) => {
+        const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+        let left = x + pad, top = y + pad;
+        if (left + w > window.innerWidth - 8) left = x - w - pad;
+        if (top + h > window.innerHeight - 8) top = y - h - pad;
+        tip.style.left = Math.max(8, left) + 'px';
+        tip.style.top = Math.max(8, top) + 'px';
+      };
+      const hide = () => { curKey = null; tip.classList.remove('show'); };
+      tbody.addEventListener('mousemove', (e) => {
+        const cell = e.target.closest('td[data-has-ms]');
+        if (!cell) { hide(); return; }
+        const key = cell.dataset.dateKey;
+        if (key !== curKey) {
+          const list = milestonesOn(key);
+          if (!list.length) { hide(); return; }
+          curKey = key;
+          const [y, mo, d] = key.split('-').map(Number);
+          const w = WEEKDAY_KR[new Date(y, mo - 1, d).getDay()];
+          tip.innerHTML = `
+            <div class="ms-tip-head"><span>${mo}월 ${d}일 (${w})</span><span class="ms-tip-count">마일스톤 ${list.length}</span></div>
+            <div class="ms-tip-body">${list.map((m) => {
+              const dd = milestoneDday(m);
+              return `<div class="ms-tip-row ms-lv-${m.level}">
+                <span class="ms-tip-bar"></span>
+                <span class="ms-tip-name">${escapeHtml(m.name)}</span>
+                <span class="ms-tip-side"><span class="ms-tip-stars" title="중요도 ${MS_LEVEL_LABEL[m.level]}">${MS_STARS[m.level]}</span><span class="ms-dday ${dd.now ? 'is-now' : ''}">${dd.text}</span></span>
+                <span class="ms-tip-period">${escapeHtml(milestonePeriodText(m, true))}</span>
+              </div>`;
+            }).join('')}</div>`;
+          tip.classList.add('show');
+        }
+        place(e.clientX, e.clientY);
+      });
+      tbody.addEventListener('mouseleave', hide);
+      window.addEventListener('scroll', hide, { passive: true });
+    }
+
+    function renderMilestoneList() {
+      const listEl = document.getElementById('milestoneList');
+      if (!listEl) return;
+      if (!milestones.length) {
+        listEl.innerHTML = `
+          <div class="px-4 py-6 text-center text-[12px] text-stone-500 leading-relaxed">
+            등록된 마일스톤이 없습니다.<br/>"추가"로 날짜나 기간을 지정해 보세요.
+          </div>`;
+        return;
+      }
+      const withState = milestones.map((m) => ({ m, d: milestoneDday(m) }));
+      const groups = [
+        ['now', '진행 중', (a, b) => (a.m.end < b.m.end ? -1 : 1)],
+        ['upcoming', '예정', (a, b) => (a.m.start < b.m.start ? -1 : a.m.start > b.m.start ? 1 : b.m.level - a.m.level)],
+        ['past', '지난 마일스톤', (a, b) => (a.m.end < b.m.end ? 1 : -1)]
+      ];
+      let html = '';
+      groups.forEach(([state, label, sorter]) => {
+        const items = withState.filter((x) => x.d.state === state).sort(sorter);
+        if (!items.length) return;
+        html += `<div class="notes-section-title">${label}</div>`;
+        items.forEach(({ m, d }) => {
+          html += `
+            <div class="notes-item ms-item ms-lv-${m.level} ${state === 'past' ? 'is-past' : ''}" role="button" tabindex="0" data-ms-id="${escapeHtml(m.id)}">
+              <div class="notes-item-title">${escapeHtml(m.name)}<span class="ms-dday ${d.now ? 'is-now' : ''}">${d.text}</span></div>
+              <div class="notes-item-meta"><span class="notes-date">${escapeHtml(milestonePeriodText(m))}</span></div>
+            </div>`;
+        });
+      });
+      listEl.innerHTML = html;
+      listEl.querySelectorAll('[data-ms-id]').forEach((el) => {
+        const open = () => {
+          const m = milestones.find((x) => x.id === el.getAttribute('data-ms-id'));
+          if (!m) return;
+          const [y, mo] = (m.start <= TODAY_DATE_STR && TODAY_DATE_STR <= m.end ? TODAY_DATE_STR : m.start).split('-').map(Number);
+          currentYear = y;
+          currentMonth = mo;
+          renderCalendar();
+          openMilestoneModal(m.id);
+        };
+        el.addEventListener('click', open);
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } });
+      });
+    }
+
+    function setMilestoneLevel(level) {
+      milestoneLevel = level;
+      document.querySelectorAll('.ms-level-btn').forEach((b) => {
+        const on = Number(b.getAttribute('data-level')) === level;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+    }
+
+    function setMilestoneRange(on) {
+      document.getElementById('milestoneRangeCheck').checked = on;
+      document.getElementById('milestoneEndInput').classList.toggle('hidden', !on);
+      document.getElementById('milestoneRangeTilde').classList.toggle('hidden', !on);
+      document.getElementById('milestoneSkipRow').classList.toggle('hidden', !on);
+      updateMilestoneDayCount();
+    }
+
+    function updateMilestoneDayCount() {
+      const el = document.getElementById('milestoneDayCount');
+      if (!el) return;
+      const start = document.getElementById('milestoneStartInput').value;
+      const end = document.getElementById('milestoneEndInput').value;
+      if (!isValidDateKey(start) || !isValidDateKey(end) || end < start) { el.textContent = ''; return; }
+      const total = daysBetween(start, end) + 1;
+      const n = countMilestoneDays({
+        start, end,
+        skipHolidays: document.getElementById('milestoneSkipHolidays').checked,
+        skipWeekends: document.getElementById('milestoneSkipWeekends').checked
+      });
+      el.textContent = n === total ? `총 ${total}일` : `총 ${total}일 중 ${n}일 적용`;
+    }
+
+    function openMilestoneModal(id) {
+      editingMilestoneId = id || null;
+      const m = id ? milestones.find((x) => x.id === id) : null;
+      const defaultDate = selectedDateKey || TODAY_DATE_STR;
+      document.getElementById('milestoneModalTitle').textContent = m ? '마일스톤 수정' : '마일스톤 추가';
+      document.getElementById('milestoneNameInput').value = m ? m.name : '';
+      document.getElementById('milestoneStartInput').value = m ? m.start : defaultDate;
+      document.getElementById('milestoneEndInput').value = m ? m.end : defaultDate;
+      document.getElementById('milestoneSkipHolidays').checked = m ? Boolean(m.skipHolidays) : true;
+      document.getElementById('milestoneSkipWeekends').checked = m ? Boolean(m.skipWeekends) : false;
+      setMilestoneRange(Boolean(m && m.end !== m.start));
+      setMilestoneLevel(m ? m.level : 2);
+      document.getElementById('milestoneError').classList.add('hidden');
+      document.getElementById('deleteMilestoneBtn').classList.toggle('hidden', !m);
+      const modal = document.getElementById('milestoneModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('milestoneNameInput').focus(), 50);
+    }
+
+    function closeMilestoneModal() {
+      const modal = document.getElementById('milestoneModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingMilestoneId = null;
+    }
+
+    function showMilestoneError(msg) {
+      const el = document.getElementById('milestoneError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function saveMilestoneFromModal() {
+      const name = document.getElementById('milestoneNameInput').value.trim();
+      const start = document.getElementById('milestoneStartInput').value;
+      const isRange = document.getElementById('milestoneRangeCheck').checked;
+      const end = isRange ? document.getElementById('milestoneEndInput').value : start;
+      if (!name) { showMilestoneError('마일스톤명을 입력해 주세요.'); return; }
+      if (!isValidDateKey(start)) { showMilestoneError('날짜를 선택해 주세요.'); return; }
+      if (!isValidDateKey(end)) { showMilestoneError('종료일을 선택해 주세요.'); return; }
+      if (end < start) { showMilestoneError('종료일이 시작일보다 빠릅니다.'); return; }
+      const isPeriod = end !== start;
+      const skipHolidays = isPeriod && document.getElementById('milestoneSkipHolidays').checked;
+      const skipWeekends = isPeriod && document.getElementById('milestoneSkipWeekends').checked;
+      if (isPeriod && countMilestoneDays({ start, end, skipHolidays, skipWeekends }) === 0) {
+        showMilestoneError('제외 조건을 적용하면 남는 날짜가 없습니다.');
+        return;
+      }
+      const data = { name, start, end, level: milestoneLevel, skipHolidays, skipWeekends };
+      if (editingMilestoneId) {
+        const m = milestones.find((x) => x.id === editingMilestoneId);
+        if (m) Object.assign(m, data);
+      } else {
+        milestones.push({ id: 'ms' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), ...data });
+      }
+      saveStoredData();
+      closeMilestoneModal();
+      const [y, mo] = start.split('-').map(Number);
+      currentYear = y;
+      currentMonth = mo;
+      renderCalendar();
+      showToast('마일스톤이 저장되었습니다.');
+    }
+
+    /**
+     * 4-1b. 북마크 (화면에서는 제거, 기존 데이터만 보존)
+     */
+    function normalizeBookmarkUrl(raw) {
+      let v = String(raw || '').trim();
+      if (!v) return '';
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
+      try {
+        const u = new URL(v);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+        return u.href;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function normalizeBookmarks(list) {
+      if (!Array.isArray(list)) return [];
+      const out = [];
+      list.forEach((b) => {
+        if (!b || typeof b !== 'object') return;
+        const url = normalizeBookmarkUrl(b.url);
+        if (!url) return;
+        const name = typeof b.name === 'string' && b.name.trim() ? b.name.trim() : new URL(url).hostname;
+        out.push({ id: typeof b.id === 'string' && b.id ? b.id : 'bm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, url });
+      });
+      return out;
+    }
+
+    const BM_COLORS = ['#0d8a7a', '#3b6fd8', '#c2541b', '#7a4fd1', '#b8326b', '#2f8a3b', '#a07812', '#4b5563'];
+    /**
+     * 4-2. 우측 주요업무 (히스토리 · 스냅샷 이미지 · 파일)
+     *  - 업무·히스토리: localStorage (kr_wall_cal_tasks_v1)
+     *  - 이미지·파일: IndexedDB (kr_wall_cal_files / attachments)
+     */
+    const TASK_STATUS = { doing: '진행 중', wait: '대기', done: '완료' };
+    let tasks = [];              // [{ id, name, status, createdAt, updatedAt, history: [{ id, date, text }] }]
+    let attachments = [];        // [{ id, taskId, kind: 'image'|'file', name, type, size, addedAt, blob }]
+    let taskDbReady = false;
+    let editingTaskId = null;
+    let taskTab = 'history';
+    let taskDeleteArmed = false;
+    const thumbUrls = new Map();
+
+    function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+    function normalizeTasks(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((t) => t && typeof t === 'object').map((t) => ({
+        id: String(t.id || newId('tk')),
+        name: String(t.name || '').slice(0, 200),
+        status: TASK_STATUS[t.status] ? t.status : 'doing',
+        createdAt: t.createdAt || new Date().toISOString(),
+        updatedAt: t.updatedAt || t.createdAt || new Date().toISOString(),
+        periodStart: /^\d{4}-\d{2}-\d{2}$/.test(t.periodStart || '') ? t.periodStart : '',
+        periodEnd: /^\d{4}-\d{2}-\d{2}$/.test(t.periodEnd || '') ? t.periodEnd : '',
+        members: String(t.members || '').slice(0, 300),
+        summary: String(t.summary || ''),
+        history: Array.isArray(t.history)
+          ? t.history.filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && String(h.text || '').trim())
+              .map((h) => ({ id: String(h.id || newId('h')), date: h.date, text: String(h.text) }))
+          : []
+      }));
+    }
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem('kr_wall_cal_tasks_v1');
+        tasks = raw ? normalizeTasks(JSON.parse(raw)) : [];
+      } catch (e) { tasks = []; }
+    }
+    function saveTasks() {
+      try { localStorage.setItem('kr_wall_cal_tasks_v1', JSON.stringify(tasks)); }
+      catch (e) { console.warn('주요업무 저장 오류:', e); showToast('주요업무 저장 중 오류가 발생했습니다.'); }
+    }
+    function touchTask(t) { t.updatedAt = new Date().toISOString(); }
+
+    // ----- IndexedDB -----
+    let taskDb = null;
+    function openTaskDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB 없음'));
+        let req;
+        try { req = indexedDB.open('kr_wall_cal_files', 1); } catch (e) { return reject(e); }
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('attachments')) {
+            const st = db.createObjectStore('attachments', { keyPath: 'id' });
+            st.createIndex('taskId', 'taskId', { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    function idbTx(mode, fn) {
+      return new Promise((resolve, reject) => {
+        const tx = taskDb.transaction('attachments', mode);
+        const st = tx.objectStore('attachments');
+        let result;
+        const r = fn(st);
+        if (r) r.onsuccess = () => { result = r.result; };
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+    async function initTaskStore() {
+      try {
+        taskDb = await openTaskDb();
+        attachments = (await idbTx('readonly', (st) => st.getAll())) || [];
+        taskDbReady = true;
+      } catch (e) {
+        console.warn('IndexedDB 사용 불가:', e);
+        taskDbReady = false;
+      }
+      renderTaskList();
+      if (editingTaskId) renderTaskModal();
+    }
+    function attachmentsOf(taskId, kind) {
+      return attachments.filter((a) => a.taskId === taskId && (!kind || a.kind === kind))
+        .sort((a, b) => (a.addedAt < b.addedAt ? 1 : -1));
+    }
+    async function addAttachments(taskId, fileList, forceKind) {
+      if (!taskDbReady) { showToast('이 환경에서는 이미지·파일을 저장할 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.'); return; }
+      const files = [...fileList].filter(Boolean);
+      if (!files.length) return;
+      let added = 0;
+      for (const f of files) {
+        const kind = forceKind || (f.type && f.type.startsWith('image/') ? 'image' : 'file');
+        if (kind === 'image' && !(f.type || '').startsWith('image/')) { showToast(`"${f.name}"은 이미지가 아니라 파일 탭에 넣었습니다.`); }
+        const rec = {
+          id: newId('at'), taskId, kind: kind === 'image' && !(f.type || '').startsWith('image/') ? 'file' : kind,
+          name: f.name || (kind === 'image' ? `스냅샷-${TODAY_DATE_STR}.png` : '파일'),
+          type: f.type || 'application/octet-stream', size: f.size, addedAt: new Date().toISOString(), blob: f
+        };
+        try {
+          await idbTx('readwrite', (st) => st.put(rec));
+          attachments.push(rec);
+          added++;
+        } catch (e) {
+          console.error('첨부 저장 오류:', e);
+          showToast(`"${rec.name}" 저장에 실패했습니다. (저장 공간 부족일 수 있습니다)`);
+        }
+      }
+      const t = tasks.find((x) => x.id === taskId);
+      if (t && added) { touchTask(t); saveTasks(); }
+      renderTaskList();
+      renderTaskModal();
+      if (added) showToast(`${added}건을 추가했습니다.`);
+    }
+    async function deleteAttachment(id) {
+      try { await idbTx('readwrite', (st) => st.delete(id)); } catch (e) { console.warn(e); }
+      attachments = attachments.filter((a) => a.id !== id);
+      if (thumbUrls.has(id)) { URL.revokeObjectURL(thumbUrls.get(id)); thumbUrls.delete(id); }
+      renderTaskList();
+      renderTaskModal();
+    }
+    function blobUrl(a) {
+      if (!thumbUrls.has(a.id)) thumbUrls.set(a.id, URL.createObjectURL(a.blob));
+      return thumbUrls.get(a.id);
+    }
+    function downloadAttachment(a) {
+      const link = document.createElement('a');
+      link.href = blobUrl(a);
+      link.download = a.name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+    function formatBytes(n) {
+      if (!n && n !== 0) return '';
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / 1024 / 1024).toFixed(1) + ' MB';
+    }
+    function shortStamp(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+    }
+    function fileExt(name) {
+      const m = /\.([a-z0-9]{1,5})$/i.exec(name || '');
+      return m ? m[1].toUpperCase() : 'FILE';
+    }
+
+    // ----- 목록 -----
+    function renderTaskList() {
+      const listEl = document.getElementById('taskList');
+      if (!listEl) return;
+      if (!tasks.length) {
+        listEl.innerHTML = `
+          <div class="px-4 py-6 text-center text-[12px] text-stone-500 leading-relaxed">
+            등록된 주요업무가 없습니다.<br/>"추가"로 업무를 만들고 히스토리·이미지·파일을 모아 보세요.
+          </div>`;
+        return;
+      }
+      let html = '';
+      ['doing', 'wait', 'done'].forEach((st) => {
+        const items = tasks.filter((t) => t.status === st).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+        if (!items.length) return;
+        html += `<div class="notes-section-title">${TASK_STATUS[st]}</div>`;
+        items.forEach((t) => {
+          const imgN = attachmentsOf(t.id, 'image').length;
+          const fileN = attachmentsOf(t.id, 'file').length;
+          const last = [...t.history].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+          html += `
+            <div class="notes-item task-item ${st === 'done' ? 'is-past' : ''}" role="button" tabindex="0" data-task-id="${escapeHtml(t.id)}">
+              <div class="notes-item-title">${escapeHtml(t.name || '제목 없음')}</div>
+              ${taskPeriodText(t) || t.members ? `<div class="task-overview-line">${escapeHtml([taskPeriodText(t), t.members].filter(Boolean).join(' · '))}</div>` : ''}
+              <div class="notes-item-meta">${last ? `<span class="notes-date">${escapeHtml(shortDate(last.date))}</span>${escapeHtml(last.text.split('\n')[0])}` : '<span class="text-stone-400">히스토리 없음</span>'}</div>
+              <div class="task-counts">
+                <button type="button" class="tc tc-history ${t.history.length ? '' : 'is-zero'}" data-open-tab="history" title="히스토리 보기">${TASK_ICONS.history}${t.history.length}</button>
+                <button type="button" class="tc tc-image ${imgN ? '' : 'is-zero'}" data-open-tab="image" title="스냅샷 이미지 보기">${TASK_ICONS.image}${imgN}</button>
+                <button type="button" class="tc tc-file ${fileN ? '' : 'is-zero'}" data-open-tab="file" title="파일 보기">${TASK_ICONS.file}${fileN}</button>
+              </div>
+            </div>`;
+        });
+      });
+      listEl.innerHTML = html;
+      listEl.querySelectorAll('[data-task-id]').forEach((el) => {
+        const open = () => openTaskModal(el.getAttribute('data-task-id'));
+        el.addEventListener('click', (e) => {
+          const tabBtn = e.target.closest('[data-open-tab]');
+          openTaskModal(el.getAttribute('data-task-id'), tabBtn ? tabBtn.dataset.openTab : undefined);
+        });
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+    }
+    const TASK_ICONS = {
+      history: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>',
+      image: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="6" cy="6.5" r="1.2"/><path d="M2.5 12l3.5-3.5 3 3 2-2 2.5 2.5"/></svg>',
+      file: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 1.8H4.5A1.5 1.5 0 0 0 3 3.3v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg>'
+    };
+
+    // ----- 상세 모달 -----
+    function openTaskModal(id, tab) {
+      let t = id ? tasks.find((x) => x.id === id) : null;
+      if (!t) {
+        t = { id: newId('tk'), name: '', status: 'doing', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), periodStart: '', periodEnd: '', members: '', summary: '', history: [], _new: true };
+        tasks.push(t);
+      }
+      editingTaskId = t.id;
+      taskTab = ['overview', 'history', 'image', 'file'].includes(tab) ? tab : 'overview';
+      taskDeleteArmed = false;
+      document.getElementById('taskNameInput').value = t.name;
+      document.getElementById('taskPeriodStart').value = t.periodStart || '';
+      document.getElementById('taskPeriodEnd').value = t.periodEnd || '';
+      document.getElementById('taskMembersInput').value = t.members || '';
+      document.getElementById('taskSummaryInput').value = t.summary || '';
+      updateTaskPeriodInfo();
+      document.getElementById('taskStatusSelect').value = t.status;
+      document.getElementById('taskHistDate').value = TODAY_DATE_STR;
+      document.getElementById('taskHistText').value = '';
+      const modal = document.getElementById('taskModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderTaskModal();
+      setTimeout(() => { if (!t.name) document.getElementById('taskNameInput').focus(); }, 50);
+    }
+    function closeTaskModal() {
+      const modal = document.getElementById('taskModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const t = tasks.find((x) => x.id === editingTaskId);
+      if (t) {
+        const empty = !t.name.trim() && !t.history.length && !attachmentsOf(t.id).length && !t.periodStart && !t.periodEnd && !t.members.trim() && !t.summary.trim();
+        if (empty) tasks = tasks.filter((x) => x.id !== t.id);
+        else { if (!t.name.trim()) t.name = '제목 없음'; delete t._new; }
+        saveTasks();
+      }
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      closeLightbox();
+      editingTaskId = null;
+      renderTaskList();
+    }
+    function currentTask() { return tasks.find((x) => x.id === editingTaskId); }
+
+    function renderTaskModal() {
+      const t = currentTask();
+      if (!t) return;
+      const imgs = attachmentsOf(t.id, 'image');
+      const files = attachmentsOf(t.id, 'file');
+      document.querySelectorAll('.task-tab').forEach((b) => {
+        const on = b.dataset.tab === taskTab;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.getElementById('taskTabCountHistory').textContent = t.history.length;
+      document.getElementById('taskTabCountImage').textContent = imgs.length;
+      document.getElementById('taskTabCountFile').textContent = files.length;
+      ['overview', 'history', 'image', 'file'].forEach((k) => {
+        document.getElementById('taskPane-' + k).classList.toggle('hidden', k !== taskTab);
+      });
+      const delBtn = document.getElementById('deleteTaskBtn');
+      delBtn.textContent = taskDeleteArmed ? '한 번 더 누르면 삭제' : '업무 삭제';
+      delBtn.classList.toggle('is-armed', taskDeleteArmed);
+      document.querySelectorAll('.task-db-warn').forEach((el) => el.classList.toggle('hidden', taskDbReady));
+
+      // 히스토리
+      const hl = document.getElementById('taskHistList');
+      const hist = [...t.history].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      hl.innerHTML = hist.length ? hist.map((h) => `
+        <li class="task-hist-item">
+          <span class="task-hist-dot"></span>
+          <div class="min-w-0 flex-1">
+            <div class="task-hist-date">${escapeHtml(shortDate(h.date))}</div>
+            <div class="task-hist-text">${escapeHtml(h.text)}</div>
+          </div>
+          <button type="button" class="task-x" data-del-hist="${escapeHtml(h.id)}" title="삭제" aria-label="히스토리 삭제">&times;</button>
+        </li>`).join('') : '<li class="task-empty">아직 기록된 히스토리가 없습니다.</li>';
+      hl.querySelectorAll('[data-del-hist]').forEach((b) => b.addEventListener('click', () => {
+        t.history = t.history.filter((h) => h.id !== b.dataset.delHist);
+        touchTask(t); saveTasks(); renderTaskModal(); renderTaskList();
+      }));
+
+      // 스냅샷
+      const grid = document.getElementById('taskImageGrid');
+      grid.innerHTML = imgs.length ? imgs.map((a) => `
+        <figure class="task-thumb" data-att="${escapeHtml(a.id)}">
+          <img src="${blobUrl(a)}" alt="${escapeHtml(a.name)}" loading="lazy" />
+          <figcaption><span class="truncate">${escapeHtml(a.name)}</span><span class="shrink-0">${shortStamp(a.addedAt)}</span></figcaption>
+          <div class="task-thumb-actions">
+            <button type="button" data-dl="${escapeHtml(a.id)}" title="내려받기" aria-label="내려받기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></button>
+            <button type="button" data-del-att="${escapeHtml(a.id)}" title="삭제" aria-label="삭제">&times;</button>
+          </div>
+        </figure>`).join('') : '';
+      grid.querySelectorAll('.task-thumb img').forEach((img) => img.addEventListener('click', () => {
+        const a = attachments.find((x) => x.id === img.closest('[data-att]').dataset.att);
+        if (a) openLightbox(a);
+      }));
+
+      // 파일
+      const fl = document.getElementById('taskFileList');
+      fl.innerHTML = files.length ? files.map((a) => `
+        <li class="task-file-row">
+          <span class="task-file-ext">${escapeHtml(fileExt(a.name))}</span>
+          <div class="min-w-0 flex-1">
+            <div class="task-file-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
+            <div class="task-file-meta">${formatBytes(a.size)} · ${shortStamp(a.addedAt)}</div>
+          </div>
+          <button type="button" class="task-icon-btn" data-dl="${escapeHtml(a.id)}" title="내려받기" aria-label="내려받기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></button>
+          <button type="button" class="task-x" data-del-att="${escapeHtml(a.id)}" title="삭제" aria-label="파일 삭제">&times;</button>
+        </li>`).join('') : '<li class="task-empty">첨부된 파일이 없습니다.</li>';
+
+      document.querySelectorAll('#taskModal [data-dl]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const a = attachments.find((x) => x.id === b.dataset.dl);
+        if (a) downloadAttachment(a);
+      }));
+      document.querySelectorAll('#taskModal [data-del-att]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteAttachment(b.dataset.delAtt);
+      }));
+    }
+
+    function updateTaskPeriodInfo() {
+      const s = document.getElementById('taskPeriodStart').value;
+      const e = document.getElementById('taskPeriodEnd').value;
+      const el = document.getElementById('taskPeriodInfo');
+      if (s && e && s <= e) { el.textContent = `${daysBetween(s, e) + 1}일`; el.classList.remove('text-red-700'); }
+      else if (s && e) { el.textContent = '기간 확인'; el.classList.add('text-red-700'); }
+      else el.textContent = '';
+    }
+    function taskPeriodText(t) {
+      if (!t.periodStart && !t.periodEnd) return '';
+      return `${t.periodStart ? shortDate(t.periodStart) : ''} ~ ${t.periodEnd ? shortDate(t.periodEnd) : ''}`;
+    }
+
+    function addTaskHistory() {
+      const t = currentTask();
+      if (!t) return;
+      const date = document.getElementById('taskHistDate').value;
+      const textEl = document.getElementById('taskHistText');
+      const text = textEl.value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('날짜를 입력해 주세요.'); return; }
+      if (!text) { textEl.focus(); return; }
+      t.history.push({ id: newId('h'), date, text });
+      touchTask(t); saveTasks();
+      textEl.value = '';
+      renderTaskModal(); renderTaskList();
+      textEl.focus();
+    }
+
+    function openLightbox(a) {
+      const lb = document.getElementById('taskLightbox');
+      document.getElementById('taskLightboxImg').src = blobUrl(a);
+      document.getElementById('taskLightboxCap').textContent = `${a.name} · ${formatBytes(a.size)} · ${shortStamp(a.addedAt)}`;
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+    }
+    function closeLightbox() {
+      const lb = document.getElementById('taskLightbox');
+      if (!lb) return;
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+    }
+
+    // ----- 백업(JSON)용 직렬화 -----
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+        r.readAsDataURL(blob);
+      });
+    }
+    async function dataUrlToBlob(url) { return (await fetch(url)).blob(); }
+    async function buildTaskExportPart() {
+      const files = [];
+      for (const a of attachments) {
+        try {
+          files.push({ id: a.id, taskId: a.taskId, kind: a.kind, name: a.name, type: a.type, size: a.size, addedAt: a.addedAt, data: await blobToDataUrl(a.blob) });
+        } catch (e) { console.warn('첨부 직렬화 실패:', a.name, e); }
+      }
+      return { tasks: JSON.parse(JSON.stringify(tasks)), taskFiles: files };
+    }
+    async function importTaskPart(parsed) {
+      let taskCount = 0, fileCount = 0;
+      normalizeTasks(parsed.tasks).forEach((t) => {
+        if (!tasks.some((x) => x.id === t.id)) { tasks.push(t); taskCount++; }
+      });
+      saveTasks();
+      if (Array.isArray(parsed.taskFiles) && taskDbReady) {
+        for (const f of parsed.taskFiles) {
+          if (!f || !f.id || !f.data || attachments.some((x) => x.id === f.id)) continue;
+          if (!tasks.some((t) => t.id === f.taskId)) continue;
+          try {
+            const blob = await dataUrlToBlob(f.data);
+            const rec = { id: f.id, taskId: f.taskId, kind: f.kind === 'image' ? 'image' : 'file', name: String(f.name || '파일'), type: f.type || blob.type, size: blob.size, addedAt: f.addedAt || new Date().toISOString(), blob };
+            await idbTx('readwrite', (st) => st.put(rec));
+            attachments.push(rec);
+            fileCount++;
+          } catch (e) { console.warn('첨부 가져오기 실패:', f.name, e); }
+        }
+      }
+      renderTaskList();
+      return { taskCount, fileCount };
+    }
+
+    function setupTaskUi() {
+      loadTasks();
+      renderTaskList();
+      initTaskStore();
+      document.getElementById('addTaskBtn').addEventListener('click', () => openTaskModal(null));
+      document.getElementById('closeTaskModalBtn').addEventListener('click', closeTaskModal);
+      document.getElementById('doneTaskBtn').addEventListener('click', closeTaskModal);
+      document.getElementById('taskModal').addEventListener('mousedown', (e) => { if (e.target.id === 'taskModal') closeTaskModal(); });
+      document.getElementById('taskNameInput').addEventListener('input', (e) => {
+        const t = currentTask(); if (!t) return;
+        t.name = e.target.value.slice(0, 200); touchTask(t); saveTasks(); renderTaskList();
+      });
+      const bindField = (id, key, after) => document.getElementById(id).addEventListener('input', (e) => {
+        const t = currentTask(); if (!t) return;
+        t[key] = e.target.value; touchTask(t); saveTasks(); if (after) after(); renderTaskList();
+      });
+      bindField('taskPeriodStart', 'periodStart', updateTaskPeriodInfo);
+      bindField('taskPeriodEnd', 'periodEnd', updateTaskPeriodInfo);
+      bindField('taskMembersInput', 'members');
+      bindField('taskSummaryInput', 'summary');
+      document.getElementById('taskStatusSelect').addEventListener('change', (e) => {
+        const t = currentTask(); if (!t) return;
+        t.status = e.target.value; touchTask(t); saveTasks(); renderTaskList();
+      });
+      document.querySelectorAll('.task-tab').forEach((b) => b.addEventListener('click', () => { taskTab = b.dataset.tab; renderTaskModal(); }));
+      document.getElementById('addTaskHistBtn').addEventListener('click', addTaskHistory);
+      document.getElementById('taskHistText').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addTaskHistory(); }
+      });
+      const wireDrop = (zoneId, inputId, kind) => {
+        const zone = document.getElementById(zoneId);
+        const input = document.getElementById(inputId);
+        zone.addEventListener('click', () => input.click());
+        zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+        input.addEventListener('change', () => { if (editingTaskId) addAttachments(editingTaskId, input.files, kind); input.value = ''; });
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-over'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+        zone.addEventListener('drop', (e) => {
+          e.preventDefault(); zone.classList.remove('is-over');
+          if (editingTaskId) addAttachments(editingTaskId, e.dataTransfer.files, kind);
+        });
+      };
+      wireDrop('taskImageDrop', 'taskImageInput', 'image');
+      wireDrop('taskFileDrop', 'taskFileInput', 'file');
+      // 업무 창이 열려 있을 때 Ctrl+V: 이미지는 스냅샷, 그 외는 파일
+      document.addEventListener('paste', (e) => {
+        if (!editingTaskId) return;
+        const files = [...(e.clipboardData?.files || [])];
+        if (!files.length) return;
+        e.preventDefault();
+        const imgs = files.filter((f) => (f.type || '').startsWith('image/'));
+        const others = files.filter((f) => !(f.type || '').startsWith('image/'));
+        if (imgs.length) { taskTab = 'image'; addAttachments(editingTaskId, imgs.map((f, i) => f.name && f.name !== 'image.png' ? f : new File([f], `스냅샷-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}${i ? '-' + i : ''}.png`, { type: f.type })), 'image'); }
+        if (others.length) addAttachments(editingTaskId, others, 'file');
+      });
+      document.getElementById('deleteTaskBtn').addEventListener('click', async () => {
+        const t = currentTask(); if (!t) return;
+        if (!taskDeleteArmed) { taskDeleteArmed = true; renderTaskModal(); return; }
+        for (const a of attachmentsOf(t.id)) {
+          try { await idbTx('readwrite', (st) => st.delete(a.id)); } catch (e) { /* 무시 */ }
+        }
+        attachments = attachments.filter((a) => a.taskId !== t.id);
+        tasks = tasks.filter((x) => x.id !== t.id);
+        saveTasks();
+        editingTaskId = null;
+        const modal = document.getElementById('taskModal');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        renderTaskList();
+        showToast('주요업무를 삭제했습니다.');
+      });
+      document.getElementById('taskLightbox').addEventListener('click', closeLightbox);
+    }
+
+
+    /**
      * 5. 사용자 입력 데이터 Export / Import (내장 달력 데이터 제외)
      */
     function buildUserExportPayload() {
@@ -1434,13 +2773,298 @@
         exportedAt: new Date().toISOString(),
         userMemos: JSON.parse(JSON.stringify(userMemos)),
         customHolidays: { ...savedCustomHolidays },
-        customBottomNotes: { ...taxMemos }
+        customBottomNotes: { ...taxMemos },
+        bookmarks: bookmarks.map((b) => ({ name: b.name, url: b.url })),
+        milestones: milestones.map((m) => ({ name: m.name, start: m.start, end: m.end, level: m.level, skipHolidays: m.skipHolidays, skipWeekends: m.skipWeekends }))
       };
     }
 
-    function exportUserSchedulesToJson() {
+    // ===== 엑셀(.xlsx) 내보내기: 외부 라이브러리 없이 직접 생성 =====
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    // 무압축(STORE) ZIP
+    function buildZip(files) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0;
+      for (const f of files) {
+        const name = enc.encode(f.name);
+        const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+        const crc = crc32(data);
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+        lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+        lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+        lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+        parts.push(new Uint8Array(lh.buffer), name, data);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+        ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+        ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+        ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+        central.push(new Uint8Array(ch.buffer), name);
+        offset += 30 + name.length + data.length;
+      }
+      const cdSize = central.reduce((n, a) => n + a.length, 0);
+      const end = new DataView(new ArrayBuffer(22));
+      end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+      end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, new Uint8Array(end.buffer)], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+    function xmlEsc(v) {
+      return String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]))
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+    }
+    function colName(i) { return String.fromCharCode(65 + i); }
+
+    // 스타일 인덱스: 0 기본, 1 헤더, 2 줄바꿈, 3 월(가운데), 4 일요일·공휴일(빨강), 5 토요일(파랑)
+    const XLSX_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="4"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font><font><sz val="10"/><color rgb="FFC92A2A"/><name val="맑은 고딕"/></font><font><sz val="10"/><color rgb="FF1C5FB8"/><name val="맑은 고딕"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0D8A7A"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D0D0"/></left><right style="thin"><color rgb="FFD0D0D0"/></right><top style="thin"><color rgb="FFD0D0D0"/></top><bottom style="thin"><color rgb="FFD0D0D0"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="6">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+    function buildXlsxBlob(sheetName, header, rows, opts) {
+      // rows: [[{v, s}]] (v: 문자열 또는 숫자)
+      const cellXml = (cell, r, c) => {
+        if (cell == null || cell.v === '' || cell.v == null) return cell && cell.s ? `<c r="${colName(c)}${r}" s="${cell.s}"/>` : '';
+        const ref = `${colName(c)}${r}`;
+        const s = cell.s ? ` s="${cell.s}"` : '';
+        if (typeof cell.v === 'number') return `<c r="${ref}"${s}><v>${cell.v}</v></c>`;
+        return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(cell.v)}</t></is></c>`;
+      };
+      const allRows = [header.map((h) => ({ v: h, s: 1 })), ...rows];
+      const lastRef = `${colName(header.length - 1)}${allRows.length}`;
+      const sheetData = allRows.map((row, i) =>
+        `<row r="${i + 1}">${row.map((cell, c) => cellXml(cell, i + 1, c)).join('')}</row>`).join('');
+      const cols = opts.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
+      const merges = opts.merges.length
+        ? `<mergeCells count="${opts.merges.length}">${opts.merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+      const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<dimension ref="A1:${lastRef}"/>
+<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="16.5"/>
+<cols>${cols}</cols>
+<sheetData>${sheetData}</sheetData>
+<autoFilter ref="A1:${lastRef}"/>
+${merges}
+</worksheet>`;
+      const files = [
+        { name: '[Content_Types].xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+        { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+        { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'${xmlEsc(sheetName)}'!$A$1:$${colName(header.length - 1)}$${allRows.length}</definedName></definedNames></workbook>` },
+        { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+        { name: 'xl/styles.xml', data: XLSX_STYLES },
+        { name: 'xl/worksheets/sheet1.xml', data: sheet }
+      ];
+      return buildZip(files);
+    }
+
+    const EXCEL_MAX_DAYS = 3660; // 최대 약 10년
+
+    // 사용자 메모·마일스톤이 입력된 첫 날 ~ 마지막 날 (없으면 null)
+    function getUserDataRange() {
+      const keys = [];
+      Object.keys(userMemos).forEach((k) => { if ((userMemos[k] || []).length) keys.push(k); });
+      milestones.forEach((m) => { keys.push(m.start, m.end); });
+      if (!keys.length) return null;
+      keys.sort();
+      return { start: keys[0], end: keys[keys.length - 1] };
+    }
+
+    // 지정 기간의 모든 날짜를 한 줄씩
+    function buildCalendarSheetRows(startKey, endKey) {
+      const rows = [], merges = [];
+      let memoCount = 0, msDays = 0;
+      let monthStartRow = 2, prevMonth = null;
+      for (let key = startKey, guard = 0; key <= endKey && guard < EXCEL_MAX_DAYS + 1; key = addDaysKey(key, 1), guard++) {
+        const [y, mo, d] = key.split('-').map(Number);
+        const monthLabel = `${y}-${String(mo).padStart(2, '0')}`;
+        if (monthLabel !== prevMonth) {
+          if (prevMonth !== null && rows.length + 1 > monthStartRow) merges.push(`A${monthStartRow}:A${rows.length + 1}`);
+          monthStartRow = rows.length + 2; // 헤더가 1행
+          prevMonth = monthLabel;
+        }
+        const dow = new Date(y, mo - 1, d).getDay();
+        const festival = getHolidayAndFestivalInfo(y, mo, d);
+        const custom = getCustomHolidayName(key);
+        const solar = SOLAR_EVENTS[`${mo}-${d}`];
+        const term = SOLAR_TERMS[`${mo}-${d}`];
+        const isHoliday = Boolean(solar?.isHoliday || festival?.isHoliday || custom);
+        const label = custom || festival?.label || solar?.label || term || '';
+        const memos = userMemos[key] || [];
+        const ms = milestonesOn(key);
+        const taskHist = [];
+        tasks.forEach((t) => t.history.forEach((h) => { if (h.date === key) taskHist.push(`[${t.name || '제목 없음'}] ${h.text}`); }));
+        memoCount += memos.length;
+        if (ms.length) msDays++;
+        const dayStyle = dow === 0 || isHoliday ? 4 : dow === 6 ? 5 : 3;
+        rows.push([
+          { v: monthLabel, s: 3 },
+          { v: d, s: dayStyle },
+          { v: WEEKDAY_KR[dow], s: dayStyle },
+          { v: label, s: 0 },
+          { v: memos.join('\n'), s: 2 },
+          { v: ms.map((m) => `${MS_STARS[m.level]} ${m.name}`).join('\n'), s: 2 },
+          { v: taskHist.join('\n'), s: 2 }
+        ]);
+      }
+      if (prevMonth !== null && rows.length + 1 > monthStartRow) merges.push(`A${monthStartRow}:A${rows.length + 1}`);
+      return { rows, merges, memoCount, msDays };
+    }
+
+    // ----- 기간 입력 팝업 -----
+    function lastDayKey(y, m) { return formatDateKey(y, m, new Date(y, m, 0).getDate()); }
+    function setExcelPreset(preset) {
+      let start, end;
+      if (preset === 'year') { start = formatDateKey(currentYear, 1, 1); end = formatDateKey(currentYear, 12, 31); }
+      else if (preset === 'all') {
+        const r = getUserDataRange();
+        if (r) {
+          const [sy, sm] = r.start.split('-').map(Number);
+          const [ey, em] = r.end.split('-').map(Number);
+          start = formatDateKey(sy, sm, 1); end = lastDayKey(ey, em);
+        } else { preset = 'month'; }
+      }
+      if (preset === 'month') { start = formatDateKey(currentYear, currentMonth, 1); end = lastDayKey(currentYear, currentMonth); }
+      document.getElementById('excelStartInput').value = start;
+      document.getElementById('excelEndInput').value = end;
+      updateExcelRangeInfo();
+    }
+    function updateExcelRangeInfo() {
+      const s = document.getElementById('excelStartInput').value;
+      const e = document.getElementById('excelEndInput').value;
+      const info = document.getElementById('excelRangeInfo');
+      document.getElementById('excelError').classList.add('hidden');
+      if (!s || !e || s > e) { info.textContent = ''; return; }
+      const days = daysBetween(s, e) + 1;
+      let memo = 0;
+      Object.keys(userMemos).forEach((k) => { if (k >= s && k <= e) memo += (userMemos[k] || []).length; });
+      const ms = milestones.filter((m) => m.start <= e && m.end >= s).length;
+      info.textContent = `${days}일 · 사용자 메모 ${memo}건 · 마일스톤 ${ms}개`;
+    }
+    function openExcelModal() {
+      setExcelPreset('month');
+      const modal = document.getElementById('excelModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeExcelModal() {
+      const modal = document.getElementById('excelModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function showExcelError(msg) {
+      const el = document.getElementById('excelError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function confirmExcelExport() {
+      const s = document.getElementById('excelStartInput').value;
+      const e = document.getElementById('excelEndInput').value;
+      if (!s || !e) return showExcelError('시작일과 종료일을 모두 입력해 주세요.');
+      if (s > e) return showExcelError('종료일이 시작일보다 빠릅니다.');
+      if (daysBetween(s, e) + 1 > EXCEL_MAX_DAYS) return showExcelError('기간은 최대 10년까지 지정할 수 있습니다.');
+      closeExcelModal();
+      exportCalendarToExcel(s, e);
+    }
+
+    async function exportCalendarToExcel(startKey, endKey) {
       try {
-        const payload = buildUserExportPayload();
+        const { rows, merges, memoCount, msDays } = buildCalendarSheetRows(startKey, endKey);
+        const blob = buildXlsxBlob('달력', ['달력월', '일', '요일', '공휴일·절기', '사용자 메모', '마일스톤', '주요업무 히스토리'], rows, {
+          widths: [10, 5, 5, 14, 45, 35, 45], merges
+        });
+        const fileName = `calendar-${startKey.replace(/-/g, '')}-${endKey.replace(/-/g, '')}.xlsx`;
+        const doneMsg = `날짜 ${rows.length}일 (메모 ${memoCount}건, 마일스톤 ${msDays}일)`;
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: '엑셀 통합 문서', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            showToast(`${doneMsg}을 "${handle.name}"에 저장했습니다.`);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn('저장 대화상자 사용 불가, 기본 다운로드로 대체:', err);
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`${doneMsg}을 엑셀로 내보냈습니다.`);
+      } catch (err) {
+        console.error('엑셀 내보내기 오류:', err);
+        showToast('엑셀 내보내기 중 오류가 발생했습니다.');
+      }
+    }
+
+
+    async function exportUserSchedulesToJson() {
+      // 저장 위치를 직접 고를 수 있는 브라우저(크롬·엣지)는 저장 대화상자를 띄움
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const payload = buildUserExportPayload();
+          const totalCount =
+            Object.values(payload.userMemos).reduce((n, list) => n + list.length, 0) +
+            Object.keys(payload.customHolidays).length +
+            Object.keys(payload.customBottomNotes).length;
+          const handle = await window.showSaveFilePicker({
+            suggestedName: `calendar-user-schedules-${TODAY_DATE_STR}.json`,
+            types: [{ description: '달력 일정 백업 (JSON)', accept: { 'application/json': ['.json'] } }]
+          });
+          Object.assign(payload, await buildTaskExportPart());
+          const writable = await handle.createWritable();
+          await writable.write(JSON.stringify(payload, null, 2));
+          await writable.close();
+          showToast(`사용자 일정 ${totalCount}건을 "${handle.name}"에 저장했습니다.`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return; // 사용자가 취소
+          console.warn('저장 대화상자 사용 불가, 기본 다운로드로 대체:', err);
+        }
+      }
+      try {
+        const payload = Object.assign(buildUserExportPayload(), await buildTaskExportPart());
         const totalCount =
           Object.values(payload.userMemos).reduce((n, list) => n + list.length, 0) +
           Object.keys(payload.customHolidays).length +
@@ -1516,9 +3140,31 @@
         }
       });
 
+      let milestoneCount = 0;
+      normalizeMilestones(parsed.milestones).forEach((m) => {
+        if (!milestones.some((x) => x.name === m.name && x.start === m.start && x.end === m.end)) {
+          milestones.push(m);
+          milestoneCount++;
+        }
+      });
+
+      let bookmarkCount = 0;
+      normalizeBookmarks(parsed.bookmarks).forEach((b) => {
+        if (!bookmarks.some((x) => x.url === b.url)) {
+          bookmarks.push(b);
+          bookmarkCount++;
+        }
+      });
+
       saveStoredData();
       renderCalendar();
-      showToast(`사용자 일정 ${appliedCount}건을 가져와 반영했습니다.`);
+      importTaskPart(parsed).then(({ taskCount, fileCount }) => {
+        const parts = [`사용자 일정 ${appliedCount}건`];
+        if (milestoneCount) parts.push(`마일스톤 ${milestoneCount}건`);
+        if (taskCount) parts.push(`주요업무 ${taskCount}건`);
+        if (fileCount) parts.push(`첨부 ${fileCount}건`);
+        showToast(`${parts.join(', ')}을 가져와 반영했습니다.`);
+      });
     }
 
     /**
@@ -1669,6 +3315,15 @@
       });
 
       exportBtn.addEventListener('click', exportUserSchedulesToJson);
+      setupMilestoneTooltip();
+      document.getElementById('excelExportBtn').addEventListener('click', openExcelModal);
+      document.getElementById('closeExcelModalBtn').addEventListener('click', closeExcelModal);
+      document.getElementById('cancelExcelBtn').addEventListener('click', closeExcelModal);
+      document.getElementById('confirmExcelBtn').addEventListener('click', confirmExcelExport);
+      document.getElementById('excelStartInput').addEventListener('input', updateExcelRangeInfo);
+      document.getElementById('excelEndInput').addEventListener('input', updateExcelRangeInfo);
+      document.querySelectorAll('.excel-preset').forEach((b) => b.addEventListener('click', () => setExcelPreset(b.dataset.preset)));
+      document.getElementById('excelModal').addEventListener('click', (e) => { if (e.target.id === 'excelModal') closeExcelModal(); });
 
       const themeBtn = document.getElementById('themeToggleBtn');
       const syncThemeBtn = () => {
@@ -1685,6 +3340,42 @@
         try { localStorage.setItem('kr_wall_cal_theme', nextDark ? 'dark' : 'light'); } catch (e) { /* 무시 */ }
         syncThemeBtn();
       });
+
+      document.getElementById('addMilestoneBtn').addEventListener('click', () => openMilestoneModal(null));
+      document.getElementById('closeMilestoneModalBtn').addEventListener('click', closeMilestoneModal);
+      document.getElementById('cancelMilestoneBtn').addEventListener('click', closeMilestoneModal);
+      document.getElementById('saveMilestoneBtn').addEventListener('click', saveMilestoneFromModal);
+      document.getElementById('milestoneRangeCheck').addEventListener('change', (e) => {
+        setMilestoneRange(e.target.checked);
+        const s = document.getElementById('milestoneStartInput').value;
+        const endEl = document.getElementById('milestoneEndInput');
+        if (e.target.checked && (!endEl.value || endEl.value < s)) endEl.value = s;
+      });
+      document.getElementById('milestoneStartInput').addEventListener('change', (e) => {
+        const endEl = document.getElementById('milestoneEndInput');
+        if (!endEl.value || endEl.value < e.target.value) endEl.value = e.target.value;
+        updateMilestoneDayCount();
+      });
+      ['milestoneEndInput', 'milestoneSkipHolidays', 'milestoneSkipWeekends'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', updateMilestoneDayCount);
+        document.getElementById(id).addEventListener('input', updateMilestoneDayCount);
+      });
+      document.querySelectorAll('.ms-level-btn').forEach((b) => {
+        b.addEventListener('click', () => setMilestoneLevel(Number(b.getAttribute('data-level'))));
+      });
+      document.getElementById('milestoneNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); saveMilestoneFromModal(); }
+      });
+      document.getElementById('deleteMilestoneBtn').addEventListener('click', () => {
+        if (!editingMilestoneId) return;
+        milestones = milestones.filter((x) => x.id !== editingMilestoneId);
+        saveStoredData();
+        closeMilestoneModal();
+        renderCalendar();
+        showToast('마일스톤이 삭제되었습니다.');
+      });
+
+      setupTaskUi();
 
       const searchInput = document.getElementById('scheduleSearchInput');
       searchInput.addEventListener('input', () => {
@@ -1763,7 +3454,7 @@
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeMemoModal();
+        if (e.key === 'Escape') { closeMemoModal(); closeMilestoneModal(); closeExcelModal(); if (!document.getElementById('taskLightbox').classList.contains('hidden')) closeLightbox(); else closeTaskModal(); }
       });
     });
   </script>
