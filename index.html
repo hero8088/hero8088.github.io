@@ -14,6 +14,9 @@
         if (localStorage.getItem('kr_wall_cal_theme') === 'dark') {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
+        if (localStorage.getItem('kr_wall_cal_hide_lunar') === '1') {
+          document.documentElement.setAttribute('data-hide-lunar', '');
+        }
       } catch (e) { /* 저장소 사용 불가 시 라이트 모드 */ }
     })();
   </script>
@@ -468,6 +471,22 @@
     .task-hist-text { font-size: 13px; color: #292524; white-space: pre-wrap; word-break: break-word; margin-top: 2px; line-height: 1.5; }
     .task-x { flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px; font-size: 16px; line-height: 1; color: #a8a29e; transition: background-color .12s, color .12s; }
     .task-x:hover { background: rgba(201,42,42,.1); color: #c92a2a; }
+    .task-hist-item.is-confirming { background: rgba(201, 42, 42, 0.05); border-radius: 10px; }
+    .task-hist-confirm { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 700; color: #b42318; }
+    .task-hist-confirm span { margin-right: 4px; }
+    .task-confirm-yes, .task-confirm-no { padding: 4px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 700; transition: background-color .12s; }
+    .task-confirm-yes { color: #fff; background: #c92a2a; }
+    .task-confirm-yes:hover { background: #a61e1e; }
+    .task-confirm-no { color: #57534e; background: rgba(0, 0, 0, 0.06); }
+    .task-confirm-no:hover { background: rgba(0, 0, 0, 0.1); }
+    :root[data-theme="dark"] .task-hist-item.is-confirming { background: rgba(255, 107, 107, 0.08); }
+    :root[data-theme="dark"] .task-hist-confirm { color: #ff8a8a; }
+    :root[data-theme="dark"] .task-confirm-no { color: #cfcac0; background: rgba(255, 255, 255, 0.08); }
+    .task-thumb-confirm { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(28, 25, 23, 0.72); color: #fff; font-size: 12px; font-weight: 700; text-align: center; padding: 8px; }
+    .task-thumb-confirm .task-confirm-no { color: #fff; background: rgba(255, 255, 255, 0.18); }
+    .task-thumb-confirm .task-confirm-no:hover { background: rgba(255, 255, 255, 0.28); }
+    .task-file-row.is-confirming { background: rgba(201, 42, 42, 0.05); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+    :root[data-theme="dark"] .task-file-row.is-confirming { background: rgba(255, 107, 107, 0.08); }
     .task-empty { padding: 28px 0; text-align: center; font-size: 12px; color: #a8a29e; }
     .task-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px; border: 1.5px dashed #c9c4ba; border-radius: 12px; cursor: pointer; text-align: center; transition: border-color .12s, background-color .12s; }
     .task-drop strong { font-size: 12.5px; color: #44403c; }
@@ -517,6 +536,71 @@
     .memo-ms-btn:hover { background: rgba(112, 72, 232, 0.17); }
     :root[data-theme="dark"] .memo-ms-btn { color: #b39bff; background: rgba(155, 123, 255, 0.14); }
     :root[data-theme="dark"] .memo-ms-btn:hover { background: rgba(155, 123, 255, 0.24); }
+    :root[data-hide-lunar] .lunar-line { display: none !important; }
+    .lunar-toggle[aria-pressed="true"] { color: #0d8a7a; border-color: #0d8a7a; background: rgba(13, 138, 122, 0.08); }
+    :root[data-theme="dark"] .lunar-toggle[aria-pressed="true"] { color: #4fd1bd; border-color: #2bb3a0; background: rgba(43, 179, 160, 0.14); }
+    /* 위험관리 */
+    .rk-g-3 { --rk: 224, 49, 49; }
+    .rk-g-2 { --rk: 232, 119, 0; }
+    .rk-g-1 { --rk: 176, 136, 0; }
+    :root[data-theme="dark"] .rk-g-3 { --rk: 255, 107, 107; }
+    :root[data-theme="dark"] .rk-g-2 { --rk: 255, 169, 77; }
+    :root[data-theme="dark"] .rk-g-1 { --rk: 250, 210, 80; }
+    .rk-grade { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; line-height: 1.4; color: rgb(var(--rk)); background: rgba(var(--rk), 0.12); box-shadow: inset 0 0 0 1px rgba(var(--rk), 0.22); white-space: nowrap; }
+    .rk-grade.is-muted { color: #a8a29e; background: rgba(0,0,0,.04); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+    :root[data-theme="dark"] .rk-grade.is-muted { color: #78736b; background: rgba(255,255,255,.05); }
+    .rk-open-count { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; background: #e03131; vertical-align: 2px; line-height: 18px; }
+    .rk-item .notes-item-title { display: flex; align-items: center; gap: 6px; }
+    .rk-item .notes-item-title .rk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rk-due { font-weight: 700; }
+    .rk-due.is-overdue { color: #e03131; }
+    :root[data-theme="dark"] .rk-due.is-overdue { color: #ff8a8a; }
+    .rk-link { margin-top: 2px; font-size: 11px; font-weight: 600; color: #0d8a7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    :root[data-theme="dark"] .rk-link { color: #4fd1bd; }
+    .rk-seg { flex: 1; padding: 7px 0; border-radius: 10px; border: 1.5px solid #d6d3d1; font-size: 12px; font-weight: 700; color: #57534e; background: transparent; transition: all .12s ease; }
+    .rk-seg:hover { border-color: #a8a29e; }
+    .rk-seg.is-active { border-color: rgb(var(--rk)); color: rgb(var(--rk)); background: rgba(var(--rk), 0.10); }
+    :root[data-theme="dark"] .rk-seg { border-color: #57534c; color: #cfcac0; }
+    .task-counts .tc-risk { --c: 224, 49, 49; }
+    :root[data-theme="dark"] .task-counts .tc-risk { --c: 255, 107, 107; }
+    .rk-day { font-size: 11px; font-weight: 800; line-height: 1; color: rgb(var(--rk)); }
+    @media (min-width: 640px) { .rk-day { font-size: 13px; } }
+    .ms-tip-row.rk-row .ms-tip-bar { background: rgb(var(--rk)); }
+    .ms-tip-section { padding: 6px 12px 2px; font-size: 10.5px; font-weight: 800; color: #8a8780; }
+    .ms-tip-count.is-risk { color: #e03131; background: rgba(224, 49, 49, 0.10); }
+    :root[data-theme="dark"] .ms-tip-count.is-risk { color: #ff8a8a; background: rgba(255, 107, 107, 0.16); }
+    .rk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1.5px solid #d6d3d1; font-size: 12px; font-weight: 700; color: #57534e; background: transparent; transition: all .12s ease; }
+    .rk-chip:hover { border-color: #a8a29e; }
+    .rk-chip .rk-chip-st { font-size: 10px; font-weight: 600; color: #a8a29e; }
+    .rk-chip.is-on { border-color: #0d8a7a; color: #0d8a7a; background: rgba(13,138,122,.08); }
+    .rk-chip.is-on::before { content: '✓'; font-size: 11px; }
+    .rk-chip-empty { font-size: 12px; color: #a8a29e; }
+    :root[data-theme="dark"] .rk-chip { border-color: #57534c; color: #cfcac0; }
+    :root[data-theme="dark"] .rk-chip.is-on { border-color: #2bb3a0; color: #4fd1bd; background: rgba(43,179,160,.14); }
+    .rk-attach-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: #57534e; background: rgba(0,0,0,.05); transition: background-color .12s; }
+    .rk-attach-btn:hover { background: rgba(0,0,0,.09); color: #0d8a7a; }
+    .rk-attach-btn svg { width: 13px; height: 13px; }
+    :root[data-theme="dark"] .rk-attach-btn { color: #cfcac0; background: rgba(255,255,255,.07); }
+    .rk-pend { display: inline-flex; align-items: center; gap: 4px; max-width: 200px; padding: 3px 4px 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #0d8a7a; background: rgba(13,138,122,.1); }
+    .rk-pend span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rk-pend button { width: 16px; height: 16px; border-radius: 50%; font-size: 12px; line-height: 1; color: inherit; }
+    .rk-pend button:hover { background: rgba(13,138,122,.2); }
+    .hist-atts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .hist-thumb { width: 64px; height: 48px; border-radius: 6px; overflow: hidden; border: 1px solid #e7e3db; cursor: zoom-in; background: #f5f3ef; }
+    .hist-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hist-file { display: inline-flex; align-items: center; gap: 5px; max-width: 220px; padding: 4px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 600; color: #3b6ec9; background: rgba(59,110,201,.08); border: 1px solid rgba(59,110,201,.18); }
+    .hist-file:hover { background: rgba(59,110,201,.15); }
+    .hist-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist-file em { font-style: normal; font-weight: 500; color: #8a8780; flex-shrink: 0; }
+    .hist-add-att { font-size: 11px; font-weight: 700; color: #8a8780; padding: 2px 6px; border-radius: 6px; }
+    .hist-add-att:hover { color: #0d8a7a; background: rgba(13,138,122,.08); }
+    :root[data-theme="dark"] .hist-thumb { border-color: #3a3833; background: #1f1e1c; }
+    :root[data-theme="dark"] .hist-file { color: #78a2ff; background: rgba(120,162,255,.1); border-color: rgba(120,162,255,.22); }
+    .rk-hist-item.occur .task-hist-dot { border-color: #e03131; }
+    .rk-hist-item.occur .task-hist-date { color: #e03131; }
+    :root[data-theme="dark"] .rk-hist-item.occur .task-hist-dot { border-color: #ff8a8a; }
+    :root[data-theme="dark"] .rk-hist-item.occur .task-hist-date { color: #ff8a8a; }
     /* 마일스톤 툴팁 */
     .ms-tip {
       position: fixed;
@@ -684,7 +768,7 @@
 </head>
 <body class="min-h-screen py-4 sm:py-8 px-2 sm:px-6 flex flex-col items-center justify-center">
   <div id="layoutGrid" class="w-full max-w-[1640px] grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
-  <!-- 좌측 열: 마일스톤 + 사용자 메모 -->
+  <!-- 좌측 열: 사용자 메모 + 위험관리 -->
   <div id="leftCol" class="order-2 lg:order-1 lg:col-span-4 flex flex-col gap-4 no-print lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]">
   <!-- 사용자 메모 목록 (macOS 메모 앱 스타일) -->
   <aside id="schedulePanel" aria-label="사용자 메모 목록"
@@ -703,6 +787,23 @@
     </div>
     <div id="userScheduleList" class="flex-1 overflow-y-auto px-1.5 pb-2 max-h-[420px] lg:max-h-none">
       <!-- renderUserScheduleList()에서 동적 렌더링 -->
+    </div>
+  </aside>
+  <!-- 위험관리 -->
+  <aside id="riskPanel" aria-label="위험관리 목록"
+         class="notes-panel rounded-xl flex flex-col min-h-0 shrink max-h-[50vh]">
+    <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">위험관리 <span id="riskOpenCount" class="rk-open-count hidden"></span></h2>
+        <button id="addRiskBtn" type="button" title="위험 추가" aria-label="위험 추가"
+                class="bm-add-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition">
+          <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
+          추가
+        </button>
+      </div>
+    </div>
+    <div id="riskList" class="flex-1 overflow-y-auto px-1.5 pb-2 min-h-[60px]">
+      <!-- renderRiskList()에서 동적 렌더링 -->
     </div>
   </aside>
   </div>
@@ -804,22 +905,27 @@
     <!-- 3. 하단 사용자 일정 Export / Import 바 (기존 1~31 스트립 대체) -->
     <section aria-label="사용자 입력 일정 내보내기 및 가져오기"
              class="mt-3 sm:mt-4 pt-3 border-t-2 border-stone-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 no-print">
-      <div class="text-[11px] sm:text-xs text-stone-700">
+      <div class="min-w-0 text-[11px] sm:text-xs text-stone-700 truncate">
         <span class="font-bold text-stone-900">데이터 백업·복원</span>
         <span id="userScheduleSummary" class="ml-1.5 text-stone-500"></span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 shrink-0 whitespace-nowrap">
         <button id="themeToggleBtn" type="button" aria-pressed="false" title="다크 모드로 전환"
                 class="theme-toggle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
           <svg class="icon-moon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7z"/></svg>
           <svg class="icon-sun w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>
           <span id="themeToggleLabel">다크 모드</span>
         </button>
-        <button id="exportUserDataBtn" type="button" title="메모·마일스톤·주요업무(첨부 포함)를 JSON 파일 하나로 저장"
+        <button id="lunarToggleBtn" type="button" aria-pressed="false" title="달력 칸의 음력 날짜 줄 숨기기"
+                class="lunar-toggle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 2.2a6 6 0 1 0 3.3 8.3A4.8 4.8 0 0 1 10.5 2.2z"/></svg>
+          <span id="lunarToggleLabel">음력 숨기기</span>
+        </button>
+        <button id="exportUserDataBtn" type="button" title="메모·마일스톤·주요업무(첨부 포함)·위험관리를 JSON 파일 하나로 저장"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
           전체 백업
         </button>
-        <button id="excelExportBtn" type="button" title="사용자 메모·마일스톤·주요업무 히스토리를 날짜별 엑셀 파일로 저장"
+        <button id="excelExportBtn" type="button" title="사용자 메모·마일스톤·주요업무 히스토리·위험 대응기한을 날짜별 엑셀 파일로 저장"
                 class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0d8a7a] hover:bg-[#0b7568] transition cursor-pointer">
           엑셀 다운로드
         </button>
@@ -1101,6 +1207,116 @@
     <div id="taskLightboxCap" class="mt-3 text-xs text-white/80"></div>
   </div>
 
+  <!-- 위험 상세 모달 -->
+  <div id="riskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-stone-200 flex flex-col max-h-[90vh]">
+      <div class="flex items-center gap-2 px-5 pt-4 pb-3 border-b border-stone-100">
+        <span id="riskGradeBadge" class="rk-grade rk-g-1 shrink-0">낮음</span>
+        <input id="riskNameInput" type="text" placeholder="위험명 (예: 외부 연계 일정 지연)" maxlength="200"
+               class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-[15px] font-bold text-stone-900 focus:outline-none" />
+        <select id="riskStatusSelect" aria-label="상태"
+                class="modal-input rounded-xl border border-stone-300 px-2.5 py-2 text-xs font-semibold text-stone-800 bg-white focus:outline-none">
+          <option value="open">식별</option>
+          <option value="doing">대응 중</option>
+          <option value="closed">해소</option>
+          <option value="issue">이슈 전환</option>
+        </select>
+        <button id="closeRiskModalBtn" type="button" class="text-stone-400 hover:text-stone-700 text-xl leading-none px-1" aria-label="닫기">&times;</button>
+      </div>
+      <div class="px-5 pt-3">
+        <div class="task-tabs" role="tablist">
+          <button type="button" class="task-tab rk-tab" data-rtab="overview" role="tab">개요</button>
+          <button type="button" class="task-tab rk-tab" data-rtab="occur" role="tab">발생 히스토리 <span id="riskTabCountOccur" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab rk-tab" data-rtab="response" role="tab">대응 히스토리 <span id="riskTabCountResponse" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab rk-tab" data-rtab="image" role="tab">스냅샷 이미지 <span id="riskTabCountImage" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab rk-tab" data-rtab="file" role="tab">파일 <span id="riskTabCountFile" class="task-tab-count">0</span></button>
+        </div>
+      </div>
+      <div class="shrink min-h-0 h-[460px] overflow-y-auto px-5 py-4">
+        <div id="riskPane-overview" class="space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <span class="block text-xs font-semibold text-stone-700 mb-1.5">영향도</span>
+              <div class="flex gap-1.5" role="radiogroup" aria-label="영향도">
+                <button type="button" class="rk-seg" data-field="impact" data-v="3">상</button>
+                <button type="button" class="rk-seg" data-field="impact" data-v="2">중</button>
+                <button type="button" class="rk-seg" data-field="impact" data-v="1">하</button>
+              </div>
+            </div>
+            <div>
+              <span class="block text-xs font-semibold text-stone-700 mb-1.5">발생가능성</span>
+              <div class="flex gap-1.5" role="radiogroup" aria-label="발생가능성">
+                <button type="button" class="rk-seg" data-field="likelihood" data-v="3">상</button>
+                <button type="button" class="rk-seg" data-field="likelihood" data-v="2">중</button>
+                <button type="button" class="rk-seg" data-field="likelihood" data-v="1">하</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="riskOwnerInput" class="block text-xs font-semibold text-stone-700 mb-1.5">담당자</label>
+              <input id="riskOwnerInput" type="text" maxlength="100" placeholder="예: 홍길동"
+                     class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+            </div>
+            <div>
+              <label for="riskDueInput" class="block text-xs font-semibold text-stone-700 mb-1.5">대응기한 <span id="riskDueInfo" class="ml-1 font-bold"></span></label>
+              <input id="riskDueInput" type="date"
+                     class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <span class="block text-xs font-semibold text-stone-700 mb-1.5">관련 주요업무 <span class="font-normal text-stone-500">(여러 개 선택 가능)</span></span>
+            <div id="riskTaskChips" class="rk-chips"></div>
+          </div>
+          <div>
+            <label for="riskDescInput" class="block text-xs font-semibold text-stone-700 mb-1.5">위험내용</label>
+            <textarea id="riskDescInput" rows="3" placeholder="어떤 상황에서 무엇이 문제가 될 수 있는지 적어 주세요."
+                      class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none resize-y leading-relaxed"></textarea>
+          </div>
+          <div>
+            <label for="riskPlanInput" class="block text-xs font-semibold text-stone-700 mb-1.5">대응방안</label>
+            <textarea id="riskPlanInput" rows="3" placeholder="예방 조치, 발생 시 대응 계획 등을 적어 주세요."
+                      class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none resize-y leading-relaxed"></textarea>
+          </div>
+        </div>
+        <div id="riskPane-hist" class="hidden">
+          <div class="task-hist-form">
+            <input id="riskHistDate" type="date"
+                   class="modal-input rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+            <textarea id="riskHistText" rows="2" placeholder="내용 (Ctrl+Enter로 추가)"
+                      class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none resize-y"></textarea>
+            <button id="addRiskHistBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition self-stretch">추가</button>
+          </div>
+          <ul id="riskHistList" class="task-hist-list mt-4"></ul>
+        </div>
+        <!-- 스냅샷 이미지 -->
+        <div id="riskPane-image" class="hidden">
+          <p class="task-db-warn rk-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
+          <div id="riskImageDrop" class="task-drop" role="button" tabindex="0">
+            <strong>이미지를 끌어다 놓거나 클릭해서 선택</strong>
+            <span>화면 캡처 후 이 창에서 Ctrl+V로 바로 붙여넣을 수도 있습니다</span>
+          </div>
+          <input id="riskImageInput" type="file" accept="image/*" multiple class="hidden" />
+          <div id="riskImageGrid" class="task-image-grid mt-3"></div>
+        </div>
+        <!-- 파일 -->
+        <div id="riskPane-file" class="hidden">
+          <p class="task-db-warn rk-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
+          <div id="riskFileDrop" class="task-drop" role="button" tabindex="0">
+            <strong>파일을 끌어다 놓거나 클릭해서 선택</strong>
+            <span>엑셀·PPT·PDF 등 어떤 파일이든 첨부할 수 있습니다</span>
+          </div>
+          <input id="riskFileInput" type="file" multiple class="hidden" />
+          <ul id="riskFileList" class="task-file-list mt-3"></ul>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-5 py-3 border-t border-stone-100">
+        <button id="deleteRiskBtn" type="button" class="task-del-btn px-3 py-2 rounded-xl text-xs font-semibold transition">위험 삭제</button>
+        <button id="doneRiskBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 알림 토스트 메시지 -->
   <div id="toastMsg" class="fixed bottom-5 right-5 z-50 hidden bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg no-print">
     저장되었습니다.
@@ -1273,6 +1489,7 @@
     let selectedScheduleKey = null;  // 좌측 목록에서 선택한 항목 ("YYYY-MM-DD#순번")
     let selectedDateKey = null;
     let bookmarks = [];              // [{ id, name, url }] 우측 북마크 목록
+    let risks = [];                  // 좌측 위험관리 [{ id, name, impact, likelihood, owner, due, plan, status, taskId, history }]
     let milestones = [];             // [{ id, name, start, end, level }] 좌측 마일스톤 (level 3 높음 · 2 보통 · 1 낮음)
     let editingMilestoneId = null;
     let milestoneLevel = 2;
@@ -1347,6 +1564,12 @@
         milestones = savedMilestones !== null ? normalizeMilestones(JSON.parse(savedMilestones)) : [];
       } catch (e) {
         milestones = [];
+      }
+      try {
+        const savedRisks = localStorage.getItem('kr_wall_cal_risks_v1');
+        risks = savedRisks ? normalizeRisks(JSON.parse(savedRisks)) : [];
+      } catch (e) {
+        risks = [];
       }
       try {
         const savedBookmarks = localStorage.getItem('kr_wall_cal_bookmarks_v1');
@@ -1630,7 +1853,7 @@
       if (summaryEl) {
         let taskN = 0, attN = 0;
         try { taskN = tasks.length; attN = attachments.length; } catch (e) { /* 초기화 전 */ }
-        summaryEl.textContent = `메모 ${memoCount}건 · 마일스톤 ${milestones.length}개 · 주요업무 ${taskN}건${attN ? ` · 첨부 ${attN}건` : ''}`;
+        summaryEl.textContent = `메모 ${memoCount}건 · 마일스톤 ${milestones.length}개 · 주요업무 ${taskN}건 · 위험 ${risks.length}건${attN ? ` · 첨부 ${attN}건` : ''}`;
       }
     }
 
@@ -1700,8 +1923,12 @@
             const dayMs = milestonesOn(dateKey);
             // 숫자 왼쪽에 중요도 별 표시 (중요도별 1줄씩, 최대 3줄)
             const msLevels = [...new Set(dayMs.map((m) => m.level))].sort((a, b) => b - a);
-            const msStars = msLevels.length
-              ? `<span class="ms-day-stars pl-0.5 ${isToday ? 'under-badge' : ''}">${msLevels.map((lv) => `<span class="ms-day-star ms-lv-${lv}">${MS_STARS[lv]}</span>`).join('')}</span>`
+            const dayRisks = risksDueOn(dateKey);
+            const riskMark = dayRisks.length
+              ? `<span class="rk-day rk-g-${riskGrade(dayRisks[0])}" aria-label="위험 대응기한 ${dayRisks.length}건">⚠${dayRisks.length > 1 ? dayRisks.length : ''}</span>`
+              : '';
+            const msStars = msLevels.length || riskMark
+              ? `<span class="ms-day-stars pl-0.5 ${isToday ? 'under-badge' : ''}">${riskMark}${msLevels.map((lv) => `<span class="ms-day-star ms-lv-${lv}">${MS_STARS[lv]}</span>`).join('')}</span>`
               : '';
             const firstLine = (t) => t.split('\n')[0];
             const shownMemos = dayMemos.slice(0, 2);
@@ -1709,7 +1936,7 @@
 
             rowsHtml += `
               <td data-date-key="${dateKey}" data-day-label="${currentYear}년 ${currentMonth}월 ${dayNum}일 (음력 ${lunarStr} · ${ganjiStr}일)"
-                  ${dayMs.length ? 'data-has-ms="1"' : ''}
+                  ${dayMs.length || dayRisks.length ? 'data-has-ms="1"' : ''}
                   class="date-cell cursor-pointer h-20 sm:h-28 p-1 sm:p-1.5 align-top relative group ${isToday ? 'today-cell' : ''} ${selectedDateKey === dateKey ? 'selected-cell' : ''}">
                 <div class="flex flex-col items-center justify-between h-full relative">
                   ${isToday ? `<span class="today-badge text-[9px] sm:text-[10px] absolute top-0 left-0">오늘</span>` : ''}
@@ -1724,7 +1951,7 @@
                         ? `<div class="text-[8.5px] sm:text-[10.5px] font-extrabold tracking-tighter leading-tight px-0.5 break-keep ${isHoliday ? 'text-cal-red' : 'text-stone-900'}" title="${eventTitle}">
                              ${eventLabel}
                            </div>`
-                        : `<div class="flex items-center justify-center gap-0.5 sm:gap-1 text-[9px] sm:text-[11px] text-stone-800">
+                        : `<div class="lunar-line flex items-center justify-center gap-0.5 sm:gap-1 text-[9px] sm:text-[11px] text-stone-800">
                              <span class="hidden sm:inline-flex">${getTraditionalMiniIcon(miniIconType)}</span>
                              <span class="font-bold tracking-tight">${lunarStr}</span>
                              <span class="text-[8px] sm:text-[10px] text-stone-600">${ganjiStr}</span>
@@ -1780,7 +2007,12 @@
       document.querySelectorAll('[data-date-key]').forEach((cell) => {
         cell.addEventListener('click', () => {
           const dateKey = cell.getAttribute('data-date-key');
-          const dayLabel = cell.getAttribute('data-day-label');
+          let dayLabel = cell.getAttribute('data-day-label');
+          if (document.documentElement.hasAttribute('data-hide-lunar')) {
+            // 음력 숨김: "(음력 11.15 · 계축일)" 대신 요일만 표시
+            const [yy, mm, dd] = cell.getAttribute('data-date-key').split('-').map(Number);
+            dayLabel = `${yy}년 ${mm}월 ${dd}일 (${WEEKDAY_KR[new Date(yy, mm - 1, dd).getDay()]})`;
+          }
           const currentHoliday = getCustomHolidayName(dateKey);
           openMemoModal({
             type: 'date',
@@ -2099,19 +2331,29 @@
         const key = cell.dataset.dateKey;
         if (key !== curKey) {
           const list = milestonesOn(key);
-          if (!list.length) { hide(); return; }
+          const rlist = risksDueOn(key);
+          if (!list.length && !rlist.length) { hide(); return; }
           curKey = key;
           const [y, mo, d] = key.split('-').map(Number);
           const w = WEEKDAY_KR[new Date(y, mo - 1, d).getDay()];
           tip.innerHTML = `
-            <div class="ms-tip-head"><span>${mo}월 ${d}일 (${w})</span><span class="ms-tip-count">마일스톤 ${list.length}</span></div>
-            <div class="ms-tip-body">${list.map((m) => {
+            <div class="ms-tip-head"><span>${mo}월 ${d}일 (${w})</span><span class="flex gap-1">${list.length ? `<span class="ms-tip-count">마일스톤 ${list.length}</span>` : ''}${rlist.length ? `<span class="ms-tip-count is-risk">위험 ${rlist.length}</span>` : ''}</span></div>
+            <div class="ms-tip-body">${list.length && rlist.length ? '<div class="ms-tip-section">마일스톤</div>' : ''}${list.map((m) => {
               const dd = milestoneDday(m);
               return `<div class="ms-tip-row ms-lv-${m.level}">
                 <span class="ms-tip-bar"></span>
                 <span class="ms-tip-name">${escapeHtml(m.name)}</span>
                 <span class="ms-tip-side"><span class="ms-tip-stars" title="중요도 ${MS_LEVEL_LABEL[m.level]}">${MS_STARS[m.level]}</span><span class="ms-dday ${dd.now ? 'is-now' : ''}">${dd.text}</span></span>
                 <span class="ms-tip-period">${escapeHtml(milestonePeriodText(m, true))}</span>
+              </div>`;
+            }).join('')}${rlist.length ? `<div class="ms-tip-section">위험 대응기한</div>` : ''}${rlist.map((r) => {
+              const g = riskGrade(r);
+              const link = taskNamesOf(r.taskIds);
+              return `<div class="ms-tip-row rk-row rk-g-${g}">
+                <span class="ms-tip-bar"></span>
+                <span class="ms-tip-name">${escapeHtml(r.name || '제목 없음')}</span>
+                <span class="ms-tip-side"><span class="rk-grade rk-g-${g}">${RISK_GRADE_LABEL[g]}</span></span>
+                <span class="ms-tip-period">${escapeHtml([RISK_STATUS[r.status], r.owner, link && '↳ ' + link].filter(Boolean).join(' · '))}</span>
               </div>`;
             }).join('')}</div>`;
           tip.classList.add('show');
@@ -2306,6 +2548,8 @@
     let editingTaskId = null;
     let taskTab = 'history';
     let taskDeleteArmed = false;
+    let pendingHistDeleteId = null;   // 삭제 확인 중인 히스토리
+    let pendingAttDeleteId = null;    // 삭제 확인 중인 이미지·파일
     const thumbUrls = new Map();
 
     function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -2381,6 +2625,7 @@
       }
       renderTaskList();
       if (editingTaskId) renderTaskModal();
+      if (editingRiskId) renderRiskModal();
     }
     function attachmentsOf(taskId, kind) {
       return attachments.filter((a) => a.taskId === taskId && (!kind || a.kind === kind))
@@ -2452,6 +2697,7 @@
     // ----- 목록 -----
     function renderTaskList() {
       updateUserScheduleSummary();
+      renderRiskList();
       const listEl = document.getElementById('taskList');
       if (!listEl) return;
       if (!tasks.length) {
@@ -2469,6 +2715,7 @@
         items.forEach((t) => {
           const imgN = attachmentsOf(t.id, 'image').length;
           const fileN = attachmentsOf(t.id, 'file').length;
+          const tRisks = risksOfTask(t.id);
           const last = [...t.history].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
           html += `
             <div class="notes-item task-item ${st === 'done' ? 'is-past' : ''}" role="button" tabindex="0" data-task-id="${escapeHtml(t.id)}">
@@ -2479,6 +2726,7 @@
                 <button type="button" class="tc tc-history ${t.history.length ? '' : 'is-zero'}" data-open-tab="history" title="히스토리 보기">${TASK_ICONS.history}${t.history.length}</button>
                 <button type="button" class="tc tc-image ${imgN ? '' : 'is-zero'}" data-open-tab="image" title="스냅샷 이미지 보기">${TASK_ICONS.image}${imgN}</button>
                 <button type="button" class="tc tc-file ${fileN ? '' : 'is-zero'}" data-open-tab="file" title="파일 보기">${TASK_ICONS.file}${fileN}</button>
+                ${tRisks.length ? `<button type="button" class="tc tc-risk" data-open-risk="${escapeHtml(tRisks[0].id)}" title="연결된 위험 ${tRisks.length}건 (위험도 높은 것부터 열기)">⚠ ${tRisks.length}</button>` : ''}
               </div>
             </div>`;
         });
@@ -2487,6 +2735,8 @@
       listEl.querySelectorAll('[data-task-id]').forEach((el) => {
         const open = () => openTaskModal(el.getAttribute('data-task-id'));
         el.addEventListener('click', (e) => {
+          const riskBtn = e.target.closest('[data-open-risk]');
+          if (riskBtn) { openRiskModal(riskBtn.dataset.openRisk); return; }
           const tabBtn = e.target.closest('[data-open-tab]');
           openTaskModal(el.getAttribute('data-task-id'), tabBtn ? tabBtn.dataset.openTab : undefined);
         });
@@ -2509,6 +2759,8 @@
       editingTaskId = t.id;
       taskTab = ['overview', 'history', 'image', 'file'].includes(tab) ? tab : 'overview';
       taskDeleteArmed = false;
+      pendingHistDeleteId = null;
+      pendingAttDeleteId = null;
       document.getElementById('taskNameInput').value = t.name;
       document.getElementById('taskPeriodStart').value = t.periodStart || '';
       document.getElementById('taskPeriodEnd').value = t.periodEnd || '';
@@ -2567,17 +2819,35 @@
       const hl = document.getElementById('taskHistList');
       const hist = [...t.history].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
       hl.innerHTML = hist.length ? hist.map((h) => `
-        <li class="task-hist-item">
+        <li class="task-hist-item ${h.id === pendingHistDeleteId ? 'is-confirming' : ''}">
           <span class="task-hist-dot"></span>
           <div class="min-w-0 flex-1">
             <div class="task-hist-date">${escapeHtml(shortDate(h.date))}</div>
             <div class="task-hist-text">${escapeHtml(h.text)}</div>
+            ${h.id === pendingHistDeleteId ? `
+            <div class="task-hist-confirm" role="alertdialog" aria-label="히스토리 삭제 확인">
+              <span>이 히스토리를 삭제할까요?</span>
+              <button type="button" class="task-confirm-yes" data-confirm-hist="${escapeHtml(h.id)}">삭제</button>
+              <button type="button" class="task-confirm-no" data-cancel-hist>취소</button>
+            </div>` : ''}
           </div>
-          <button type="button" class="task-x" data-del-hist="${escapeHtml(h.id)}" title="삭제" aria-label="히스토리 삭제">&times;</button>
+          ${h.id === pendingHistDeleteId ? '' : `<button type="button" class="task-x" data-del-hist="${escapeHtml(h.id)}" title="삭제" aria-label="히스토리 삭제">&times;</button>`}
         </li>`).join('') : '<li class="task-empty">아직 기록된 히스토리가 없습니다.</li>';
       hl.querySelectorAll('[data-del-hist]').forEach((b) => b.addEventListener('click', () => {
-        t.history = t.history.filter((h) => h.id !== b.dataset.delHist);
+        pendingHistDeleteId = b.dataset.delHist;
+        renderTaskModal();
+        const yes = hl.querySelector('[data-confirm-hist]');
+        if (yes) yes.focus();
+      }));
+      hl.querySelectorAll('[data-confirm-hist]').forEach((b) => b.addEventListener('click', () => {
+        t.history = t.history.filter((h) => h.id !== b.dataset.confirmHist);
+        pendingHistDeleteId = null;
         touchTask(t); saveTasks(); renderTaskModal(); renderTaskList();
+        showToast('히스토리를 삭제했습니다.');
+      }));
+      hl.querySelectorAll('[data-cancel-hist]').forEach((b) => b.addEventListener('click', () => {
+        pendingHistDeleteId = null;
+        renderTaskModal();
       }));
 
       // 스냅샷
@@ -2586,10 +2856,18 @@
         <figure class="task-thumb" data-att="${escapeHtml(a.id)}">
           <img src="${blobUrl(a)}" alt="${escapeHtml(a.name)}" loading="lazy" />
           <figcaption><span class="truncate">${escapeHtml(a.name)}</span><span class="shrink-0">${shortStamp(a.addedAt)}</span></figcaption>
+          ${a.id === pendingAttDeleteId ? `
+          <div class="task-thumb-confirm" role="alertdialog" aria-label="이미지 삭제 확인">
+            <span>이 이미지를 삭제할까요?</span>
+            <div class="flex gap-1.5">
+              <button type="button" class="task-confirm-yes" data-confirm-att="${escapeHtml(a.id)}">삭제</button>
+              <button type="button" class="task-confirm-no" data-cancel-att>취소</button>
+            </div>
+          </div>` : `
           <div class="task-thumb-actions">
             <button type="button" data-dl="${escapeHtml(a.id)}" title="내려받기" aria-label="내려받기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></button>
             <button type="button" data-del-att="${escapeHtml(a.id)}" title="삭제" aria-label="삭제">&times;</button>
-          </div>
+          </div>`}
         </figure>`).join('') : '';
       grid.querySelectorAll('.task-thumb img').forEach((img) => img.addEventListener('click', () => {
         const a = attachments.find((x) => x.id === img.closest('[data-att]').dataset.att);
@@ -2599,14 +2877,19 @@
       // 파일
       const fl = document.getElementById('taskFileList');
       fl.innerHTML = files.length ? files.map((a) => `
-        <li class="task-file-row">
+        <li class="task-file-row ${a.id === pendingAttDeleteId ? 'is-confirming' : ''}">
           <span class="task-file-ext">${escapeHtml(fileExt(a.name))}</span>
           <div class="min-w-0 flex-1">
             <div class="task-file-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
             <div class="task-file-meta">${formatBytes(a.size)} · ${shortStamp(a.addedAt)}</div>
           </div>
-          <button type="button" class="task-icon-btn" data-dl="${escapeHtml(a.id)}" title="내려받기" aria-label="내려받기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></button>
-          <button type="button" class="task-x" data-del-att="${escapeHtml(a.id)}" title="삭제" aria-label="파일 삭제">&times;</button>
+          ${a.id === pendingAttDeleteId ? `
+          <div class="task-hist-confirm !mt-0 shrink-0" role="alertdialog" aria-label="파일 삭제 확인">
+            <span>삭제할까요?</span>
+            <button type="button" class="task-confirm-yes" data-confirm-att="${escapeHtml(a.id)}">삭제</button>
+            <button type="button" class="task-confirm-no" data-cancel-att>취소</button>
+          </div>` : `<button type="button" class="task-icon-btn" data-dl="${escapeHtml(a.id)}" title="내려받기" aria-label="내려받기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></button>
+          <button type="button" class="task-x" data-del-att="${escapeHtml(a.id)}" title="삭제" aria-label="파일 삭제">&times;</button>`}
         </li>`).join('') : '<li class="task-empty">첨부된 파일이 없습니다.</li>';
 
       document.querySelectorAll('#taskModal [data-dl]').forEach((b) => b.addEventListener('click', (e) => {
@@ -2616,7 +2899,22 @@
       }));
       document.querySelectorAll('#taskModal [data-del-att]').forEach((b) => b.addEventListener('click', (e) => {
         e.stopPropagation();
-        deleteAttachment(b.dataset.delAtt);
+        pendingAttDeleteId = b.dataset.delAtt;
+        renderTaskModal();
+        const yes = document.querySelector('#taskModal [data-confirm-att]');
+        if (yes) yes.focus();
+      }));
+      document.querySelectorAll('#taskModal [data-confirm-att]').forEach((b) => b.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const a = attachments.find((x) => x.id === b.dataset.confirmAtt);
+        pendingAttDeleteId = null;
+        await deleteAttachment(b.dataset.confirmAtt);
+        showToast(a && a.kind === 'image' ? '이미지를 삭제했습니다.' : '파일을 삭제했습니다.');
+      }));
+      document.querySelectorAll('#taskModal [data-cancel-att]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pendingAttDeleteId = null;
+        renderTaskModal();
       }));
     }
 
@@ -2676,7 +2974,7 @@
       const files = [];
       for (const a of attachments) {
         try {
-          files.push({ id: a.id, taskId: a.taskId, kind: a.kind, name: a.name, type: a.type, size: a.size, addedAt: a.addedAt, data: await blobToDataUrl(a.blob) });
+          files.push({ id: a.id, taskId: a.taskId, riskId: a.riskId, histId: a.histId, kind: a.kind, name: a.name, type: a.type, size: a.size, addedAt: a.addedAt, data: await blobToDataUrl(a.blob) });
         } catch (e) { console.warn('첨부 직렬화 실패:', a.name, e); }
       }
       return { tasks: JSON.parse(JSON.stringify(tasks)), taskFiles: files };
@@ -2690,10 +2988,10 @@
       if (Array.isArray(parsed.taskFiles) && taskDbReady) {
         for (const f of parsed.taskFiles) {
           if (!f || !f.id || !f.data || attachments.some((x) => x.id === f.id)) continue;
-          if (!tasks.some((t) => t.id === f.taskId)) continue;
+          if (!tasks.some((t) => t.id === f.taskId) && !(f.riskId && risks.some((x) => x.id === f.riskId))) continue;
           try {
             const blob = await dataUrlToBlob(f.data);
-            const rec = { id: f.id, taskId: f.taskId, kind: f.kind === 'image' ? 'image' : 'file', name: String(f.name || '파일'), type: f.type || blob.type, size: blob.size, addedAt: f.addedAt || new Date().toISOString(), blob };
+            const rec = { id: f.id, taskId: f.taskId || '', riskId: f.riskId, histId: f.histId, kind: f.kind === 'image' ? 'image' : 'file', name: String(f.name || '파일'), type: f.type || blob.type, size: blob.size, addedAt: f.addedAt || new Date().toISOString(), blob };
             await idbTx('readwrite', (st) => st.put(rec));
             attachments.push(rec);
             fileCount++;
@@ -2728,7 +3026,7 @@
         const t = currentTask(); if (!t) return;
         t.status = e.target.value; touchTask(t); saveTasks(); renderTaskList();
       });
-      document.querySelectorAll('.task-tab').forEach((b) => b.addEventListener('click', () => { taskTab = b.dataset.tab; renderTaskModal(); }));
+      document.querySelectorAll('.task-tab').forEach((b) => b.addEventListener('click', () => { taskTab = b.dataset.tab; pendingHistDeleteId = null; pendingAttDeleteId = null; renderTaskModal(); }));
       document.getElementById('addTaskHistBtn').addEventListener('click', addTaskHistory);
       document.getElementById('taskHistText').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addTaskHistory(); }
@@ -2779,6 +3077,437 @@
 
 
     /**
+     * 4-3. 좌측 위험관리 (주요업무 연결, 대응기한 달력 표시)
+     *  - localStorage: kr_wall_cal_risks_v1
+     */
+    const RISK_STATUS = { open: '식별', doing: '대응 중', closed: '해소', issue: '이슈 전환' };
+    const RISK_GRADE_LABEL = { 3: '높음', 2: '중간', 1: '낮음' };
+    const RISK_LEVEL_LABEL = { 3: '상', 2: '중', 1: '하' };
+    let editingRiskId = null;
+    let riskTab = 'overview';
+    let riskDeleteArmed = false;
+    let pendingRiskHistDeleteId = null;
+    let pendingRiskAttDeleteId = null;  // 삭제 확인 중인 위험 첨부
+    const RISK_HIST_KIND = { occur: '발생', response: '대응' };
+
+    function normalizeRisks(list) {
+      if (!Array.isArray(list)) return [];
+      const lv = (v) => ([1, 2, 3].includes(Number(v)) ? Number(v) : 2);
+      return list.filter((r) => r && typeof r === 'object').map((r) => ({
+        id: String(r.id || newId('rk')),
+        name: String(r.name || '').slice(0, 200),
+        impact: lv(r.impact),
+        likelihood: lv(r.likelihood),
+        owner: String(r.owner || '').slice(0, 100),
+        due: /^\d{4}-\d{2}-\d{2}$/.test(r.due || '') ? r.due : '',
+        desc: String(r.desc || ''),
+        plan: String(r.plan || ''),
+        status: RISK_STATUS[r.status] ? r.status : 'open',
+        taskIds: Array.isArray(r.taskIds) ? [...new Set(r.taskIds.map(String))] : (r.taskId ? [String(r.taskId)] : []),
+        createdAt: r.createdAt || new Date().toISOString(),
+        updatedAt: r.updatedAt || r.createdAt || new Date().toISOString(),
+        history: Array.isArray(r.history)
+          ? r.history.filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && (String(h.text || '').trim() || h.hasFiles))
+              .map((h) => ({ id: String(h.id || newId('h')), kind: h.kind === 'occur' ? 'occur' : 'response', date: h.date, text: String(h.text || ''), hasFiles: Boolean(h.hasFiles) }))
+          : []
+      }));
+    }
+    function saveRisks() {
+      try { localStorage.setItem('kr_wall_cal_risks_v1', JSON.stringify(risks)); }
+      catch (e) { console.warn('위험관리 저장 오류:', e); showToast('위험관리 저장 중 오류가 발생했습니다.'); }
+    }
+    function riskGrade(r) {
+      const s = r.impact * r.likelihood;
+      return s >= 6 ? 3 : s >= 3 ? 2 : 1;
+    }
+    function isRiskActive(r) { return r.status === 'open' || r.status === 'doing'; }
+    function riskDue(r) {
+      if (!r.due || !isRiskActive(r)) return null;
+      const diff = daysBetween(TODAY_DATE_STR, r.due);
+      if (diff > 0) return { text: `D-${diff}`, overdue: false };
+      if (diff === 0) return { text: 'D-day', overdue: false };
+      return { text: `${-diff}일 지남`, overdue: true };
+    }
+    function risksDueOn(dateKey) {
+      return risks.filter((r) => isRiskActive(r) && r.due === dateKey)
+        .sort((a, b) => riskGrade(b) - riskGrade(a));
+    }
+    function risksOfTask(taskId) {
+      return risks.filter((r) => r.taskIds.includes(taskId) && isRiskActive(r))
+        .sort((a, b) => riskGrade(b) - riskGrade(a) || ((a.due || '9') < (b.due || '9') ? -1 : 1));
+    }
+    function taskNamesOf(ids) {
+      return (ids || []).map((id) => tasks.find((x) => x.id === id)).filter(Boolean).map((t) => t.name || '제목 없음').join(', ');
+    }
+    function riskAttsOf(riskId, histId) {
+      return attachments.filter((a) => a.riskId === riskId && (!histId || a.histId === histId))
+        .sort((a, b) => (a.addedAt < b.addedAt ? -1 : 1));
+    }
+
+    function renderRiskList() {
+      const listEl = document.getElementById('riskList');
+      if (!listEl) return;
+      const openN = risks.filter(isRiskActive).length;
+      const badge = document.getElementById('riskOpenCount');
+      badge.textContent = openN;
+      badge.classList.toggle('hidden', !openN);
+      if (!risks.length) {
+        listEl.innerHTML = `
+          <div class="px-4 py-6 text-center text-[12px] text-stone-500 leading-relaxed">
+            등록된 위험이 없습니다.<br/>"추가"로 위험을 식별하고 대응기한을 관리해 보세요.
+          </div>`;
+        return;
+      }
+      const byDue = (a, b) => ((a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0);
+      const itemHtml = (r) => {
+        const g = riskGrade(r);
+        const active = isRiskActive(r);
+        const due = riskDue(r);
+        const meta = [RISK_STATUS[r.status], r.owner].filter(Boolean).map(escapeHtml).join(' · ');
+        const dueHtml = r.due ? `<span class="rk-due ${due && due.overdue ? 'is-overdue' : ''}">${escapeHtml(shortDate(r.due))}${due ? ` ${due.text}` : ''}</span>` : '';
+        const link = taskNamesOf(r.taskIds);
+        return `
+          <div class="notes-item rk-item ${active ? '' : 'is-past'}" role="button" tabindex="0" data-risk-id="${escapeHtml(r.id)}">
+            <div class="notes-item-title"><span class="rk-grade rk-g-${g} ${active ? '' : 'is-muted'}">${RISK_GRADE_LABEL[g]}</span><span class="rk-name">${escapeHtml(r.name || '제목 없음')}</span></div>
+            <div class="notes-item-meta">${meta}${meta && dueHtml ? ' · ' : ''}${dueHtml}</div>
+            ${link ? `<div class="rk-link">↳ ${escapeHtml(link)}</div>` : ''}
+          </div>`;
+      };
+      let html = '';
+      [3, 2, 1].forEach((g) => {
+        const items = risks.filter((r) => isRiskActive(r) && riskGrade(r) === g).sort(byDue);
+        if (!items.length) return;
+        html += `<div class="notes-section-title">위험도 ${RISK_GRADE_LABEL[g]}</div>` + items.map(itemHtml).join('');
+      });
+      const done = risks.filter((r) => !isRiskActive(r)).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+      if (done.length) html += `<div class="notes-section-title">종료 (해소·이슈 전환)</div>` + done.map(itemHtml).join('');
+      listEl.innerHTML = html;
+      listEl.querySelectorAll('[data-risk-id]').forEach((el) => {
+        const open = () => openRiskModal(el.getAttribute('data-risk-id'));
+        el.addEventListener('click', open);
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+    }
+
+    function currentRisk() { return risks.find((x) => x.id === editingRiskId); }
+    function renderRiskTaskChips(r) {
+      const box = document.getElementById('riskTaskChips');
+      if (!tasks.length) { box.innerHTML = '<span class="rk-chip-empty">등록된 주요업무가 없습니다.</span>'; return; }
+      const order = { doing: 0, wait: 1, done: 2 };
+      box.innerHTML = [...tasks].sort((a, b) => order[a.status] - order[b.status]).map((t) => `
+        <button type="button" class="rk-chip ${r.taskIds.includes(t.id) ? 'is-on' : ''}" data-task-chip="${escapeHtml(t.id)}" aria-pressed="${r.taskIds.includes(t.id)}">
+          ${escapeHtml(t.name || '제목 없음')}<span class="rk-chip-st">${TASK_STATUS[t.status]}</span>
+        </button>`).join('');
+      box.querySelectorAll('[data-task-chip]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.taskChip;
+        r.taskIds = r.taskIds.includes(id) ? r.taskIds.filter((x) => x !== id) : [...r.taskIds, id];
+        touchTask(r); saveRisks(); renderRiskTaskChips(r); renderRiskList();
+      }));
+    }
+    function openRiskModal(id, opts) {
+      let r = id ? risks.find((x) => x.id === id) : null;
+      if (!r) {
+        r = normalizeRisks([{ taskIds: opts && opts.taskId ? [opts.taskId] : [] }])[0];
+        r._new = true;
+        risks.push(r);
+      }
+      editingRiskId = r.id;
+      riskTab = 'overview';
+      riskDeleteArmed = false;
+      pendingRiskHistDeleteId = null;
+      pendingRiskAttDeleteId = null;
+      document.getElementById('riskNameInput').value = r.name;
+      document.getElementById('riskDescInput').value = r.desc;
+      document.getElementById('riskStatusSelect').value = r.status;
+      document.getElementById('riskOwnerInput').value = r.owner;
+      document.getElementById('riskDueInput').value = r.due;
+      document.getElementById('riskPlanInput').value = r.plan;
+      document.getElementById('riskHistDate').value = TODAY_DATE_STR;
+      document.getElementById('riskHistText').value = '';
+      renderRiskTaskChips(r);
+      const modal = document.getElementById('riskModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderRiskModal();
+      setTimeout(() => { if (!r.name) document.getElementById('riskNameInput').focus(); }, 50);
+    }
+    function closeRiskModal() {
+      const modal = document.getElementById('riskModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const r = currentRisk();
+      if (r) {
+        const empty = r._new && !r.name.trim() && !r.owner.trim() && !r.due && !r.plan.trim() && !r.desc.trim() && !r.history.length && !r.taskIds.length;
+        if (empty) risks = risks.filter((x) => x.id !== r.id);
+        else { if (!r.name.trim()) r.name = '제목 없음'; delete r._new; }
+        saveRisks();
+      }
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      closeLightbox();
+      editingRiskId = null;
+      afterRiskChange();
+    }
+    function afterRiskChange() {
+      renderRiskList();
+      renderTaskList();
+      renderCalendar();
+    }
+    function renderRiskModal() {
+      const r = currentRisk();
+      if (!r) return;
+      const g = riskGrade(r);
+      const gb = document.getElementById('riskGradeBadge');
+      gb.className = `rk-grade rk-g-${g} shrink-0`;
+      gb.textContent = `위험도 ${RISK_GRADE_LABEL[g]}`;
+      gb.title = `영향도 ${RISK_LEVEL_LABEL[r.impact]} × 발생가능성 ${RISK_LEVEL_LABEL[r.likelihood]}`;
+      document.querySelectorAll('#riskModal .rk-seg').forEach((b) => {
+        const on = Number(b.dataset.v) === r[b.dataset.field];
+        b.classList.toggle('is-active', on);
+        b.className = b.className.replace(/\brk-g-\d\b/g, '').trim() + ` rk-g-${Number(b.dataset.v)}`;
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      const due = riskDue(r);
+      const di = document.getElementById('riskDueInfo');
+      di.textContent = due ? due.text : '';
+      di.className = `ml-1 font-bold ${due && due.overdue ? 'text-red-700' : 'text-stone-500'}`;
+      document.querySelectorAll('.rk-tab').forEach((b) => {
+        const on = b.dataset.rtab === riskTab;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      const isHist = riskTab === 'occur' || riskTab === 'response';
+      ['overview', 'image', 'file'].forEach((k) => document.getElementById('riskPane-' + k).classList.toggle('hidden', riskTab !== k));
+      document.getElementById('riskPane-hist').classList.toggle('hidden', !isHist);
+      const imgs = riskAttsOf(r.id).filter((a) => a.kind === 'image').reverse();
+      const files = riskAttsOf(r.id).filter((a) => a.kind === 'file').reverse();
+      document.getElementById('riskTabCountOccur').textContent = r.history.filter((h) => h.kind === 'occur').length;
+      document.getElementById('riskTabCountResponse').textContent = r.history.filter((h) => h.kind === 'response').length;
+      document.getElementById('riskTabCountImage').textContent = imgs.length;
+      document.getElementById('riskTabCountFile').textContent = files.length;
+      document.querySelectorAll('.rk-db-warn').forEach((el) => el.classList.toggle('hidden', taskDbReady));
+      const del = document.getElementById('deleteRiskBtn');
+      del.textContent = riskDeleteArmed ? '한 번 더 누르면 삭제' : '위험 삭제';
+      del.classList.toggle('is-armed', riskDeleteArmed);
+
+      if (riskTab === 'image') {
+        const grid = document.getElementById('riskImageGrid');
+        grid.innerHTML = imgs.map((a) => `
+          <figure class="task-thumb" data-att="${escapeHtml(a.id)}">
+            <img src="${blobUrl(a)}" alt="${escapeHtml(a.name)}" loading="lazy" />
+            <figcaption><span class="truncate">${escapeHtml(a.name)}</span><span class="shrink-0">${shortStamp(a.addedAt)}</span></figcaption>
+            ${a.id === pendingRiskAttDeleteId ? `
+            <div class="task-thumb-confirm" role="alertdialog" aria-label="이미지 삭제 확인">
+              <span>이 이미지를 삭제할까요?</span>
+              <div class="flex gap-1.5">
+                <button type="button" class="task-confirm-yes" data-rconfirm-att="${escapeHtml(a.id)}">삭제</button>
+                <button type="button" class="task-confirm-no" data-rcancel-att>취소</button>
+              </div>
+            </div>` : `
+            <div class="task-thumb-actions">
+              <button type="button" data-rdl="${escapeHtml(a.id)}" title="내려받기" aria-label="내려받기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></button>
+              <button type="button" data-rdel-att="${escapeHtml(a.id)}" title="삭제" aria-label="삭제">&times;</button>
+            </div>`}
+          </figure>`).join('');
+        grid.querySelectorAll('.task-thumb img').forEach((img) => img.addEventListener('click', () => {
+          const a = attachments.find((x) => x.id === img.closest('[data-att]').dataset.att);
+          if (a) openLightbox(a);
+        }));
+      }
+      if (riskTab === 'file') {
+        const fl = document.getElementById('riskFileList');
+        fl.innerHTML = files.length ? files.map((a) => `
+          <li class="task-file-row ${a.id === pendingRiskAttDeleteId ? 'is-confirming' : ''}">
+            <span class="task-file-ext">${escapeHtml(fileExt(a.name))}</span>
+            <div class="min-w-0 flex-1">
+              <div class="task-file-name" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
+              <div class="task-file-meta">${formatBytes(a.size)} · ${shortStamp(a.addedAt)}</div>
+            </div>
+            ${a.id === pendingRiskAttDeleteId ? `
+            <div class="task-hist-confirm !mt-0 shrink-0" role="alertdialog" aria-label="파일 삭제 확인">
+              <span>삭제할까요?</span>
+              <button type="button" class="task-confirm-yes" data-rconfirm-att="${escapeHtml(a.id)}">삭제</button>
+              <button type="button" class="task-confirm-no" data-rcancel-att>취소</button>
+            </div>` : `<button type="button" class="task-icon-btn" data-rdl="${escapeHtml(a.id)}" title="내려받기" aria-label="내려받기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg></button>
+            <button type="button" class="task-x" data-rdel-att="${escapeHtml(a.id)}" title="삭제" aria-label="파일 삭제">&times;</button>`}
+          </li>`).join('') : '<li class="task-empty">첨부된 파일이 없습니다.</li>';
+      }
+      if (riskTab === 'image' || riskTab === 'file') {
+        const pane = document.getElementById('riskPane-' + riskTab);
+        pane.querySelectorAll('[data-rdl]').forEach((b) => b.addEventListener('click', (e) => {
+          e.stopPropagation(); const a = attachments.find((x) => x.id === b.dataset.rdl); if (a) downloadAttachment(a);
+        }));
+        pane.querySelectorAll('[data-rdel-att]').forEach((b) => b.addEventListener('click', (e) => {
+          e.stopPropagation(); pendingRiskAttDeleteId = b.dataset.rdelAtt; renderRiskModal();
+          const yes = pane.querySelector('[data-rconfirm-att]'); if (yes) yes.focus();
+        }));
+        pane.querySelectorAll('[data-rconfirm-att]').forEach((b) => b.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const a = attachments.find((x) => x.id === b.dataset.rconfirmAtt);
+          pendingRiskAttDeleteId = null;
+          await deleteRiskAttachment(b.dataset.rconfirmAtt);
+          touchTask(r); saveRisks(); renderRiskModal(); updateUserScheduleSummary();
+          showToast(a && a.kind === 'image' ? '이미지를 삭제했습니다.' : '파일을 삭제했습니다.');
+        }));
+        pane.querySelectorAll('[data-rcancel-att]').forEach((b) => b.addEventListener('click', (e) => {
+          e.stopPropagation(); pendingRiskAttDeleteId = null; renderRiskModal();
+        }));
+      }
+      if (!isHist) return;
+
+      document.getElementById('riskHistText').placeholder = riskTab === 'occur'
+        ? '발생한 상황·징후 (Ctrl+Enter로 추가)' : '대응 조치·결과 (Ctrl+Enter로 추가)';
+      const hl = document.getElementById('riskHistList');
+      const hist = r.history.filter((h) => h.kind === riskTab)
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      // 예전 방식으로 히스토리에 붙어 있던 첨부는 이름만 표시 (내용은 이미지·파일 탭에서 확인)
+      const attNote = (h) => {
+        const atts = riskAttsOf(r.id, h.id);
+        return atts.length ? `<div class="hist-atts">${atts.map((a) => `<span class="hist-file" title="${escapeHtml(a.name)}"><span>${a.kind === 'image' ? '🖼' : '📄'} ${escapeHtml(a.name)}</span></span>`).join('')}</div>` : '';
+      };
+      hl.innerHTML = hist.length ? hist.map((h) => `
+        <li class="task-hist-item rk-hist-item ${h.kind} ${h.id === pendingRiskHistDeleteId ? 'is-confirming' : ''}">
+          <span class="task-hist-dot"></span>
+          <div class="min-w-0 flex-1">
+            <div class="task-hist-date">${escapeHtml(shortDate(h.date))}</div>
+            ${h.text ? `<div class="task-hist-text">${escapeHtml(h.text)}</div>` : ''}
+            ${attNote(h)}
+            ${h.id === pendingRiskHistDeleteId ? `
+            <div class="task-hist-confirm" role="alertdialog" aria-label="히스토리 삭제 확인">
+              <span>이 히스토리를 삭제할까요?</span>
+              <button type="button" class="task-confirm-yes" data-rconfirm-hist="${escapeHtml(h.id)}">삭제</button>
+              <button type="button" class="task-confirm-no" data-rcancel-hist>취소</button>
+            </div>` : ''}
+          </div>
+          ${h.id === pendingRiskHistDeleteId ? '' : `<button type="button" class="task-x" data-rdel-hist="${escapeHtml(h.id)}" title="삭제" aria-label="히스토리 삭제">&times;</button>`}
+        </li>`).join('') : `<li class="task-empty">아직 기록된 ${RISK_HIST_KIND[riskTab]} 히스토리가 없습니다.</li>`;
+      hl.querySelectorAll('[data-rdel-hist]').forEach((b) => b.addEventListener('click', () => {
+        pendingRiskHistDeleteId = b.dataset.rdelHist; renderRiskModal();
+        const yes = hl.querySelector('[data-rconfirm-hist]'); if (yes) yes.focus();
+      }));
+      hl.querySelectorAll('[data-rconfirm-hist]').forEach((b) => b.addEventListener('click', () => {
+        r.history = r.history.filter((h) => h.id !== b.dataset.rconfirmHist);
+        pendingRiskHistDeleteId = null;
+        touchTask(r); saveRisks(); renderRiskModal(); renderRiskList();
+        showToast('히스토리를 삭제했습니다.');
+      }));
+      hl.querySelectorAll('[data-rcancel-hist]').forEach((b) => b.addEventListener('click', () => {
+        pendingRiskHistDeleteId = null; renderRiskModal();
+      }));
+    }
+
+    async function saveRiskAttachments(riskId, histId, files, forceKind) {
+      if (!taskDbReady) { showToast('이 환경에서는 이미지·파일을 저장할 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.'); return 0; }
+      let added = 0;
+      for (const f of files) {
+        const isImg = (f.type || '').startsWith('image/') && forceKind !== 'file';
+        const rec = { id: newId('at'), taskId: '', riskId, histId, kind: isImg ? 'image' : 'file',
+          name: f.name || (isImg ? `스냅샷-${TODAY_DATE_STR}.png` : '파일'), type: f.type || 'application/octet-stream',
+          size: f.size, addedAt: new Date().toISOString(), blob: f };
+        try { await idbTx('readwrite', (st) => st.put(rec)); attachments.push(rec); added++; }
+        catch (e) { console.error('첨부 저장 오류:', e); showToast(`"${rec.name}" 저장에 실패했습니다. (저장 공간 부족일 수 있습니다)`); }
+      }
+      return added;
+    }
+    async function deleteRiskAttachment(id) {
+      try { await idbTx('readwrite', (st) => st.delete(id)); } catch (e) { console.warn(e); }
+      attachments = attachments.filter((a) => a.id !== id);
+      if (thumbUrls.has(id)) { URL.revokeObjectURL(thumbUrls.get(id)); thumbUrls.delete(id); }
+    }
+
+    function addRiskHistory() {
+      const r = currentRisk(); if (!r || !(riskTab === 'occur' || riskTab === 'response')) return;
+      const date = document.getElementById('riskHistDate').value;
+      const textEl = document.getElementById('riskHistText');
+      const text = textEl.value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('날짜를 입력해 주세요.'); return; }
+      if (!text) { textEl.focus(); return; }
+      r.history.push({ id: newId('h'), kind: riskTab, date, text });
+      touchTask(r); saveRisks();
+      textEl.value = '';
+      renderRiskModal(); renderRiskList();
+      textEl.focus();
+    }
+
+    function setupRiskUi() {
+      renderRiskList();
+      document.getElementById('addRiskBtn').addEventListener('click', () => openRiskModal(null));
+      document.getElementById('closeRiskModalBtn').addEventListener('click', closeRiskModal);
+      document.getElementById('doneRiskBtn').addEventListener('click', closeRiskModal);
+      document.getElementById('riskModal').addEventListener('mousedown', (e) => { if (e.target.id === 'riskModal') closeRiskModal(); });
+      const bind = (id, key, ev) => document.getElementById(id).addEventListener(ev || 'input', (e) => {
+        const r = currentRisk(); if (!r) return;
+        r[key] = e.target.value; touchTask(r); saveRisks(); renderRiskModal(); renderRiskList();
+      });
+      bind('riskNameInput', 'name');
+      bind('riskOwnerInput', 'owner');
+      bind('riskDueInput', 'due');
+      bind('riskPlanInput', 'plan');
+      bind('riskDescInput', 'desc');
+      bind('riskStatusSelect', 'status', 'change');
+      document.querySelectorAll('#riskModal .rk-seg').forEach((b) => b.addEventListener('click', () => {
+        const r = currentRisk(); if (!r) return;
+        r[b.dataset.field] = Number(b.dataset.v); touchTask(r); saveRisks(); renderRiskModal(); renderRiskList();
+      }));
+      document.querySelectorAll('.rk-tab').forEach((b) => b.addEventListener('click', () => {
+        riskTab = b.dataset.rtab; pendingRiskHistDeleteId = null; pendingRiskAttDeleteId = null; renderRiskModal();
+      }));
+      document.getElementById('addRiskHistBtn').addEventListener('click', addRiskHistory);
+      document.getElementById('riskHistText').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addRiskHistory(); }
+      });
+      const addRiskFiles = async (fileList, kind) => {
+        const r = currentRisk(); if (!r) return;
+        let files = [...fileList].filter(Boolean);
+        if (!files.length) return;
+        if (kind === 'image') {
+          const nonImg = files.filter((f) => !(f.type || '').startsWith('image/'));
+          if (nonImg.length) showToast('이미지가 아닌 파일은 파일 탭에 넣었습니다.');
+        }
+        files = files.map((f, i) => ((f.type || '').startsWith('image/') && (!f.name || f.name === 'image.png'))
+          ? new File([f], `스냅샷-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}${i ? '-' + i : ''}.png`, { type: f.type }) : f);
+        const n = await saveRiskAttachments(r.id, '', files, kind);
+        touchTask(r); saveRisks(); renderRiskModal(); updateUserScheduleSummary();
+        if (n) showToast(`${n}건을 추가했습니다.`);
+      };
+      const wireRiskDrop = (zoneId, inputId, kind) => {
+        const zone = document.getElementById(zoneId);
+        const input = document.getElementById(inputId);
+        zone.addEventListener('click', () => input.click());
+        zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+        input.addEventListener('change', () => { const fl = [...input.files]; input.value = ''; addRiskFiles(fl, kind); });
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-over'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+        zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('is-over'); addRiskFiles(e.dataTransfer.files, kind); });
+      };
+      wireRiskDrop('riskImageDrop', 'riskImageInput', 'image');
+      wireRiskDrop('riskFileDrop', 'riskFileInput', 'file');
+      // 위험 창이 열려 있을 때 Ctrl+V: 이미지는 스냅샷, 그 외는 파일 (입력란에 글을 붙여넣는 경우는 제외)
+      document.addEventListener('paste', (e) => {
+        if (!editingRiskId) return;
+        const files = [...(e.clipboardData?.files || [])];
+        if (!files.length) return;
+        e.preventDefault();
+        if (!taskDbReady) { showToast('이 환경에서는 이미지·파일을 저장할 수 없습니다.'); return; }
+        const imgs = files.filter((f) => (f.type || '').startsWith('image/'));
+        const others = files.filter((f) => !(f.type || '').startsWith('image/'));
+        if (imgs.length) { riskTab = 'image'; addRiskFiles(imgs, 'image'); }
+        if (others.length) { if (!imgs.length) riskTab = 'file'; addRiskFiles(others, 'file'); }
+      });
+      document.getElementById('deleteRiskBtn').addEventListener('click', async () => {
+        const r = currentRisk(); if (!r) return;
+        if (!riskDeleteArmed) { riskDeleteArmed = true; renderRiskModal(); return; }
+        for (const a of riskAttsOf(r.id)) await deleteRiskAttachment(a.id);
+        risks = risks.filter((x) => x.id !== r.id);
+        saveRisks();
+        editingRiskId = null;
+        const modal = document.getElementById('riskModal');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        afterRiskChange();
+        showToast('위험을 삭제했습니다.');
+      });
+    }
+
+    /**
      * 5. 사용자 입력 데이터 Export / Import (내장 달력 데이터 제외)
      */
     function buildUserExportPayload() {
@@ -2790,7 +3519,8 @@
         customHolidays: { ...savedCustomHolidays },
         customBottomNotes: { ...taxMemos },
         bookmarks: bookmarks.map((b) => ({ name: b.name, url: b.url })),
-        milestones: milestones.map((m) => ({ name: m.name, start: m.start, end: m.end, level: m.level, skipHolidays: m.skipHolidays, skipWeekends: m.skipWeekends }))
+        milestones: milestones.map((m) => ({ name: m.name, start: m.start, end: m.end, level: m.level, skipHolidays: m.skipHolidays, skipWeekends: m.skipWeekends })),
+        risks: JSON.parse(JSON.stringify(risks))
       };
     }
 
@@ -2941,6 +3671,8 @@ ${merges}
         const ms = milestonesOn(key);
         const taskHist = [];
         tasks.forEach((t) => t.history.forEach((h) => { if (h.date === key) taskHist.push(`[${t.name || '제목 없음'}] ${h.text}`); }));
+        const riskDueLines = risks.filter((r) => r.due === key).sort((a, b) => riskGrade(b) - riskGrade(a))
+          .map((r) => `[${RISK_GRADE_LABEL[riskGrade(r)]}] ${r.name || '제목 없음'}${r.owner ? ` (${r.owner})` : ''} - ${RISK_STATUS[r.status]}`);
         memoCount += memos.length;
         if (ms.length) msDays++;
         const dayStyle = dow === 0 || isHoliday ? 4 : dow === 6 ? 5 : 3;
@@ -2951,7 +3683,8 @@ ${merges}
           { v: label, s: 0 },
           { v: memos.join('\n'), s: 2 },
           { v: ms.map((m) => `${MS_STARS[m.level]} ${m.name}`).join('\n'), s: 2 },
-          { v: taskHist.join('\n'), s: 2 }
+          { v: taskHist.join('\n'), s: 2 },
+          { v: riskDueLines.join('\n'), s: 2 }
         ]);
       }
       if (prevMonth !== null && rows.length + 1 > monthStartRow) merges.push(`A${monthStartRow}:A${rows.length + 1}`);
@@ -3017,8 +3750,8 @@ ${merges}
     async function exportCalendarToExcel(startKey, endKey) {
       try {
         const { rows, merges, memoCount, msDays } = buildCalendarSheetRows(startKey, endKey);
-        const blob = buildXlsxBlob('달력', ['달력월', '일', '요일', '공휴일·절기', '사용자 메모', '마일스톤', '주요업무 히스토리'], rows, {
-          widths: [10, 5, 5, 14, 45, 35, 45], merges
+        const blob = buildXlsxBlob('달력', ['달력월', '일', '요일', '공휴일·절기', '사용자 메모', '마일스톤', '주요업무 히스토리', '위험(대응기한)'], rows, {
+          widths: [10, 5, 5, 14, 40, 30, 40, 40], merges
         });
         const fileName = `calendar-${startKey.replace(/-/g, '')}-${endKey.replace(/-/g, '')}.xlsx`;
         const doneMsg = `날짜 ${rows.length}일 (메모 ${memoCount}건, 마일스톤 ${msDays}일)`;
@@ -3056,7 +3789,7 @@ ${merges}
 
     function backupCountText(payload) {
       const memo = Object.values(payload.userMemos || {}).reduce((n, list) => n + list.length, 0);
-      const parts = [`메모 ${memo}건`, `마일스톤 ${(payload.milestones || []).length}개`, `주요업무 ${(payload.tasks || []).length}건`];
+      const parts = [`메모 ${memo}건`, `마일스톤 ${(payload.milestones || []).length}개`, `주요업무 ${(payload.tasks || []).length}건`, `위험 ${(payload.risks || []).length}건`];
       const files = (payload.taskFiles || []).length;
       if (files) parts.push(`첨부 ${files}건`);
       return parts.join(', ');
@@ -3181,9 +3914,16 @@ ${merges}
 
       saveStoredData();
       renderCalendar();
+      let riskCount = 0;
+      normalizeRisks(parsed.risks).forEach((r) => {
+        if (!risks.some((x) => x.id === r.id)) { risks.push(r); riskCount++; }
+      });
+      saveRisks();
       importTaskPart(parsed).then(({ taskCount, fileCount }) => {
+        renderCalendar();
         const parts = [`사용자 일정 ${appliedCount}건`];
         if (milestoneCount) parts.push(`마일스톤 ${milestoneCount}건`);
+        if (riskCount) parts.push(`위험 ${riskCount}건`);
         if (taskCount) parts.push(`주요업무 ${taskCount}건`);
         if (fileCount) parts.push(`첨부 ${fileCount}건`);
         showToast(`${parts.join(', ')}을 가져와 반영했습니다.`);
@@ -3371,6 +4111,22 @@ ${merges}
         syncThemeBtn();
       });
 
+      const lunarBtn = document.getElementById('lunarToggleBtn');
+      const syncLunarBtn = () => {
+        const hidden = document.documentElement.hasAttribute('data-hide-lunar');
+        document.getElementById('lunarToggleLabel').textContent = hidden ? '음력 보이기' : '음력 숨기기';
+        lunarBtn.setAttribute('aria-pressed', String(hidden));
+        lunarBtn.setAttribute('title', hidden ? '달력 칸에 음력 날짜 다시 표시' : '달력 칸의 음력 날짜 줄 숨기기');
+      };
+      syncLunarBtn();
+      lunarBtn.addEventListener('click', () => {
+        const nextHide = !document.documentElement.hasAttribute('data-hide-lunar');
+        if (nextHide) document.documentElement.setAttribute('data-hide-lunar', '');
+        else document.documentElement.removeAttribute('data-hide-lunar');
+        try { localStorage.setItem('kr_wall_cal_hide_lunar', nextHide ? '1' : '0'); } catch (e) { /* 무시 */ }
+        syncLunarBtn();
+      });
+
       document.getElementById('addMilestoneBtn').addEventListener('click', () => openMilestoneModal(null));
       document.getElementById('closeMilestoneModalBtn').addEventListener('click', closeMilestoneModal);
       document.getElementById('cancelMilestoneBtn').addEventListener('click', closeMilestoneModal);
@@ -3406,6 +4162,7 @@ ${merges}
       });
 
       setupTaskUi();
+      setupRiskUi();
 
       const searchInput = document.getElementById('scheduleSearchInput');
       searchInput.addEventListener('input', () => {
@@ -3484,7 +4241,7 @@ ${merges}
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeMemoModal(); closeMilestoneModal(); closeExcelModal(); if (!document.getElementById('taskLightbox').classList.contains('hidden')) closeLightbox(); else closeTaskModal(); }
+        if (e.key === 'Escape') { closeMemoModal(); closeMilestoneModal(); closeExcelModal(); if (!document.getElementById('taskLightbox').classList.contains('hidden')) { closeLightbox(); return; } closeRiskModal(); closeTaskModal(); }
       });
     });
   </script>
