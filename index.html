@@ -3418,9 +3418,12 @@
       return { tasks: JSON.parse(JSON.stringify(tasks)), taskFiles: files };
     }
     async function importTaskPart(parsed) {
-      let taskCount = 0, fileCount = 0;
+      let taskCount = 0, taskUpdated = 0, fileCount = 0;
       normalizeTasks(parsed.tasks).forEach((t) => {
-        if (!tasks.some((x) => x.id === t.id)) { tasks.push(t); taskCount++; }
+        const i = tasks.findIndex((x) => x.id === t.id);
+        if (i < 0) { tasks.push(t); taskCount++; }
+        // 같은 업무가 이미 있으면 백업 쪽이 더 최근에 수정된 경우에만 덮어씀
+        else if ((t.updatedAt || '') > (tasks[i].updatedAt || '')) { tasks[i] = t; taskUpdated++; }
       });
       saveTasks();
       if (Array.isArray(parsed.taskFiles) && taskDbReady) {
@@ -3437,7 +3440,7 @@
         }
       }
       renderTaskList();
-      return { taskCount, fileCount };
+      return { taskCount, taskUpdated, fileCount };
     }
 
     function setupTaskUi() {
@@ -4532,17 +4535,20 @@ ${merges}
 
       saveStoredData();
       renderCalendar();
-      let riskCount = 0;
+      let riskCount = 0, riskUpdated = 0;
       normalizeRisks(parsed.risks).forEach((r) => {
-        if (!risks.some((x) => x.id === r.id)) { risks.push(r); riskCount++; }
+        const i = risks.findIndex((x) => x.id === r.id);
+        if (i < 0) { risks.push(r); riskCount++; }
+        else if ((r.updatedAt || '') > (risks[i].updatedAt || '')) { risks[i] = r; riskUpdated++; }
       });
       saveRisks();
-      importTaskPart(parsed).then(({ taskCount, fileCount }) => {
+      renderRiskList();
+      importTaskPart(parsed).then(({ taskCount, taskUpdated, fileCount }) => {
         renderCalendar();
         const parts = [`사용자 일정 ${appliedCount}건`];
         if (milestoneCount) parts.push(`마일스톤 ${milestoneCount}건`);
-        if (riskCount) parts.push(`위험 ${riskCount}건`);
-        if (taskCount) parts.push(`주요업무 ${taskCount}건`);
+        if (riskCount || riskUpdated) parts.push(`위험 ${riskCount}건${riskUpdated ? `(+갱신 ${riskUpdated}건)` : ''}`);
+        if (taskCount || taskUpdated) parts.push(`주요업무 ${taskCount}건${taskUpdated ? `(+갱신 ${taskUpdated}건)` : ''}`);
         if (fileCount) parts.push(`첨부 ${fileCount}건`);
         showToast(`${parts.join(', ')}을 가져와 반영했습니다.`);
       });
