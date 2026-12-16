@@ -364,13 +364,18 @@
         grid-template-columns: minmax(240px, 300px) minmax(0, 1fr) minmax(220px, 280px);
       }
       #layoutGrid > * { grid-column: auto !important; }
+      /* 좌측 열: 사용자 메모 : 위험관리 = 3 : 1 */
+      #leftCol { height: calc(100vh - 3rem); }
+      #schedulePanel { flex: 3 1 0; min-height: 0; }
+      #riskPanel { flex: 1 1 0; min-height: 0; max-height: none; }
     }
 
     /* 중간 화면: 좌측 열에 일정 목록과 북마크를 위아래로 */
     @media (min-width: 1024px) and (max-width: 1279.98px) {
       #layoutGrid { grid-template-rows: auto 1fr; }
       #leftCol { grid-column: 1 / span 4; grid-row: 1; position: static; max-height: none; }
-      #schedulePanel { max-height: 420px; }
+      #schedulePanel { height: 420px; max-height: none; flex: none; }
+      #riskPanel { height: 140px; max-height: none; flex: none; }
       #rightCol { grid-column: 1 / span 4; grid-row: 2; position: static; max-height: none; }
       #calendarSheet { grid-column: 5 / span 8; grid-row: 1 / span 2; }
     }
@@ -445,12 +450,14 @@
     .task-counts .tc-history { --c: 13, 138, 122; }
     .task-counts .tc-image { --c: 214, 98, 41; }
     .task-counts .tc-file { --c: 59, 110, 201; }
+    .task-counts .tc-folder { --c: 161, 98, 7; }
     .task-counts .tc.is-zero { color: #a8a29e; background: rgba(0, 0, 0, 0.035); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
     .task-counts .tc:hover { color: rgb(var(--c)); background: rgba(var(--c), 0.18); box-shadow: inset 0 0 0 1px rgba(var(--c), 0.35); transform: translateY(-1px); }
     .task-counts .tc:focus-visible { outline: 2px solid rgb(var(--c)); outline-offset: 1px; }
     :root[data-theme="dark"] .task-counts .tc-history { --c: 79, 209, 189; }
     :root[data-theme="dark"] .task-counts .tc-image { --c: 255, 146, 92; }
     :root[data-theme="dark"] .task-counts .tc-file { --c: 120, 162, 255; }
+    :root[data-theme="dark"] .task-counts .tc-folder { --c: 245, 190, 90; }
     :root[data-theme="dark"] .task-counts .tc { background: rgba(var(--c), 0.14); }
     :root[data-theme="dark"] .task-counts .tc.is-zero { color: #6f6a62; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
     :root[data-theme="dark"] .task-counts .tc:hover { color: rgb(var(--c)); background: rgba(var(--c), 0.22); }
@@ -487,12 +494,23 @@
     .task-thumb-confirm .task-confirm-no:hover { background: rgba(255, 255, 255, 0.28); }
     .task-file-row.is-confirming { background: rgba(201, 42, 42, 0.05); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
     :root[data-theme="dark"] .task-file-row.is-confirming { background: rgba(255, 107, 107, 0.08); }
+    .task-hist-actions { display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; }
+    .task-edit-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .task-edit-btn svg { width: 13px; height: 13px; }
+    .task-edit-btn:hover { background: rgba(13, 138, 122, 0.1) !important; color: #0d8a7a !important; }
+    .task-hist-edit { padding: 2px 0 4px; }
+    .task-edit-save { padding: 4px 14px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: #fff; background: #0d8a7a; transition: background-color .12s; }
+    .task-edit-save:hover { background: #0b7568; }
     .task-empty { padding: 28px 0; text-align: center; font-size: 12px; color: #a8a29e; }
     .task-drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 12px; border: 1.5px dashed #c9c4ba; border-radius: 12px; cursor: pointer; text-align: center; transition: border-color .12s, background-color .12s; }
     .task-drop strong { font-size: 12.5px; color: #44403c; }
     .task-drop span { font-size: 11px; color: #8a8780; }
     .task-drop:hover, .task-drop.is-over { border-color: #0d8a7a; background: rgba(13,138,122,.05); }
-    .task-drop:focus-visible { outline: 2px solid #0d8a7a; outline-offset: 2px; }
+    .task-drop { cursor: default; }
+    .task-drop:focus, .task-drop:focus-visible { outline: none; border-color: #0d8a7a; background: rgba(13,138,122,.05); }
+    .drop-pick { margin-top: 6px; padding: 5px 12px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: #0d8a7a; background: rgba(13,138,122,.1); cursor: pointer; }
+    .drop-pick:hover { background: rgba(13,138,122,.18); }
+    :root[data-theme="dark"] .drop-pick { color: #4fd1bd; background: rgba(79,209,189,.12); }
     .task-image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .task-thumb { position: relative; margin: 0; border: 1px solid #e7e3db; border-radius: 10px; overflow: hidden; background: #f5f3ef; }
     .task-thumb img { display: block; width: 100%; height: 110px; object-fit: cover; cursor: zoom-in; }
@@ -601,6 +619,50 @@
     .rk-hist-item.occur .task-hist-date { color: #e03131; }
     :root[data-theme="dark"] .rk-hist-item.occur .task-hist-dot { border-color: #ff8a8a; }
     :root[data-theme="dark"] .rk-hist-item.occur .task-hist-date { color: #ff8a8a; }
+    .tk-folder-row { display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 560px) { .tk-folder-row { flex-wrap: wrap; } .tk-folder-row input[data-folder-name] { width: 100%; } }
+    /* 주요업무 계획 ↔ 실적 */
+    .tk-hist-item.plan .task-hist-dot { border-color: #5b6ee1; }
+    .tk-hist-item.plan .task-hist-date { color: #4c5fd5; }
+    .rk-link.to-plan { color: #4c5fd5; background: rgba(91,110,225,.08); border-color: rgba(91,110,225,.22); }
+    .rk-link.to-plan:hover { background: rgba(91,110,225,.16); }
+    :root[data-theme="dark"] .tk-hist-item.plan .task-hist-dot { border-color: #9aa8ff; }
+    :root[data-theme="dark"] .tk-hist-item.plan .task-hist-date { color: #9aa8ff; }
+    :root[data-theme="dark"] .rk-link.to-plan { color: #9aa8ff; background: rgba(154,168,255,.1); border-color: rgba(154,168,255,.25); }
+    /* 위험 비밀번호 */
+    .rk-lock { display: inline-flex; align-items: center; gap: 3px; color: #78716c; font-weight: 700; }
+    .rk-name.is-locked { color: #78716c; font-style: italic; }
+    .rk-pw-btn { color: #57534e; background: #f5f5f4; }
+    .rk-pw-btn:hover { background: #e7e5e4; }
+    .rk-pw-btn.is-set { color: #0d8a7a; background: rgba(13,138,122,.1); }
+    .rk-pw-err { color: #e03131; font-size: 12px; font-weight: 600; min-height: 18px; }
+    :root[data-theme="dark"] .rk-lock, :root[data-theme="dark"] .rk-name.is-locked { color: #a8a29e; }
+    :root[data-theme="dark"] .rk-pw-btn { color: #d6d3d1; background: #2a2926; }
+    :root[data-theme="dark"] .rk-pw-btn:hover { background: #34322e; }
+    :root[data-theme="dark"] .rk-pw-btn.is-set { color: #4fd1bd; background: rgba(79,209,189,.12); }
+    /* 발생 ↔ 대응 연결 */
+    .rk-occur-pick { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .rk-occur-pick label { font-size: 12px; font-weight: 700; color: #57534e; white-space: nowrap; }
+    .rk-occur-pick select { flex: 1; min-width: 0; }
+    .rk-link-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .rk-link { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; line-height: 1.4; border: 1px solid transparent; cursor: pointer; }
+    .rk-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rk-link.to-occur { color: #c92a2a; background: rgba(224,49,49,.07); border-color: rgba(224,49,49,.2); }
+    .rk-link.to-occur:hover { background: rgba(224,49,49,.14); }
+    .rk-link.to-resp { color: #0d8a7a; background: rgba(13,138,122,.08); border-color: rgba(13,138,122,.22); }
+    .rk-link.to-resp:hover { background: rgba(13,138,122,.16); }
+    .rk-link.no-resp { color: #c2410c; background: rgba(234,88,12,.08); border-color: rgba(234,88,12,.22); cursor: default; }
+    .rk-link.add-resp { color: #78716c; background: transparent; border-color: #d6d3d1; border-style: dashed; }
+    .rk-link.add-resp:hover { color: #0d8a7a; border-color: #0d8a7a; }
+    .rk-link.unlinked { color: #8a8780; background: rgba(120,113,108,.07); border-color: rgba(120,113,108,.18); cursor: default; }
+    .rk-hist-item.is-flash { animation: rkFlash 1.6s ease-out; border-radius: 10px; }
+    @keyframes rkFlash { 0%, 40% { background: rgba(250,204,21,.28); } 100% { background: transparent; } }
+    :root[data-theme="dark"] .rk-occur-pick label { color: #c9c4bb; }
+    :root[data-theme="dark"] .rk-link.to-occur { color: #ff8a8a; background: rgba(255,138,138,.1); border-color: rgba(255,138,138,.25); }
+    :root[data-theme="dark"] .rk-link.to-resp { color: #4fd1bd; background: rgba(79,209,189,.1); border-color: rgba(79,209,189,.25); }
+    :root[data-theme="dark"] .rk-link.no-resp { color: #fdba74; background: rgba(253,186,116,.1); border-color: rgba(253,186,116,.25); }
+    :root[data-theme="dark"] .rk-link.add-resp { color: #a8a29e; border-color: #57534e; }
+    :root[data-theme="dark"] .rk-link.unlinked { color: #a8a29e; }
     /* 마일스톤 툴팁 */
     .ms-tip {
       position: fixed;
@@ -1134,9 +1196,11 @@
       <div class="px-5 pt-3">
         <div class="task-tabs" role="tablist">
           <button type="button" class="task-tab" data-tab="overview" role="tab">개요</button>
-          <button type="button" class="task-tab" data-tab="history" role="tab">히스토리 <span id="taskTabCountHistory" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab" data-tab="plan" role="tab">계획 <span id="taskTabCountPlan" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab" data-tab="result" role="tab">실적 <span id="taskTabCountResult" class="task-tab-count">0</span></button>
           <button type="button" class="task-tab" data-tab="image" role="tab">스냅샷 이미지 <span id="taskTabCountImage" class="task-tab-count">0</span></button>
           <button type="button" class="task-tab" data-tab="file" role="tab">파일 <span id="taskTabCountFile" class="task-tab-count">0</span></button>
+          <button type="button" class="task-tab" data-tab="folder" role="tab">관리폴더 <span id="taskTabCountFolder" class="task-tab-count">0</span></button>
         </div>
       </div>
       <div class="shrink min-h-0 h-[413px] overflow-y-auto px-5 py-4">
@@ -1166,6 +1230,11 @@
         </div>
         <!-- 히스토리 -->
         <div id="taskPane-history" class="hidden">
+          <div id="taskPlanPick" class="rk-occur-pick" style="display:none">
+            <label for="taskHistPlan">대상 계획</label>
+            <select id="taskHistPlan"
+                    class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none"></select>
+          </div>
           <div class="task-hist-form">
             <input id="taskHistDate" type="date"
                    class="modal-input rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
@@ -1178,9 +1247,9 @@
         <!-- 스냅샷 이미지 -->
         <div id="taskPane-image" class="hidden">
           <p class="task-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
-          <div id="taskImageDrop" class="task-drop" role="button" tabindex="0">
-            <strong>이미지를 끌어다 놓거나 클릭해서 선택</strong>
-            <span>화면 캡처 후 이 창에서 Ctrl+V로 바로 붙여넣을 수도 있습니다</span>
+          <div id="taskImageDrop" class="task-drop" tabindex="0">
+            <strong>화면 캡처 후 Ctrl+V로 붙여넣거나 이미지를 끌어다 놓으세요</strong>
+            <button type="button" class="drop-pick">이미지 파일 선택</button>
           </div>
           <input id="taskImageInput" type="file" accept="image/*" multiple class="hidden" />
           <div id="taskImageGrid" class="task-image-grid mt-3"></div>
@@ -1188,17 +1257,62 @@
         <!-- 파일 -->
         <div id="taskPane-file" class="hidden">
           <p class="task-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
-          <div id="taskFileDrop" class="task-drop" role="button" tabindex="0">
-            <strong>파일을 끌어다 놓거나 클릭해서 선택</strong>
+          <div id="taskFileDrop" class="task-drop" tabindex="0">
+            <strong>파일을 끌어다 놓거나 Ctrl+V로 붙여넣으세요</strong>
             <span>엑셀·PPT·PDF 등 어떤 파일이든 첨부할 수 있습니다</span>
+            <button type="button" class="drop-pick">파일 선택</button>
           </div>
           <input id="taskFileInput" type="file" multiple class="hidden" />
           <ul id="taskFileList" class="task-file-list mt-3"></ul>
         </div>
+        <!-- 관리폴더 -->
+        <div id="taskPane-folder" class="hidden">
+          <p class="text-xs text-stone-500 mb-3 leading-relaxed">자주 여는 폴더 경로를 적어 두고 "복사"를 누른 뒤, 탐색기 주소창(Ctrl+L)이나 Win+R 창에 붙여넣으세요.</p>
+          <div class="space-y-2">
+            <div class="tk-folder-row">
+              <input data-folder-name="0" type="text" maxlength="60" placeholder="예: 산출물"
+                     class="modal-input w-28 shrink-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+              <input data-folder-path="0" type="text" maxlength="400" spellcheck="false" placeholder="예: D:\프로젝트\2차오픈\산출물"
+                     class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none font-mono" />
+              <button data-folder-copy="0" type="button" class="modal-save shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-white transition">복사</button>
+            </div>
+            <div class="tk-folder-row">
+              <input data-folder-name="1" type="text" maxlength="60" placeholder="예: 회의록"
+                     class="modal-input w-28 shrink-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+              <input data-folder-path="1" type="text" maxlength="400" spellcheck="false" placeholder="예: \\서버\공유\회의록"
+                     class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none font-mono" />
+              <button data-folder-copy="1" type="button" class="modal-save shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-white transition">복사</button>
+            </div>
+            <div class="tk-folder-row">
+              <input data-folder-name="2" type="text" maxlength="60" placeholder="이름"
+                     class="modal-input w-28 shrink-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+              <input data-folder-path="2" type="text" maxlength="400" spellcheck="false" placeholder="폴더 경로"
+                     class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none font-mono" />
+              <button data-folder-copy="2" type="button" class="modal-save shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-white transition">복사</button>
+            </div>
+            <div class="tk-folder-row">
+              <input data-folder-name="3" type="text" maxlength="60" placeholder="이름"
+                     class="modal-input w-28 shrink-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+              <input data-folder-path="3" type="text" maxlength="400" spellcheck="false" placeholder="폴더 경로"
+                     class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none font-mono" />
+              <button data-folder-copy="3" type="button" class="modal-save shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-white transition">복사</button>
+            </div>
+            <div class="tk-folder-row">
+              <input data-folder-name="4" type="text" maxlength="60" placeholder="이름"
+                     class="modal-input w-28 shrink-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+              <input data-folder-path="4" type="text" maxlength="400" spellcheck="false" placeholder="폴더 경로"
+                     class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none font-mono" />
+              <button data-folder-copy="4" type="button" class="modal-save shrink-0 px-3 py-2 rounded-xl text-xs font-semibold text-white transition">복사</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="flex items-center justify-between gap-2 px-5 py-3 border-t border-stone-100">
         <button id="deleteTaskBtn" type="button" class="task-del-btn px-3 py-2 rounded-xl text-xs font-semibold transition">업무 삭제</button>
-        <button id="doneTaskBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+        <div class="flex items-center gap-2">
+          <button id="exportTaskReportBtn" type="button" class="rk-pw-btn px-3 py-2 rounded-xl text-xs font-semibold transition" title="이 업무를 읽기 전용 HTML 보고서로 저장">📄 보고서 내보내기</button>
+          <button id="doneTaskBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1280,6 +1394,11 @@
           </div>
         </div>
         <div id="riskPane-hist" class="hidden">
+          <div id="riskOccurPick" class="rk-occur-pick" style="display:none">
+            <label for="riskHistOccur">대응 대상 발생</label>
+            <select id="riskHistOccur"
+                    class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none"></select>
+          </div>
           <div class="task-hist-form">
             <input id="riskHistDate" type="date"
                    class="modal-input rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
@@ -1292,9 +1411,9 @@
         <!-- 스냅샷 이미지 -->
         <div id="riskPane-image" class="hidden">
           <p class="task-db-warn rk-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
-          <div id="riskImageDrop" class="task-drop" role="button" tabindex="0">
-            <strong>이미지를 끌어다 놓거나 클릭해서 선택</strong>
-            <span>화면 캡처 후 이 창에서 Ctrl+V로 바로 붙여넣을 수도 있습니다</span>
+          <div id="riskImageDrop" class="task-drop" tabindex="0">
+            <strong>화면 캡처 후 Ctrl+V로 붙여넣거나 이미지를 끌어다 놓으세요</strong>
+            <button type="button" class="drop-pick">이미지 파일 선택</button>
           </div>
           <input id="riskImageInput" type="file" accept="image/*" multiple class="hidden" />
           <div id="riskImageGrid" class="task-image-grid mt-3"></div>
@@ -1302,9 +1421,10 @@
         <!-- 파일 -->
         <div id="riskPane-file" class="hidden">
           <p class="task-db-warn rk-db-warn hidden">이 화면에서는 이미지·파일 저장소를 쓸 수 없습니다. 내려받은 HTML 파일에서 사용해 주세요.</p>
-          <div id="riskFileDrop" class="task-drop" role="button" tabindex="0">
-            <strong>파일을 끌어다 놓거나 클릭해서 선택</strong>
+          <div id="riskFileDrop" class="task-drop" tabindex="0">
+            <strong>파일을 끌어다 놓거나 Ctrl+V로 붙여넣으세요</strong>
             <span>엑셀·PPT·PDF 등 어떤 파일이든 첨부할 수 있습니다</span>
+            <button type="button" class="drop-pick">파일 선택</button>
           </div>
           <input id="riskFileInput" type="file" multiple class="hidden" />
           <ul id="riskFileList" class="task-file-list mt-3"></ul>
@@ -1312,7 +1432,34 @@
       </div>
       <div class="flex items-center justify-between gap-2 px-5 py-3 border-t border-stone-100">
         <button id="deleteRiskBtn" type="button" class="task-del-btn px-3 py-2 rounded-xl text-xs font-semibold transition">위험 삭제</button>
-        <button id="doneRiskBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+        <div class="flex items-center gap-2">
+          <button id="riskPwBtn" type="button" class="rk-pw-btn px-3 py-2 rounded-xl text-xs font-semibold transition">🔒 비밀번호 설정</button>
+          <button id="doneRiskBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 위험 비밀번호 입력/설정 -->
+  <div id="riskPwModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-stone-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="riskPwTitle">
+      <div class="px-5 pt-5 pb-3">
+        <h3 id="riskPwTitle" class="text-base font-black text-stone-900">🔒 비밀번호 입력</h3>
+        <p id="riskPwDesc" class="mt-1 text-xs text-stone-500 leading-relaxed"></p>
+      </div>
+      <div class="px-5 space-y-2">
+        <input id="riskPwInput" type="password" autocomplete="off" placeholder="비밀번호"
+               class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+        <input id="riskPwConfirm" type="password" autocomplete="off" placeholder="비밀번호 확인"
+               class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+        <div id="riskPwErr" class="rk-pw-err" role="alert"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 px-5 py-3 border-t border-stone-100">
+        <button id="riskPwRemoveBtn" type="button" class="task-del-btn px-3 py-2 rounded-xl text-xs font-semibold transition">비밀번호 해제</button>
+        <div class="flex gap-2 ml-auto">
+          <button id="riskPwCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">취소</button>
+          <button id="riskPwOkBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">확인</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1937,7 +2084,7 @@
             rowsHtml += `
               <td data-date-key="${dateKey}" data-day-label="${currentYear}년 ${currentMonth}월 ${dayNum}일 (음력 ${lunarStr} · ${ganjiStr}일)"
                   ${dayMs.length || dayRisks.length ? 'data-has-ms="1"' : ''}
-                  class="date-cell cursor-pointer h-20 sm:h-28 p-1 sm:p-1.5 align-top relative group ${isToday ? 'today-cell' : ''} ${selectedDateKey === dateKey ? 'selected-cell' : ''}">
+                  class="date-cell cursor-pointer h-20 sm:h-28 p-1 sm:p-1.5 align-top relative group ${isToday ? 'today-cell' : ''}">
                 <div class="flex flex-col items-center justify-between h-full relative">
                   ${isToday ? `<span class="today-badge text-[9px] sm:text-[10px] absolute top-0 left-0">오늘</span>` : ''}
 
@@ -1978,7 +2125,7 @@
             if (false && isLastCell && nextMonthTrailingDay > 1) {
               rowsHtml += `
                 <td id="taxNoteCell" data-tax-key="${taxKey}"
-                    class="date-cell cursor-pointer h-20 sm:h-28 p-1.5 sm:p-2 align-middle bg-stone-50/60 ${selectedScheduleKey === 'tax:' + taxKey ? 'selected-cell' : ''}">
+                    class="date-cell cursor-pointer h-20 sm:h-28 p-1.5 sm:p-2 align-middle bg-stone-50/60">
                   <div class="text-[8.5px] sm:text-[10.5px] leading-snug text-stone-800 font-medium whitespace-pre-line break-keep">
                     ${taxText}
                   </div>
@@ -2348,12 +2495,13 @@
               </div>`;
             }).join('')}${rlist.length ? `<div class="ms-tip-section">위험 대응기한</div>` : ''}${rlist.map((r) => {
               const g = riskGrade(r);
-              const link = taskNamesOf(r.taskIds);
+              const locked = isRiskLocked(r);
+              const link = locked ? '' : taskNamesOf(r.taskIds);
               return `<div class="ms-tip-row rk-row rk-g-${g}">
                 <span class="ms-tip-bar"></span>
-                <span class="ms-tip-name">${escapeHtml(r.name || '제목 없음')}</span>
+                <span class="ms-tip-name">${locked ? '🔒 ' : ''}${escapeHtml(riskShownName(r))}</span>
                 <span class="ms-tip-side"><span class="rk-grade rk-g-${g}">${RISK_GRADE_LABEL[g]}</span></span>
-                <span class="ms-tip-period">${escapeHtml([RISK_STATUS[r.status], r.owner, link && '↳ ' + link].filter(Boolean).join(' · '))}</span>
+                <span class="ms-tip-period">${escapeHtml([RISK_STATUS[r.status], locked ? '' : r.owner, link && '↳ ' + link].filter(Boolean).join(' · '))}</span>
               </div>`;
             }).join('')}</div>`;
           tip.classList.add('show');
@@ -2546,9 +2694,13 @@
     let attachments = [];        // [{ id, taskId, kind: 'image'|'file', name, type, size, addedAt, blob }]
     let taskDbReady = false;
     let editingTaskId = null;
-    let taskTab = 'history';
+    let taskTab = 'overview';
     let taskDeleteArmed = false;
     let pendingHistDeleteId = null;   // 삭제 확인 중인 히스토리
+    let editingTaskHistId = null;     // 수정 중인 히스토리
+    let taskFlashIds = [];            // 탭 이동 후 강조할 히스토리
+    let taskPresetPlanId = null;      // 실적 추가 시 미리 고를 계획
+    const TASK_HIST_KIND = { plan: '계획', result: '실적' };
     let pendingAttDeleteId = null;    // 삭제 확인 중인 이미지·파일
     const thumbUrls = new Map();
 
@@ -2565,10 +2717,14 @@
         periodStart: /^\d{4}-\d{2}-\d{2}$/.test(t.periodStart || '') ? t.periodStart : '',
         periodEnd: /^\d{4}-\d{2}-\d{2}$/.test(t.periodEnd || '') ? t.periodEnd : '',
         members: String(t.members || '').slice(0, 300),
+        folders: [0, 1, 2, 3, 4].map((i) => {
+          const f = Array.isArray(t.folders) && t.folders[i] ? t.folders[i] : (i === 0 && t.folder ? { name: '', path: t.folder } : {});
+          return { name: String(f.name || '').slice(0, 60), path: String(f.path || '').slice(0, 400) };
+        }),
         summary: String(t.summary || ''),
         history: Array.isArray(t.history)
           ? t.history.filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && String(h.text || '').trim())
-              .map((h) => ({ id: String(h.id || newId('h')), date: h.date, text: String(h.text) }))
+              .map((h) => ({ id: String(h.id || newId('h')), kind: h.kind === 'plan' ? 'plan' : 'result', date: h.date, text: String(h.text), ...(h.kind !== 'plan' && h.planId ? { planId: String(h.planId) } : {}) }))
           : []
       }));
     }
@@ -2715,6 +2871,7 @@
         items.forEach((t) => {
           const imgN = attachmentsOf(t.id, 'image').length;
           const fileN = attachmentsOf(t.id, 'file').length;
+          const folderN = (t.folders || []).filter((f) => f.path && f.path.trim()).length;
           const tRisks = risksOfTask(t.id);
           const last = [...t.history].sort((a, b) => (a.date < b.date ? 1 : -1))[0];
           html += `
@@ -2723,9 +2880,10 @@
               ${taskPeriodText(t) || t.members ? `<div class="task-overview-line">${escapeHtml([taskPeriodText(t), t.members].filter(Boolean).join(' · '))}</div>` : ''}
               <div class="notes-item-meta">${last ? `<span class="notes-date">${escapeHtml(shortDate(last.date))}</span>${escapeHtml(last.text.split('\n')[0])}` : '<span class="text-stone-400">히스토리 없음</span>'}</div>
               <div class="task-counts">
-                <button type="button" class="tc tc-history ${t.history.length ? '' : 'is-zero'}" data-open-tab="history" title="히스토리 보기">${TASK_ICONS.history}${t.history.length}</button>
+                <button type="button" class="tc tc-history ${t.history.length ? '' : 'is-zero'}" data-open-tab="plan" title="계획·실적 보기">${TASK_ICONS.history}${t.history.length}</button>
                 <button type="button" class="tc tc-image ${imgN ? '' : 'is-zero'}" data-open-tab="image" title="스냅샷 이미지 보기">${TASK_ICONS.image}${imgN}</button>
                 <button type="button" class="tc tc-file ${fileN ? '' : 'is-zero'}" data-open-tab="file" title="파일 보기">${TASK_ICONS.file}${fileN}</button>
+                <button type="button" class="tc tc-folder ${folderN ? '' : 'is-zero'}" data-open-tab="folder" title="관리폴더 보기">${TASK_ICONS.folder}${folderN}</button>
                 ${tRisks.length ? `<button type="button" class="tc tc-risk" data-open-risk="${escapeHtml(tRisks[0].id)}" title="연결된 위험 ${tRisks.length}건 (위험도 높은 것부터 열기)">⚠ ${tRisks.length}</button>` : ''}
               </div>
             </div>`;
@@ -2744,6 +2902,7 @@
       });
     }
     const TASK_ICONS = {
+      folder: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h2.8l1.5 1.6h4.7A1.5 1.5 0 0 1 14 6.1v5.4a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/></svg>',
       history: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>',
       image: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="6" cy="6.5" r="1.2"/><path d="M2.5 12l3.5-3.5 3 3 2-2 2.5 2.5"/></svg>',
       file: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 1.8H4.5A1.5 1.5 0 0 0 3 3.3v9.4a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5V5.8z"/><path d="M9 1.8v4h4"/></svg>'
@@ -2757,14 +2916,23 @@
         tasks.push(t);
       }
       editingTaskId = t.id;
-      taskTab = ['overview', 'history', 'image', 'file'].includes(tab) ? tab : 'overview';
+      if (tab === 'history') tab = 'plan';
+      taskTab = ['overview', 'plan', 'result', 'image', 'file', 'folder'].includes(tab) ? tab : 'overview';
       taskDeleteArmed = false;
       pendingHistDeleteId = null;
       pendingAttDeleteId = null;
+      editingTaskHistId = null;
+      taskFlashIds = []; taskPresetPlanId = null;
+      delete document.getElementById('taskHistPlan').dataset.touched;
       document.getElementById('taskNameInput').value = t.name;
       document.getElementById('taskPeriodStart').value = t.periodStart || '';
       document.getElementById('taskPeriodEnd').value = t.periodEnd || '';
       document.getElementById('taskMembersInput').value = t.members || '';
+      if (!Array.isArray(t.folders) || t.folders.length < 5) t.folders = normalizeTasks([t])[0].folders;
+      t.folders.forEach((f, i) => {
+        document.querySelector(`[data-folder-name="${i}"]`).value = f.name;
+        document.querySelector(`[data-folder-path="${i}"]`).value = f.path;
+      });
       document.getElementById('taskSummaryInput').value = t.summary || '';
       updateTaskPeriodInfo();
       document.getElementById('taskStatusSelect').value = t.status;
@@ -2794,6 +2962,52 @@
     }
     function currentTask() { return tasks.find((x) => x.id === editingTaskId); }
 
+    // ----- 히스토리 수정 (업무·위험 공통) -----
+    function histEditFormHtml(h, extraHtml) {
+      return `
+            <div class="task-hist-edit">${extraHtml || ''}
+              <div class="flex gap-2 items-start">
+                <input type="date" data-edit-date value="${escapeHtml(h.date)}"
+                       class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none" />
+                <textarea data-edit-text rows="3"
+                          class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none resize-y">${escapeHtml(h.text)}</textarea>
+              </div>
+              <div class="mt-2 flex items-center justify-end gap-1.5">
+                <span class="mr-auto text-[11px] text-stone-500">Ctrl+Enter 저장 · Esc 취소</span>
+                <button type="button" class="task-confirm-no" data-cancel-edit>취소</button>
+                <button type="button" class="task-edit-save" data-save-edit>저장</button>
+              </div>
+            </div>`;
+    }
+    function histActionsHtml(h, delAttr, editAttr) {
+      return `<div class="task-hist-actions">
+            <button type="button" class="task-x task-edit-btn" ${editAttr}="${escapeHtml(h.id)}" title="수정" aria-label="히스토리 수정">${HIST_PENCIL}</button>
+            <button type="button" class="task-x" ${delAttr}="${escapeHtml(h.id)}" title="삭제" aria-label="히스토리 삭제">&times;</button>
+          </div>`;
+    }
+    const HIST_PENCIL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11.2 2.8l2 2L5.5 12.5l-2.7.7.7-2.7z"/></svg>';
+    // 수정 폼 동작 연결. onSave(date, text) → true 이면 저장 완료
+    function wireHistEdit(listEl, onSave, onCancel) {
+      const form = listEl.querySelector('.task-hist-edit');
+      if (!form) return;
+      const dateEl = form.querySelector('[data-edit-date]');
+      const textEl = form.querySelector('[data-edit-text]');
+      const save = () => {
+        const date = dateEl.value; const text = textEl.value.trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('날짜를 입력해 주세요.'); dateEl.focus(); return; }
+        if (!text) { showToast('내용을 입력해 주세요.'); textEl.focus(); return; }
+        const occEl = form.querySelector('[data-edit-occur]');
+        onSave(date, text, occEl ? occEl.value : undefined);
+      };
+      form.querySelector('[data-save-edit]').addEventListener('click', save);
+      form.querySelector('[data-cancel-edit]').addEventListener('click', onCancel);
+      [dateEl, textEl, form.querySelector('[data-edit-occur]')].filter(Boolean).forEach((el) => el.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onCancel(); }
+        else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+      }));
+      setTimeout(() => { textEl.focus(); textEl.setSelectionRange(textEl.value.length, textEl.value.length); }, 0);
+    }
+
     function renderTaskModal() {
       const t = currentTask();
       if (!t) return;
@@ -2804,12 +3018,16 @@
         b.classList.toggle('is-active', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
-      document.getElementById('taskTabCountHistory').textContent = t.history.length;
+      document.getElementById('taskTabCountPlan').textContent = t.history.filter((h) => h.kind === 'plan').length;
+      document.getElementById('taskTabCountResult').textContent = t.history.filter((h) => h.kind !== 'plan').length;
       document.getElementById('taskTabCountImage').textContent = imgs.length;
       document.getElementById('taskTabCountFile').textContent = files.length;
-      ['overview', 'history', 'image', 'file'].forEach((k) => {
+      document.getElementById('taskTabCountFolder').textContent = (t.folders || []).filter((f) => f.path.trim()).length;
+      const isTaskHist = taskTab === 'plan' || taskTab === 'result';
+      ['overview', 'image', 'file', 'folder'].forEach((k) => {
         document.getElementById('taskPane-' + k).classList.toggle('hidden', k !== taskTab);
       });
+      document.getElementById('taskPane-history').classList.toggle('hidden', !isTaskHist);
       const delBtn = document.getElementById('deleteTaskBtn');
       delBtn.textContent = taskDeleteArmed ? '한 번 더 누르면 삭제' : '업무 삭제';
       delBtn.classList.toggle('is-armed', taskDeleteArmed);
@@ -2817,37 +3035,121 @@
 
       // 히스토리
       const hl = document.getElementById('taskHistList');
-      const hist = [...t.history].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      const histKind = taskTab === 'plan' ? 'plan' : 'result';
+      document.getElementById('taskHistText').placeholder = histKind === 'plan'
+        ? '계획 내용 (Ctrl+Enter로 추가)' : '실적 내용 (Ctrl+Enter로 추가)';
+      const byDateDesc = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+      const plans = t.history.filter((h) => h.kind === 'plan').sort(byDateDesc);
+      const planLabel = (o) => `${shortDate(o.date)} · ${o.text.split('\n')[0].slice(0, 30)}`;
+      const planOptions = (sel) => `<option value="">연결 안 함</option>` + plans.map((o) =>
+        `<option value="${escapeHtml(o.id)}" ${o.id === sel ? 'selected' : ''}>${escapeHtml(planLabel(o))}</option>`).join('');
+      const resultsOf = (pid) => t.history.filter((x) => x.kind !== 'plan' && x.planId === pid);
+      const planPick = document.getElementById('taskPlanPick');
+      planPick.style.display = isTaskHist && histKind === 'result' ? '' : 'none';
+      if (isTaskHist && histKind === 'result') {
+        const selEl = document.getElementById('taskHistPlan');
+        let sel = taskPresetPlanId !== null ? taskPresetPlanId : selEl.value;
+        if (sel && !plans.some((o) => o.id === sel)) sel = '';
+        if (taskPresetPlanId === null && !selEl.dataset.touched && !sel && plans.length) sel = plans[0].id;
+        if (taskPresetPlanId !== null) selEl.dataset.touched = '1';
+        selEl.innerHTML = planOptions(sel);
+        selEl.disabled = !plans.length;
+        taskPresetPlanId = null;
+      }
+      const tLinkHtml = (h) => {
+        if (h.kind === 'plan') {
+          const rs = resultsOf(h.id);
+          return `<div class="rk-link-row">${rs.length
+            ? `<button type="button" class="rk-link to-resp" data-goto-result="${escapeHtml(h.id)}" title="연결된 실적 보기"><span>실적 ${rs.length}건 →</span></button>`
+            : `<span class="rk-link no-resp"><span>실적 없음</span></span>`}
+            <button type="button" class="rk-link add-resp" data-add-result="${escapeHtml(h.id)}"><span>+ 실적 기록</span></button>
+            <button type="button" class="rk-link add-resp" data-move-kind="${escapeHtml(h.id)}" title="이 항목을 실적으로 옮깁니다"><span>⇄ 실적으로</span></button></div>`;
+        }
+        const o = h.planId && plans.find((x) => x.id === h.planId);
+        return `<div class="rk-link-row">${o
+          ? `<button type="button" class="rk-link to-plan" data-goto-plan="${escapeHtml(o.id)}" title="${escapeHtml(o.text)}"><span>↳ 계획 ${escapeHtml(planLabel(o))}</span></button>`
+          : `<span class="rk-link unlinked"><span>연결된 계획 없음</span></span>`}
+          <button type="button" class="rk-link add-resp" data-move-kind="${escapeHtml(h.id)}" title="이 항목을 계획으로 옮깁니다"><span>⇄ 계획으로</span></button></div>`;
+      };
+      const hist = t.history.filter((h) => (histKind === 'plan' ? h.kind === 'plan' : h.kind !== 'plan')).sort(byDateDesc);
       hl.innerHTML = hist.length ? hist.map((h) => `
-        <li class="task-hist-item ${h.id === pendingHistDeleteId ? 'is-confirming' : ''}">
+        <li class="task-hist-item tk-hist-item ${h.kind} ${h.id === pendingHistDeleteId ? 'is-confirming' : ''} ${taskFlashIds.includes(h.id) ? 'is-flash' : ''}" data-hid="${escapeHtml(h.id)}">
           <span class="task-hist-dot"></span>
           <div class="min-w-0 flex-1">
+            ${h.id === editingTaskHistId ? histEditFormHtml(h, h.kind !== 'plan' ? `
+              <div class="rk-occur-pick"><label>대상 계획</label>
+                <select data-edit-occur class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none">${planOptions(h.planId || '')}</select></div>` : '') : `
             <div class="task-hist-date">${escapeHtml(shortDate(h.date))}</div>
             <div class="task-hist-text">${escapeHtml(h.text)}</div>
+            ${tLinkHtml(h)}`}
             ${h.id === pendingHistDeleteId ? `
             <div class="task-hist-confirm" role="alertdialog" aria-label="히스토리 삭제 확인">
-              <span>이 히스토리를 삭제할까요?</span>
+              <span>이 ${TASK_HIST_KIND[h.kind]}을 삭제할까요?${h.kind === 'plan' && resultsOf(h.id).length ? ` 연결된 실적 ${resultsOf(h.id).length}건은 연결만 해제됩니다.` : ''}</span>
               <button type="button" class="task-confirm-yes" data-confirm-hist="${escapeHtml(h.id)}">삭제</button>
               <button type="button" class="task-confirm-no" data-cancel-hist>취소</button>
             </div>` : ''}
           </div>
-          ${h.id === pendingHistDeleteId ? '' : `<button type="button" class="task-x" data-del-hist="${escapeHtml(h.id)}" title="삭제" aria-label="히스토리 삭제">&times;</button>`}
-        </li>`).join('') : '<li class="task-empty">아직 기록된 히스토리가 없습니다.</li>';
+          ${h.id === pendingHistDeleteId || h.id === editingTaskHistId ? '' : histActionsHtml(h, 'data-del-hist', 'data-edit-hist')}
+        </li>`).join('') : `<li class="task-empty">아직 기록된 ${TASK_HIST_KIND[histKind]}이 없습니다.</li>`;
+      hl.querySelectorAll('[data-edit-hist]').forEach((b) => b.addEventListener('click', () => {
+        editingTaskHistId = b.dataset.editHist; pendingHistDeleteId = null; renderTaskModal();
+      }));
+      wireHistEdit(hl, (date, text, planId) => {
+        const h = t.history.find((x) => x.id === editingTaskHistId);
+        if (h) {
+          h.date = date; h.text = text;
+          if (h.kind !== 'plan' && planId !== undefined) { if (planId) h.planId = planId; else delete h.planId; }
+        }
+        editingTaskHistId = null;
+        touchTask(t); saveTasks(); renderTaskModal(); renderTaskList();
+        showToast(`${TASK_HIST_KIND[h ? h.kind : 'result']}을 수정했습니다.`);
+      }, () => { editingTaskHistId = null; renderTaskModal(); });
       hl.querySelectorAll('[data-del-hist]').forEach((b) => b.addEventListener('click', () => {
+        editingTaskHistId = null;
         pendingHistDeleteId = b.dataset.delHist;
         renderTaskModal();
         const yes = hl.querySelector('[data-confirm-hist]');
         if (yes) yes.focus();
       }));
       hl.querySelectorAll('[data-confirm-hist]').forEach((b) => b.addEventListener('click', () => {
-        t.history = t.history.filter((h) => h.id !== b.dataset.confirmHist);
+        const delId = b.dataset.confirmHist;
+        t.history = t.history.filter((h) => h.id !== delId);
+        t.history.forEach((h) => { if (h.planId === delId) delete h.planId; });
         pendingHistDeleteId = null;
         touchTask(t); saveTasks(); renderTaskModal(); renderTaskList();
-        showToast('히스토리를 삭제했습니다.');
+        showToast('삭제했습니다.');
       }));
       hl.querySelectorAll('[data-cancel-hist]').forEach((b) => b.addEventListener('click', () => {
         pendingHistDeleteId = null;
         renderTaskModal();
+      }));
+      // 계획 ↔ 실적 이동
+      const tJump = (tab, ids, preset) => {
+        taskTab = tab; pendingHistDeleteId = null; editingTaskHistId = null;
+        taskFlashIds = ids; if (preset !== undefined) taskPresetPlanId = preset;
+        renderTaskModal();
+        const first = ids.length && hl.querySelector(`[data-hid="${CSS.escape(ids[0])}"]`);
+        if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        taskFlashIds = [];
+      };
+      hl.querySelectorAll('[data-goto-result]').forEach((b) => b.addEventListener('click', () =>
+        tJump('result', resultsOf(b.dataset.gotoResult).map((x) => x.id))));
+      hl.querySelectorAll('[data-goto-plan]').forEach((b) => b.addEventListener('click', () =>
+        tJump('plan', [b.dataset.gotoPlan])));
+      hl.querySelectorAll('[data-move-kind]').forEach((b) => b.addEventListener('click', () => {
+        const h = t.history.find((x) => x.id === b.dataset.moveKind); if (!h) return;
+        if (h.kind === 'plan') {
+          h.kind = 'result';
+          t.history.forEach((x) => { if (x.planId === h.id) delete x.planId; });
+        } else {
+          h.kind = 'plan'; delete h.planId;
+        }
+        touchTask(t); saveTasks(); renderTaskModal(); renderTaskList();
+        showToast(`${TASK_HIST_KIND[h.kind]}으로 옮겼습니다.`);
+      }));
+      hl.querySelectorAll('[data-add-result]').forEach((b) => b.addEventListener('click', () => {
+        tJump('result', [], b.dataset.addResult);
+        const ta = document.getElementById('taskHistText'); ta.value = ''; ta.focus();
       }));
 
       // 스냅샷
@@ -2931,6 +3233,139 @@
       return `${t.periodStart ? shortDate(t.periodStart) : ''} ~ ${t.periodEnd ? shortDate(t.periodEnd) : ''}`;
     }
 
+    // ----- 업무 보고서 (읽기 전용 HTML 한 장) -----
+    async function buildTaskReportHtml(t) {
+      const esc = escapeHtml;
+      const nl = (x) => esc(x).replace(/\n/g, '<br>');
+      const byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+      const plans = t.history.filter((h) => h.kind === 'plan').sort(byDate);
+      const results = t.history.filter((h) => h.kind !== 'plan').sort(byDate);
+      const orphan = results.filter((r) => !r.planId || !plans.some((p) => p.id === r.planId));
+      const imgs = attachmentsOf(t.id, 'image');
+      const files = attachmentsOf(t.id, 'file');
+      const imgData = await Promise.all(imgs.map((a) => blobToDataUrl(a.blob).catch(() => '')));
+      const fileData = await Promise.all(files.map((a) => blobToDataUrl(a.blob).catch(() => '')));
+      const linkedRisks = risks.filter((r) => r.taskIds.includes(t.id) && !r.pwHash)
+        .sort((a, b) => riskGrade(b) - riskGrade(a));
+      const lockedN = risks.filter((r) => r.taskIds.includes(t.id) && r.pwHash).length;
+      const fmtSize = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+      const resRow = (r) => `<li><span class="d">${esc(shortDate(r.date))}</span><span class="tx">${nl(r.text)}</span></li>`;
+      const planHtml = plans.map((p) => {
+        const rs = results.filter((r) => r.planId === p.id);
+        return `<div class="plan ${rs.length ? '' : 'is-empty'}">
+          <div class="plan-head"><span class="d">${esc(shortDate(p.date))}</span><span class="tag ${rs.length ? 'ok' : 'none'}">${rs.length ? `실적 ${rs.length}건` : '실적 없음'}</span></div>
+          <div class="plan-text">${nl(p.text)}</div>
+          ${rs.length ? `<ul class="res">${rs.map(resRow).join('')}</ul>` : ''}
+        </div>`;
+      }).join('');
+      const doneN = plans.filter((p) => results.some((r) => r.planId === p.id)).length;
+      const now = new Date();
+      const stamp = `${now.getFullYear()}. ${now.getMonth() + 1}. ${now.getDate()}. ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const title = t.name || '제목 없음';
+      return `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · 업무 보고서</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#f4f2ee;color:#292524;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.55}
+  .page{max-width:860px;margin:32px auto;background:#fff;border:1px solid #e7e3db;border-radius:18px;padding:36px 40px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.08em;color:#0d8a7a}
+  h1{margin:6px 0 0;font-size:26px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .st{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(13,138,122,.1);color:#0d8a7a}
+  .st.wait{background:#f5f5f4;color:#78716c}.st.done{background:#eef2ff;color:#4c5fd5}
+  .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 6px}
+  .meta div{background:#faf9f7;border:1px solid #eeebe5;border-radius:12px;padding:10px 12px}
+  .meta b{display:block;font-size:11px;color:#8a8780;font-weight:700;margin-bottom:2px}
+  .meta span{font-size:14px;font-weight:700}
+  h2{font-size:15px;font-weight:900;margin:30px 0 10px;padding-bottom:6px;border-bottom:2px solid #292524;display:flex;justify-content:space-between;align-items:baseline}
+  h2 small{font-size:12px;color:#8a8780;font-weight:700}
+  .summary{white-space:normal;font-size:14px;background:#faf9f7;border-radius:12px;padding:14px 16px;border:1px solid #eeebe5}
+  .plan{border:1px solid #e7e3db;border-left:4px solid #5b6ee1;border-radius:12px;padding:12px 14px;margin-bottom:10px;break-inside:avoid}
+  .plan.is-empty{border-left-color:#ea580c}
+  .plan-head{display:flex;align-items:center;gap:8px}
+  .d{font-size:12px;font-weight:800;color:#4c5fd5;white-space:nowrap}
+  .plan-text{font-size:14px;font-weight:700;margin-top:2px}
+  .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+  .tag.ok{background:rgba(13,138,122,.1);color:#0d8a7a}.tag.none{background:rgba(234,88,12,.1);color:#c2410c}
+  ul.res{list-style:none;margin:10px 0 0;padding:10px 0 0 12px;border-top:1px dashed #e7e3db}
+  ul.res li{display:flex;gap:10px;font-size:13.5px;margin:4px 0}
+  ul.res .d{color:#0d8a7a}
+  ul.res.flat{border-top:0;padding:0}
+  .tx{flex:1;min-width:0;word-break:break-word}
+  .risk{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid #f0ede8;font-size:13.5px}
+  .g{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .g3{background:#ffe3e3;color:#c92a2a}.g2{background:#fff3bf;color:#a06000}.g1{background:#e6fcf5;color:#087f5b}
+  .risk .m{margin-left:auto;color:#8a8780;font-size:12px;white-space:nowrap}
+  .imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+  .imgs figure{margin:0;border:1px solid #e7e3db;border-radius:10px;overflow:hidden;background:#faf9f7;break-inside:avoid}
+  .imgs img{width:100%;height:130px;object-fit:cover;display:block;cursor:zoom-in}
+  .imgs figcaption{font-size:11.5px;padding:6px 8px;color:#57534e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .files a{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid #e7e3db;border-radius:10px;margin-bottom:6px;color:#3b6ec9;text-decoration:none;font-size:13.5px;font-weight:700}
+  .files a:hover{background:#f3f7ff}.files em{margin-left:auto;font-style:normal;color:#8a8780;font-weight:500;font-size:12px}
+  .empty{color:#a8a29e;font-size:13px}
+  .foot{margin-top:34px;font-size:11.5px;color:#a8a29e;text-align:right}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+  .lb.on{display:flex}.lb img{max-width:94vw;max-height:94vh;border-radius:8px}
+  @media (max-width:640px){.page{margin:0;border-radius:0;padding:24px 18px}.meta{grid-template-columns:1fr}}
+  @media print{body{background:#fff}.page{margin:0;border:0;box-shadow:none;padding:0}.files em{display:none}}
+</style></head><body><div class="page">
+  <div class="kicker">주요업무 보고서</div>
+  <h1>${esc(title)} <span class="st ${esc(t.status)}">${esc(TASK_STATUS[t.status] || '')}</span></h1>
+  <div class="meta">
+    <div><b>수행기간</b><span>${esc(taskPeriodText(t) || '-')}</span></div>
+    <div><b>수행인력</b><span>${esc(t.members || '-')}</span></div>
+    <div><b>계획 이행</b><span>${plans.length ? `${doneN} / ${plans.length}건` : '-'}</span></div>
+  </div>
+  ${t.summary ? `<h2>수행내용</h2><div class="summary">${nl(t.summary)}</div>` : ''}
+  <h2>계획 대비 실적 <small>계획 ${plans.length} · 실적 ${results.length}</small></h2>
+  ${plans.length ? planHtml : '<p class="empty">등록된 계획이 없습니다.</p>'}
+  ${orphan.length ? `<h2>기타 실적 <small>계획과 연결되지 않은 실적 ${orphan.length}건</small></h2><ul class="res flat">${orphan.map(resRow).join('')}</ul>` : ''}
+  ${linkedRisks.length || lockedN ? `<h2>연관 위험 <small>${linkedRisks.length + lockedN}건</small></h2>
+    ${linkedRisks.map((r) => { const g = riskGrade(r); return `<div class="risk"><span class="g g${g}">${RISK_GRADE_LABEL[g]}</span><span class="tx">${esc(r.name || '제목 없음')}</span><span class="m">${esc([RISK_STATUS[r.status], r.owner, r.due && '기한 ' + shortDate(r.due)].filter(Boolean).join(' · '))}</span></div>`; }).join('')}
+    ${lockedN ? `<p class="empty">비밀번호로 보호된 위험 ${lockedN}건은 제외했습니다.</p>` : ''}` : ''}
+  ${imgs.length ? `<h2>스냅샷 이미지 <small>${imgs.length}장</small></h2><div class="imgs">${imgs.map((a, i) => imgData[i] ? `<figure><img src="${imgData[i]}" alt="${esc(a.name)}"><figcaption title="${esc(a.name)}">${esc(a.name)}</figcaption></figure>` : '').join('')}</div>` : ''}
+  ${files.length ? `<h2>첨부 파일 <small>${files.length}개 · 눌러서 내려받기</small></h2><div class="files">${files.map((a, i) => fileData[i] ? `<a href="${fileData[i]}" download="${esc(a.name)}">📄 ${esc(a.name)}<em>${fmtSize(a.size || 0)}</em></a>` : '').join('')}</div>` : ''}
+  <div class="foot">프로젝트 달력에서 생성 · ${stamp}</div>
+</div>
+<div class="lb" id="lb"><img alt=""></div>
+<script>
+  var lb=document.getElementById('lb');
+  document.querySelectorAll('.imgs img').forEach(function(i){i.addEventListener('click',function(){lb.querySelector('img').src=i.src;lb.classList.add('on');});});
+  lb.addEventListener('click',function(){lb.classList.remove('on');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('on');});
+<\/script>
+</body></html>`;
+    }
+    async function exportTaskReport() {
+      const t = currentTask(); if (!t) return;
+      const safe = (t.name || '업무').replace(/[\\/:*?"<>|]/g, '_').slice(0, 60);
+      const fileName = `${safe}_보고서_${TODAY_DATE_STR.replace(/-/g, '')}.html`;
+      let handle = null;
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          handle = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: 'HTML 문서', accept: { 'text/html': ['.html'] } }] });
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          handle = null;
+        }
+      }
+      try {
+        const blob = new Blob([await buildTaskReportHtml(t)], { type: 'text/html;charset=utf-8' });
+        if (handle) {
+          const w = await handle.createWritable(); await w.write(blob); await w.close();
+          showToast(`보고서를 "${handle.name}"에 저장했습니다.`);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('보고서를 내보냈습니다.');
+      } catch (err) {
+        console.error('보고서 내보내기 오류:', err);
+        showToast('보고서 내보내기 중 오류가 발생했습니다.');
+      }
+    }
+
     function addTaskHistory() {
       const t = currentTask();
       if (!t) return;
@@ -2939,7 +3374,10 @@
       const text = textEl.value.trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('날짜를 입력해 주세요.'); return; }
       if (!text) { textEl.focus(); return; }
-      t.history.push({ id: newId('h'), date, text });
+      const kind = taskTab === 'plan' ? 'plan' : 'result';
+      const rec = { id: newId('h'), kind, date, text };
+      if (kind === 'result') { const pid = document.getElementById('taskHistPlan').value; if (pid) rec.planId = pid; }
+      t.history.push(rec);
       touchTask(t); saveTasks();
       textEl.value = '';
       renderTaskModal(); renderTaskList();
@@ -3026,16 +3464,32 @@
         const t = currentTask(); if (!t) return;
         t.status = e.target.value; touchTask(t); saveTasks(); renderTaskList();
       });
-      document.querySelectorAll('.task-tab').forEach((b) => b.addEventListener('click', () => { taskTab = b.dataset.tab; pendingHistDeleteId = null; pendingAttDeleteId = null; renderTaskModal(); }));
+      document.querySelectorAll('.task-tab').forEach((b) => b.addEventListener('click', () => { taskTab = b.dataset.tab; pendingHistDeleteId = null; pendingAttDeleteId = null; editingTaskHistId = null; renderTaskModal(); }));
       document.getElementById('addTaskHistBtn').addEventListener('click', addTaskHistory);
+      document.getElementById('exportTaskReportBtn').addEventListener('click', exportTaskReport);
+      document.querySelectorAll('[data-folder-name], [data-folder-path]').forEach((el) => el.addEventListener('input', () => {
+        const t = currentTask(); if (!t) return;
+        const i = Number(el.dataset.folderName ?? el.dataset.folderPath);
+        t.folders[i][el.dataset.folderName !== undefined ? 'name' : 'path'] = el.value;
+        touchTask(t); saveTasks(); renderTaskList();
+        document.getElementById('taskTabCountFolder').textContent = t.folders.filter((f) => f.path.trim()).length;
+      }));
+      document.querySelectorAll('[data-folder-copy]').forEach((b) => b.addEventListener('click', async () => {
+        const el = document.querySelector(`[data-folder-path="${b.dataset.folderCopy}"]`);
+        const path = el.value.trim().replace(/^"+|"+$/g, '');
+        if (!path) { showToast('경로를 먼저 입력해 주세요.'); el.focus(); return; }
+        try { await navigator.clipboard.writeText(path); showToast('경로를 복사했습니다. 탐색기 주소창에 붙여넣으세요.'); }
+        catch (e) { el.focus(); el.select(); try { document.execCommand('copy'); showToast('경로를 복사했습니다.'); } catch (_) { showToast('경로를 선택했습니다. Ctrl+C로 복사하세요.'); } }
+      }));
+      document.getElementById('taskHistPlan').addEventListener('change', (e) => { e.target.dataset.touched = '1'; });
       document.getElementById('taskHistText').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addTaskHistory(); }
       });
       const wireDrop = (zoneId, inputId, kind) => {
         const zone = document.getElementById(zoneId);
         const input = document.getElementById(inputId);
-        zone.addEventListener('click', () => input.click());
-        zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+        // 영역 클릭은 붙여넣기 대기(포커스)만, 파일 선택 창은 버튼으로만 엽니다
+        zone.addEventListener('click', (e) => { if (e.target.closest('.drop-pick')) input.click(); else zone.focus(); });
         input.addEventListener('change', () => { if (editingTaskId) addAttachments(editingTaskId, input.files, kind); input.value = ''; });
         zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-over'); });
         zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
@@ -3088,6 +3542,9 @@
     let riskDeleteArmed = false;
     let pendingRiskHistDeleteId = null;
     let pendingRiskAttDeleteId = null;  // 삭제 확인 중인 위험 첨부
+    let editingRiskHistId = null;       // 수정 중인 위험 히스토리
+    let riskFlashIds = [];              // 탭 이동 후 강조할 히스토리
+    let riskPresetOccurId = null;       // 대응 추가 시 미리 고를 발생 건
     const RISK_HIST_KIND = { occur: '발생', response: '대응' };
 
     function normalizeRisks(list) {
@@ -3106,9 +3563,10 @@
         taskIds: Array.isArray(r.taskIds) ? [...new Set(r.taskIds.map(String))] : (r.taskId ? [String(r.taskId)] : []),
         createdAt: r.createdAt || new Date().toISOString(),
         updatedAt: r.updatedAt || r.createdAt || new Date().toISOString(),
+        ...(r.pwHash && r.pwSalt ? { pwHash: String(r.pwHash), pwSalt: String(r.pwSalt) } : {}),
         history: Array.isArray(r.history)
           ? r.history.filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && (String(h.text || '').trim() || h.hasFiles))
-              .map((h) => ({ id: String(h.id || newId('h')), kind: h.kind === 'occur' ? 'occur' : 'response', date: h.date, text: String(h.text || ''), hasFiles: Boolean(h.hasFiles) }))
+              .map((h) => ({ id: String(h.id || newId('h')), kind: h.kind === 'occur' ? 'occur' : 'response', date: h.date, text: String(h.text || ''), hasFiles: Boolean(h.hasFiles), ...(h.kind !== 'occur' && h.occurId ? { occurId: String(h.occurId) } : {}) }))
           : []
       }));
     }
@@ -3121,6 +3579,16 @@
       return s >= 6 ? 3 : s >= 3 ? 2 : 1;
     }
     function isRiskActive(r) { return r.status === 'open' || r.status === 'doing'; }
+    // 비밀번호 보호: 해시만 저장, 열려 있는 동안만 잠금 해제 (창을 닫으면 다시 잠김)
+    const unlockedRisks = new Set();
+    const RISK_LOCKED_NAME = '비공개 위험';
+    function isRiskLocked(r) { return Boolean(r.pwHash) && !unlockedRisks.has(r.id); }
+    function riskShownName(r) { return isRiskLocked(r) ? RISK_LOCKED_NAME : (r.name || '제목 없음'); }
+    async function hashRiskPw(pw, salt) {
+      if (!(window.crypto && crypto.subtle)) throw new Error('이 환경에서는 비밀번호 기능을 쓸 수 없습니다.');
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + pw));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
     function riskDue(r) {
       if (!r.due || !isRiskActive(r)) return null;
       const diff = daysBetween(TODAY_DATE_STR, r.due);
@@ -3163,12 +3631,13 @@
         const g = riskGrade(r);
         const active = isRiskActive(r);
         const due = riskDue(r);
-        const meta = [RISK_STATUS[r.status], r.owner].filter(Boolean).map(escapeHtml).join(' · ');
+        const locked = isRiskLocked(r);
+        const meta = [RISK_STATUS[r.status], locked ? '' : r.owner].filter(Boolean).map(escapeHtml).join(' · ');
         const dueHtml = r.due ? `<span class="rk-due ${due && due.overdue ? 'is-overdue' : ''}">${escapeHtml(shortDate(r.due))}${due ? ` ${due.text}` : ''}</span>` : '';
-        const link = taskNamesOf(r.taskIds);
+        const link = locked ? '' : taskNamesOf(r.taskIds);
         return `
           <div class="notes-item rk-item ${active ? '' : 'is-past'}" role="button" tabindex="0" data-risk-id="${escapeHtml(r.id)}">
-            <div class="notes-item-title"><span class="rk-grade rk-g-${g} ${active ? '' : 'is-muted'}">${RISK_GRADE_LABEL[g]}</span><span class="rk-name">${escapeHtml(r.name || '제목 없음')}</span></div>
+            <div class="notes-item-title"><span class="rk-grade rk-g-${g} ${active ? '' : 'is-muted'}">${RISK_GRADE_LABEL[g]}</span>${locked ? '<span class="rk-lock" title="비밀번호로 보호됨">🔒</span>' : (r.pwHash ? '<span class="rk-lock" title="잠금 해제됨">🔓</span>' : '')}<span class="rk-name ${locked ? 'is-locked' : ''}">${escapeHtml(riskShownName(r))}</span></div>
             <div class="notes-item-meta">${meta}${meta && dueHtml ? ' · ' : ''}${dueHtml}</div>
             ${link ? `<div class="rk-link">↳ ${escapeHtml(link)}</div>` : ''}
           </div>`;
@@ -3206,6 +3675,10 @@
     }
     function openRiskModal(id, opts) {
       let r = id ? risks.find((x) => x.id === id) : null;
+      if (r && isRiskLocked(r)) {
+        openRiskPwModal('unlock', r, () => openRiskModal(id, opts));
+        return;
+      }
       if (!r) {
         r = normalizeRisks([{ taskIds: opts && opts.taskId ? [opts.taskId] : [] }])[0];
         r._new = true;
@@ -3216,6 +3689,9 @@
       riskDeleteArmed = false;
       pendingRiskHistDeleteId = null;
       pendingRiskAttDeleteId = null;
+      editingRiskHistId = null;
+      riskFlashIds = []; riskPresetOccurId = null;
+      delete document.getElementById('riskHistOccur').dataset.touched;
       document.getElementById('riskNameInput').value = r.name;
       document.getElementById('riskDescInput').value = r.desc;
       document.getElementById('riskStatusSelect').value = r.status;
@@ -3235,6 +3711,7 @@
       const modal = document.getElementById('riskModal');
       if (!modal || modal.classList.contains('hidden')) return;
       const r = currentRisk();
+      unlockedRisks.clear();
       if (r) {
         const empty = r._new && !r.name.trim() && !r.owner.trim() && !r.due && !r.plan.trim() && !r.desc.trim() && !r.history.length && !r.taskIds.length;
         if (empty) risks = risks.filter((x) => x.id !== r.id);
@@ -3285,6 +3762,9 @@
       document.getElementById('riskTabCountImage').textContent = imgs.length;
       document.getElementById('riskTabCountFile').textContent = files.length;
       document.querySelectorAll('.rk-db-warn').forEach((el) => el.classList.toggle('hidden', taskDbReady));
+      const pwBtn = document.getElementById('riskPwBtn');
+      pwBtn.textContent = r.pwHash ? '🔒 비밀번호 변경·해제' : '🔓 비밀번호 설정';
+      pwBtn.classList.toggle('is-set', Boolean(r.pwHash));
       const del = document.getElementById('deleteRiskBtn');
       del.textContent = riskDeleteArmed ? '한 번 더 누르면 삭제' : '위험 삭제';
       del.classList.toggle('is-armed', riskDeleteArmed);
@@ -3357,6 +3837,38 @@
       document.getElementById('riskHistText').placeholder = riskTab === 'occur'
         ? '발생한 상황·징후 (Ctrl+Enter로 추가)' : '대응 조치·결과 (Ctrl+Enter로 추가)';
       const hl = document.getElementById('riskHistList');
+      const occurs = r.history.filter((h) => h.kind === 'occur')
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      const occurLabel = (o) => `${shortDate(o.date)} · ${o.text.split('\n')[0].slice(0, 30)}`;
+      const occurOptions = (sel) => `<option value="">연결 안 함</option>` + occurs.map((o) =>
+        `<option value="${escapeHtml(o.id)}" ${o.id === sel ? 'selected' : ''}>${escapeHtml(occurLabel(o))}</option>`).join('');
+      const respOf = (oid) => r.history.filter((x) => x.kind === 'response' && x.occurId === oid);
+      // 대응 탭: 발생 선택 상자 (기본값: 가장 최근 발생)
+      const pick = document.getElementById('riskOccurPick');
+      pick.style.display = riskTab === 'response' ? '' : 'none';
+      if (riskTab === 'response') {
+        const selEl = document.getElementById('riskHistOccur');
+        let sel = riskPresetOccurId !== null ? riskPresetOccurId : selEl.value;
+        if (sel && !occurs.some((o) => o.id === sel)) sel = '';
+        if (riskPresetOccurId === null && !selEl.dataset.touched && !sel && occurs.length) sel = occurs[0].id;
+        if (riskPresetOccurId !== null) selEl.dataset.touched = '1';
+        selEl.innerHTML = occurOptions(sel);
+        selEl.disabled = !occurs.length;
+        riskPresetOccurId = null;
+      }
+      const linkHtml = (h) => {
+        if (h.kind === 'occur') {
+          const rs = respOf(h.id);
+          return `<div class="rk-link-row">${rs.length
+            ? `<button type="button" class="rk-link to-resp" data-goto-resp="${escapeHtml(h.id)}" title="연결된 대응 히스토리 보기"><span>대응 ${rs.length}건 →</span></button>`
+            : `<span class="rk-link no-resp"><span>미대응</span></span>`}
+            <button type="button" class="rk-link add-resp" data-add-resp="${escapeHtml(h.id)}"><span>+ 대응 기록</span></button></div>`;
+        }
+        const o = h.occurId && occurs.find((x) => x.id === h.occurId);
+        return `<div class="rk-link-row">${o
+          ? `<button type="button" class="rk-link to-occur" data-goto-occur="${escapeHtml(o.id)}" title="${escapeHtml(o.text)}"><span>↳ 발생 ${escapeHtml(occurLabel(o))}</span></button>`
+          : `<span class="rk-link unlinked"><span>연결된 발생 없음</span></span>`}</div>`;
+      };
       const hist = r.history.filter((h) => h.kind === riskTab)
         .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
       // 예전 방식으로 히스토리에 붙어 있던 첨부는 이름만 표시 (내용은 이미지·파일 탭에서 확인)
@@ -3365,33 +3877,70 @@
         return atts.length ? `<div class="hist-atts">${atts.map((a) => `<span class="hist-file" title="${escapeHtml(a.name)}"><span>${a.kind === 'image' ? '🖼' : '📄'} ${escapeHtml(a.name)}</span></span>`).join('')}</div>` : '';
       };
       hl.innerHTML = hist.length ? hist.map((h) => `
-        <li class="task-hist-item rk-hist-item ${h.kind} ${h.id === pendingRiskHistDeleteId ? 'is-confirming' : ''}">
+        <li class="task-hist-item rk-hist-item ${h.kind} ${h.id === pendingRiskHistDeleteId ? 'is-confirming' : ''} ${riskFlashIds.includes(h.id) ? 'is-flash' : ''}" data-hid="${escapeHtml(h.id)}">
           <span class="task-hist-dot"></span>
           <div class="min-w-0 flex-1">
+            ${h.id === editingRiskHistId ? histEditFormHtml(h, h.kind === 'response' ? `
+              <div class="rk-occur-pick"><label>대응 대상 발생</label>
+                <select data-edit-occur class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none">${occurOptions(h.occurId || '')}</select></div>` : '') : `
             <div class="task-hist-date">${escapeHtml(shortDate(h.date))}</div>
             ${h.text ? `<div class="task-hist-text">${escapeHtml(h.text)}</div>` : ''}
+            ${linkHtml(h)}`}
             ${attNote(h)}
             ${h.id === pendingRiskHistDeleteId ? `
             <div class="task-hist-confirm" role="alertdialog" aria-label="히스토리 삭제 확인">
-              <span>이 히스토리를 삭제할까요?</span>
+              <span>이 히스토리를 삭제할까요?${h.kind === 'occur' && respOf(h.id).length ? ` 연결된 대응 ${respOf(h.id).length}건은 연결만 해제됩니다.` : ''}</span>
               <button type="button" class="task-confirm-yes" data-rconfirm-hist="${escapeHtml(h.id)}">삭제</button>
               <button type="button" class="task-confirm-no" data-rcancel-hist>취소</button>
             </div>` : ''}
           </div>
-          ${h.id === pendingRiskHistDeleteId ? '' : `<button type="button" class="task-x" data-rdel-hist="${escapeHtml(h.id)}" title="삭제" aria-label="히스토리 삭제">&times;</button>`}
+          ${h.id === pendingRiskHistDeleteId || h.id === editingRiskHistId ? '' : histActionsHtml(h, 'data-rdel-hist', 'data-redit-hist')}
         </li>`).join('') : `<li class="task-empty">아직 기록된 ${RISK_HIST_KIND[riskTab]} 히스토리가 없습니다.</li>`;
+      hl.querySelectorAll('[data-redit-hist]').forEach((b) => b.addEventListener('click', () => {
+        editingRiskHistId = b.dataset.reditHist; pendingRiskHistDeleteId = null; renderRiskModal();
+      }));
+      wireHistEdit(hl, (date, text, occurId) => {
+        const h = r.history.find((x) => x.id === editingRiskHistId);
+        if (h) {
+          h.date = date; h.text = text;
+          if (h.kind === 'response' && occurId !== undefined) { if (occurId) h.occurId = occurId; else delete h.occurId; }
+        }
+        editingRiskHistId = null;
+        touchTask(r); saveRisks(); renderRiskModal(); renderRiskList();
+        showToast('히스토리를 수정했습니다.');
+      }, () => { editingRiskHistId = null; renderRiskModal(); });
       hl.querySelectorAll('[data-rdel-hist]').forEach((b) => b.addEventListener('click', () => {
+        editingRiskHistId = null;
         pendingRiskHistDeleteId = b.dataset.rdelHist; renderRiskModal();
         const yes = hl.querySelector('[data-rconfirm-hist]'); if (yes) yes.focus();
       }));
       hl.querySelectorAll('[data-rconfirm-hist]').forEach((b) => b.addEventListener('click', () => {
-        r.history = r.history.filter((h) => h.id !== b.dataset.rconfirmHist);
+        const delId = b.dataset.rconfirmHist;
+        r.history = r.history.filter((h) => h.id !== delId);
+        r.history.forEach((h) => { if (h.occurId === delId) delete h.occurId; });
         pendingRiskHistDeleteId = null;
         touchTask(r); saveRisks(); renderRiskModal(); renderRiskList();
         showToast('히스토리를 삭제했습니다.');
       }));
       hl.querySelectorAll('[data-rcancel-hist]').forEach((b) => b.addEventListener('click', () => {
         pendingRiskHistDeleteId = null; renderRiskModal();
+      }));
+      // 발생 ↔ 대응 이동
+      const jump = (tab, ids, preset) => {
+        riskTab = tab; pendingRiskHistDeleteId = null; editingRiskHistId = null;
+        riskFlashIds = ids; if (preset !== undefined) riskPresetOccurId = preset;
+        renderRiskModal();
+        const first = ids.length && hl.querySelector(`[data-hid="${CSS.escape(ids[0])}"]`);
+        if (first) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        riskFlashIds = [];
+      };
+      hl.querySelectorAll('[data-goto-resp]').forEach((b) => b.addEventListener('click', () =>
+        jump('response', respOf(b.dataset.gotoResp).map((x) => x.id))));
+      hl.querySelectorAll('[data-goto-occur]').forEach((b) => b.addEventListener('click', () =>
+        jump('occur', [b.dataset.gotoOccur])));
+      hl.querySelectorAll('[data-add-resp]').forEach((b) => b.addEventListener('click', () => {
+        jump('response', [], b.dataset.addResp);
+        const t = document.getElementById('riskHistText'); t.value = ''; t.focus();
       }));
     }
 
@@ -3421,14 +3970,82 @@
       const text = textEl.value.trim();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('날짜를 입력해 주세요.'); return; }
       if (!text) { textEl.focus(); return; }
-      r.history.push({ id: newId('h'), kind: riskTab, date, text });
+      const rec = { id: newId('h'), kind: riskTab, date, text };
+      if (riskTab === 'response') { const oc = document.getElementById('riskHistOccur').value; if (oc) rec.occurId = oc; }
+      r.history.push(rec);
       touchTask(r); saveRisks();
       textEl.value = '';
       renderRiskModal(); renderRiskList();
       textEl.focus();
     }
 
+    let riskPwState = null; // { mode: 'unlock'|'set', risk, onOk }
+    function openRiskPwModal(mode, r, onOk) {
+      riskPwState = { mode, risk: r, onOk };
+      const m = document.getElementById('riskPwModal');
+      const set = mode === 'set';
+      document.getElementById('riskPwTitle').textContent = set ? (r.pwHash ? '🔒 비밀번호 변경' : '🔒 비밀번호 설정') : '🔒 비밀번호 입력';
+      document.getElementById('riskPwDesc').textContent = set
+        ? '설정하면 목록·달력·엑셀에서 제목과 담당자가 가려지고, 열 때마다 비밀번호를 물어봅니다. 비밀번호를 잊으면 되찾을 수 없습니다.'
+        : '비밀번호로 보호된 위험입니다. 비밀번호를 입력해야 볼 수 있습니다.';
+      document.getElementById('riskPwInput').value = '';
+      document.getElementById('riskPwInput').placeholder = set ? '새 비밀번호' : '비밀번호';
+      document.getElementById('riskPwConfirm').value = '';
+      document.getElementById('riskPwConfirm').style.display = set ? '' : 'none';
+      document.getElementById('riskPwRemoveBtn').style.display = set && r.pwHash ? '' : 'none';
+      document.getElementById('riskPwErr').textContent = '';
+      m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => document.getElementById('riskPwInput').focus(), 30);
+    }
+    function closeRiskPwModal() {
+      const m = document.getElementById('riskPwModal');
+      if (m.classList.contains('hidden')) return false;
+      m.classList.add('hidden'); m.classList.remove('flex');
+      riskPwState = null;
+      return true;
+    }
+    async function submitRiskPw() {
+      const st = riskPwState; if (!st) return;
+      const pw = document.getElementById('riskPwInput').value;
+      const err = document.getElementById('riskPwErr');
+      const r = st.risk;
+      try {
+        if (st.mode === 'unlock') {
+          if (!pw) { err.textContent = '비밀번호를 입력해 주세요.'; return; }
+          if (await hashRiskPw(pw, r.pwSalt) !== r.pwHash) {
+            err.textContent = '비밀번호가 맞지 않습니다.';
+            document.getElementById('riskPwInput').select(); return;
+          }
+          unlockedRisks.add(r.id);
+          const cb = st.onOk; closeRiskPwModal(); renderRiskList(); if (cb) cb();
+          return;
+        }
+        const pw2 = document.getElementById('riskPwConfirm').value;
+        if (pw.length < 4) { err.textContent = '비밀번호는 4자 이상으로 정해 주세요.'; return; }
+        if (pw !== pw2) { err.textContent = '비밀번호 확인이 일치하지 않습니다.'; document.getElementById('riskPwConfirm').select(); return; }
+        const salt = newId('s');
+        r.pwSalt = salt; r.pwHash = await hashRiskPw(pw, salt);
+        unlockedRisks.add(r.id);
+        touchTask(r); saveRisks(); closeRiskPwModal(); renderRiskModal(); renderRiskList();
+        showToast('비밀번호를 설정했습니다. 창을 닫으면 잠깁니다.');
+      } catch (e) { err.textContent = e.message || '처리 중 오류가 발생했습니다.'; }
+    }
+
     function setupRiskUi() {
+      document.getElementById('riskPwBtn').addEventListener('click', () => { const r = currentRisk(); if (r) openRiskPwModal('set', r); });
+      document.getElementById('riskPwOkBtn').addEventListener('click', submitRiskPw);
+      document.getElementById('riskPwCancelBtn').addEventListener('click', closeRiskPwModal);
+      document.getElementById('riskPwModal').addEventListener('mousedown', (e) => { if (e.target.id === 'riskPwModal') closeRiskPwModal(); });
+      ['riskPwInput', 'riskPwConfirm'].forEach((id) => document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); submitRiskPw(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeRiskPwModal(); }
+      }));
+      document.getElementById('riskPwRemoveBtn').addEventListener('click', () => {
+        const st = riskPwState; if (!st) return;
+        delete st.risk.pwHash; delete st.risk.pwSalt;
+        touchTask(st.risk); saveRisks(); closeRiskPwModal(); renderRiskModal(); renderRiskList();
+        showToast('비밀번호를 해제했습니다.');
+      });
       renderRiskList();
       document.getElementById('addRiskBtn').addEventListener('click', () => openRiskModal(null));
       document.getElementById('closeRiskModalBtn').addEventListener('click', closeRiskModal);
@@ -3449,9 +4066,10 @@
         r[b.dataset.field] = Number(b.dataset.v); touchTask(r); saveRisks(); renderRiskModal(); renderRiskList();
       }));
       document.querySelectorAll('.rk-tab').forEach((b) => b.addEventListener('click', () => {
-        riskTab = b.dataset.rtab; pendingRiskHistDeleteId = null; pendingRiskAttDeleteId = null; renderRiskModal();
+        riskTab = b.dataset.rtab; pendingRiskHistDeleteId = null; pendingRiskAttDeleteId = null; editingRiskHistId = null; renderRiskModal();
       }));
       document.getElementById('addRiskHistBtn').addEventListener('click', addRiskHistory);
+      document.getElementById('riskHistOccur').addEventListener('change', (e) => { e.target.dataset.touched = '1'; });
       document.getElementById('riskHistText').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addRiskHistory(); }
       });
@@ -3472,8 +4090,8 @@
       const wireRiskDrop = (zoneId, inputId, kind) => {
         const zone = document.getElementById(zoneId);
         const input = document.getElementById(inputId);
-        zone.addEventListener('click', () => input.click());
-        zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+        // 영역 클릭은 붙여넣기 대기(포커스)만, 파일 선택 창은 버튼으로만 엽니다
+        zone.addEventListener('click', (e) => { if (e.target.closest('.drop-pick')) input.click(); else zone.focus(); });
         input.addEventListener('change', () => { const fl = [...input.files]; input.value = ''; addRiskFiles(fl, kind); });
         zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('is-over'); });
         zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
@@ -3670,9 +4288,10 @@ ${merges}
         const memos = userMemos[key] || [];
         const ms = milestonesOn(key);
         const taskHist = [];
-        tasks.forEach((t) => t.history.forEach((h) => { if (h.date === key) taskHist.push(`[${t.name || '제목 없음'}] ${h.text}`); }));
+        tasks.forEach((t) => t.history.forEach((h) => { if (h.date === key) taskHist.push(`[${t.name || '제목 없음'}] ${h.kind === 'plan' ? '(계획) ' : '(실적) '}${h.text}`); }));
         const riskDueLines = risks.filter((r) => r.due === key).sort((a, b) => riskGrade(b) - riskGrade(a))
-          .map((r) => `[${RISK_GRADE_LABEL[riskGrade(r)]}] ${r.name || '제목 없음'}${r.owner ? ` (${r.owner})` : ''} - ${RISK_STATUS[r.status]}`);
+          .map((r) => isRiskLocked(r) ? `[${RISK_GRADE_LABEL[riskGrade(r)]}] 🔒 ${RISK_LOCKED_NAME} - ${RISK_STATUS[r.status]}`
+            : `[${RISK_GRADE_LABEL[riskGrade(r)]}] ${r.name || '제목 없음'}${r.owner ? ` (${r.owner})` : ''} - ${RISK_STATUS[r.status]}`);
         memoCount += memos.length;
         if (ms.length) msDays++;
         const dayStyle = dow === 0 || isHoliday ? 4 : dow === 6 ? 5 : 3;
@@ -3680,11 +4299,10 @@ ${merges}
           { v: monthLabel, s: 3 },
           { v: d, s: dayStyle },
           { v: WEEKDAY_KR[dow], s: dayStyle },
-          { v: label, s: 0 },
-          { v: memos.join('\n'), s: 2 },
           { v: ms.map((m) => `${MS_STARS[m.level]} ${m.name}`).join('\n'), s: 2 },
           { v: taskHist.join('\n'), s: 2 },
-          { v: riskDueLines.join('\n'), s: 2 }
+          { v: riskDueLines.join('\n'), s: 2 },
+          { v: memos.join('\n'), s: 2 }
         ]);
       }
       if (prevMonth !== null && rows.length + 1 > monthStartRow) merges.push(`A${monthStartRow}:A${rows.length + 1}`);
@@ -3750,8 +4368,8 @@ ${merges}
     async function exportCalendarToExcel(startKey, endKey) {
       try {
         const { rows, merges, memoCount, msDays } = buildCalendarSheetRows(startKey, endKey);
-        const blob = buildXlsxBlob('달력', ['달력월', '일', '요일', '공휴일·절기', '사용자 메모', '마일스톤', '주요업무 히스토리', '위험(대응기한)'], rows, {
-          widths: [10, 5, 5, 14, 40, 30, 40, 40], merges
+        const blob = buildXlsxBlob('달력', ['월', '일', '요일', '마일스톤', '업무 히스토리', '위험(대응기한)', '사용자 메모'], rows, {
+          widths: [10, 5, 5, 30, 45, 40, 40], merges
         });
         const fileName = `calendar-${startKey.replace(/-/g, '')}-${endKey.replace(/-/g, '')}.xlsx`;
         const doneMsg = `날짜 ${rows.length}일 (메모 ${memoCount}건, 마일스톤 ${msDays}일)`;
@@ -4241,6 +4859,7 @@ ${merges}
       });
 
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && closeRiskPwModal()) return;
         if (e.key === 'Escape') { closeMemoModal(); closeMilestoneModal(); closeExcelModal(); if (!document.getElementById('taskLightbox').classList.contains('hidden')) { closeLightbox(); return; } closeRiskModal(); closeTaskModal(); }
       });
     });
