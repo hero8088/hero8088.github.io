@@ -259,6 +259,90 @@
       vertical-align: 1px;
     }
     .notes-tag-holiday { background: #fde2e2; color: #b42323; }
+    .info-btn { position: relative; z-index: 5; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: #78716c; background: #f5f5f4; border: 1px solid #d6d3d1; box-shadow: inset 0 1px 2px rgba(0,0,0,.06); transition: color .12s, background-color .12s, border-color .12s, transform .12s; }
+    .info-btn svg { width: 18px; height: 18px; }
+    .info-btn:hover { color: #fff; background: #0d8a7a; border-color: #0d8a7a; transform: translateY(-1px); }
+    :root[data-theme="dark"] .info-btn { color: #a8a29e; background: #2a2926; border-color: #44403c; }
+    /* 우측 상단 설정 메뉴 */
+    .set-wrap { position: absolute; top: 8px; right: 10px; z-index: 30; }
+    .set-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; color: #78716c; background: transparent; border: 1px solid transparent; transition: color .12s, background-color .12s, border-color .12s, transform .25s; }
+    .set-btn svg { width: 19px; height: 19px; }
+    .set-btn:hover, .set-btn[aria-expanded="true"] { color: #0d8a7a; background: #fff; border-color: #d6d3d1; }
+    .set-btn[aria-expanded="true"] svg { transform: rotate(45deg); transition: transform .25s; }
+    .set-menu { position: absolute; right: 0; top: 36px; width: 232px; padding: 6px; border-radius: 14px; background: #fff; border: 1px solid #e7e3db; box-shadow: 0 16px 40px rgba(0,0,0,.14), 0 2px 6px rgba(0,0,0,.06); }
+    .set-menu.hidden { display: none; }
+    .set-head { padding: 6px 10px 4px; }
+    .set-head b { display: block; font-size: 11px; font-weight: 800; color: #a8a29e; letter-spacing: .04em; }
+    .set-head span { display: block; font-size: 11px; color: #78716c; line-height: 1.45; margin-top: 1px; }
+    .set-item { width: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #292524; text-align: left; text-decoration: none; }
+    .set-item svg { width: 15px; height: 15px; flex-shrink: 0; color: #78716c; }
+    .set-item:hover, .set-item:focus-visible { background: #f5f3ef; outline: none; }
+    .set-item:hover svg { color: #0d8a7a; }
+    .set-item[aria-pressed="true"]::after { content: "켜짐"; margin-left: auto; font-size: 10.5px; font-weight: 800; color: #0d8a7a; background: rgba(13,138,122,.1); padding: 1px 7px; border-radius: 999px; }
+    .set-sep { height: 1px; background: #eeebe5; margin: 5px 4px; }
+    :root[data-theme="dark"] .set-btn { color: #a8a29e; }
+    :root[data-theme="dark"] .set-btn:hover, :root[data-theme="dark"] .set-btn[aria-expanded="true"] { color: #4fd1bd; background: #262522; border-color: #44403c; }
+    :root[data-theme="dark"] .set-menu { background: #1f1e1c; border-color: #3a3833; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+    :root[data-theme="dark"] .set-item { color: #ece8e1; }
+    :root[data-theme="dark"] .set-item:hover { background: #2a2926; }
+    :root[data-theme="dark"] .set-sep { background: #34322e; }
+    :root[data-theme="dark"] .set-head span { color: #a8a29e; }
+    /* 달력 칸 표시 대상 전환 (목록 제목 클릭) */
+    .cv-title { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; border-radius: 6px; padding: 0 2px; margin: 0 -2px; cursor: pointer; }
+    .cv-title:hover { color: #0d8a7a; }
+    .cv-title .cv-on { display: none; font-size: 10px; font-weight: 800; letter-spacing: 0; color: #fff; background: #0d8a7a; padding: 2px 7px; border-radius: 999px; }
+    .cv-title.is-on .cv-on { display: inline-block; }
+    .cell-chip { margin-top: 2px; padding: 1px 4px; border-radius: 4px; font-size: 9px; font-weight: 600; line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid; }
+    @media (min-width: 640px) { .cell-chip { font-size: 10px; } }
+    .cell-chip[data-chip-open]:not([data-chip-open=""]) { cursor: pointer; transition: filter .15s, box-shadow .15s; }
+    .cell-chip[data-chip-open]:not([data-chip-open=""]):hover { filter: brightness(.95); box-shadow: 0 0 0 1px currentColor inset; }
+    .cell-chip.v-memo { background: rgba(254,243,199,.9); border-color: #fcd34d; color: #451a03; }
+    .cell-chip.v-task { background: #eef0ff; border-color: #c3caf5; color: #2e3a9e; }
+    .cell-chip.v-task.is-done { background: #e6f6f3; border-color: #a7ddd3; color: #0b6b5f; }
+    .cell-chip.v-risk { background: #fff0f0; border-color: #f5c2c2; color: #a61e1e; }
+    .cell-chip.v-milestone { background: #f3efff; border-color: #d4c8fb; color: #4c2fb0; }
+    .cell-more { margin-top: 2px; font-size: 9px; font-weight: 700; color: #78716c; }
+    :root[data-theme="dark"] .cell-chip.v-memo { background: rgba(161,120,22,.32); border-color: #8a6a1f; color: #ffe7a6; }
+    :root[data-theme="dark"] .cell-chip.v-task { background: rgba(91,110,225,.18); border-color: rgba(154,168,255,.35); color: #c5ceff; }
+    :root[data-theme="dark"] .cell-chip.v-task.is-done { background: rgba(79,209,189,.14); border-color: rgba(79,209,189,.3); color: #9fe7da; }
+    :root[data-theme="dark"] .cell-chip.v-risk { background: rgba(255,107,107,.14); border-color: rgba(255,138,138,.3); color: #ffb3b3; }
+    :root[data-theme="dark"] .cell-chip.v-milestone { background: rgba(151,117,250,.16); border-color: rgba(180,160,255,.3); color: #d6ccff; }
+    :root[data-theme="dark"] .cv-title:hover { color: #4fd1bd; }
+    /* 복원 방식 선택 */
+    .rs-opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid #e7e3db; border-radius: 12px; cursor: pointer; }
+    .rs-opt input { margin-top: 4px; accent-color: #0d8a7a; }
+    .rs-opt b { display: block; font-size: 13.5px; color: #292524; }
+    .rs-opt em { display: block; font-style: normal; font-size: 12px; color: #78716c; line-height: 1.5; margin-top: 1px; }
+    .rs-opt:has(input:checked) { border-color: #0d8a7a; background: rgba(13,138,122,.05); }
+    .rs-opt.is-danger input { accent-color: #e03131; }
+    .rs-opt.is-danger:has(input:checked) { border-color: #e03131; background: rgba(224,49,49,.05); }
+    .rs-confirm { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; font-weight: 600; color: #c92a2a; padding: 4px 2px; }
+    .rs-confirm.hidden { display: none; }
+    .rs-confirm input { margin-top: 3px; accent-color: #e03131; }
+    #restoreOkBtn.is-danger { background: #e03131 !important; background-image: none !important; border-color: #e03131 !important; }
+    #restoreOkBtn:disabled { opacity: .45; cursor: not-allowed; }
+    :root[data-theme="dark"] .rs-opt { border-color: #3a3833; }
+    :root[data-theme="dark"] .rs-opt b { color: #ece8e1; }
+    /* 메모 그룹 */
+    .mg-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 0 1px; }
+    .mg-bar::-webkit-scrollbar { display: none; }
+    .mg-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #57534e; background: rgba(0,0,0,.045); border: 1px solid transparent; white-space: nowrap; }
+    .mg-chip:hover { background: rgba(0,0,0,.08); }
+    .mg-chip.is-on { color: #fff; background: var(--g, #0d8a7a); }
+    .mg-chip .mg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--g); }
+    .mg-chip.is-on .mg-dot { background: #fff; }
+    .mg-chip.mg-manage { color: #8a8780; background: transparent; border-color: #d6d3d1; border-style: dashed; }
+    .mg-chip.mg-manage:hover { color: #0d8a7a; border-color: #0d8a7a; }
+    .notes-tag-group { color: var(--g); background: color-mix(in srgb, var(--g) 14%, transparent); }
+    .notes-item .mg-dot-inline { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--g); margin-right: 5px; vertical-align: 1px; }
+    .mg-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0ede8; }
+    .mg-swatches { display: flex; gap: 4px; }
+    .mg-sw { width: 18px; height: 18px; border-radius: 50%; background: var(--g); border: 2px solid transparent; }
+    .mg-sw.is-on { border-color: #fff; box-shadow: 0 0 0 2px var(--g); }
+    .mg-cnt { font-size: 11px; color: #8a8780; min-width: 32px; text-align: right; }
+    :root[data-theme="dark"] .mg-chip { color: #d6d3d1; background: rgba(255,255,255,.06); }
+    :root[data-theme="dark"] .mg-chip.is-on { color: #fff; background: var(--g); }
+    :root[data-theme="dark"] .mg-row { border-color: #34322e; }
     .notes-tag-note { background: #e5e7eb; color: #44403c; }
     .selected-cell {
       box-shadow: inset 0 0 0 2.5px #e1b12c !important;
@@ -837,7 +921,7 @@
          class="notes-panel rounded-xl flex flex-col min-h-0 flex-1">
     <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
       <div class="flex items-center justify-between">
-        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">사용자 메모</h2>
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight"><button type="button" class="cv-title" data-cell-view="memo" title="누르면 달력에 사용자 메모 표시">사용자 메모<span class="cv-on">달력 표시 중</span></button></h2>
         <span id="sidebarItemCountBadge"
               class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-stone-600 border border-stone-300">0건</span>
       </div>
@@ -846,6 +930,7 @@
         <input id="scheduleSearchInput" type="search" placeholder="검색"
                class="w-full bg-transparent text-[13px] text-stone-800 placeholder-stone-500 focus:outline-none" />
       </label>
+      <div id="memoGroupBar" class="mg-bar" role="tablist" aria-label="메모 그룹"></div>
     </div>
     <div id="userScheduleList" class="flex-1 overflow-y-auto px-1.5 pb-2 max-h-[420px] lg:max-h-none">
       <!-- renderUserScheduleList()에서 동적 렌더링 -->
@@ -856,7 +941,7 @@
          class="notes-panel rounded-xl flex flex-col min-h-0 shrink max-h-[50vh]">
     <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
       <div class="flex items-center justify-between">
-        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">위험관리 <span id="riskOpenCount" class="rk-open-count hidden"></span></h2>
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight"><button type="button" class="cv-title" data-cell-view="risk" title="누르면 달력에 위험 대응기한 표시">위험관리<span class="cv-on">달력 표시 중</span></button> <span id="riskOpenCount" class="rk-open-count hidden"></span></h2>
         <button id="addRiskBtn" type="button" title="위험 추가" aria-label="위험 추가"
                 class="bm-add-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition">
           <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
@@ -871,10 +956,43 @@
   </div>
 
   <!-- 메인 달력 시트 -->
-  <main id="calendarSheet" class="calendar-sheet order-1 lg:order-2 lg:col-span-8 w-full p-4 sm:p-7 rounded-sm select-none">
+  <main id="calendarSheet" class="calendar-sheet relative order-1 lg:order-2 lg:col-span-8 w-full p-4 sm:p-7 rounded-sm select-none">
+    <!-- 설정(기능) 메뉴: 우측 상단 -->
+    <div class="set-wrap no-print">
+      <button id="settingsBtn" type="button" class="set-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" title="설정 · 기능">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><path d="M10 1.8v2.1M10 16.1v2.1M18.2 10h-2.1M3.9 10H1.8M15.8 4.2l-1.5 1.5M5.7 14.3l-1.5 1.5M15.8 15.8l-1.5-1.5M5.7 5.7L4.2 4.2"/></svg>
+      </button>
+      <div id="settingsMenu" class="set-menu hidden" role="menu" aria-label="설정 · 기능">
+        <div class="set-head">
+          <b>데이터</b>
+          <span id="userScheduleSummary"></span>
+        </div>
+        <button id="exportUserDataBtn" type="button" role="menuitem" class="set-item" title="메모·마일스톤·주요업무(첨부 포함)·위험관리를 JSON 파일 하나로 저장">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4.5 6.8L8 10.3l3.5-3.5M2.5 12.5v1h11v-1"/></svg>전체 백업</button>
+        <button id="importUserDataBtn" type="button" role="menuitem" class="set-item" title="백업 JSON 파일을 불러와 복원">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 10.5v-8M4.5 5.7L8 2.2l3.5 3.5M2.5 12.5v1h11v-1"/></svg>전체 복원</button>
+        <input id="importUserDataInput" type="file" accept="application/json,.json" class="hidden" />
+        <button id="excelExportBtn" type="button" role="menuitem" class="set-item" title="날짜별 엑셀 파일로 저장">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2" width="11" height="12" rx="1.5"/><path d="M2.5 6h11M2.5 10h11M6.5 2v12"/></svg>엑셀 다운로드</button>
+        <div class="set-sep"></div>
+        <div class="set-head"><b>화면</b></div>
+        <button id="themeToggleBtn" type="button" role="menuitemcheckbox" aria-pressed="false" class="set-item theme-toggle" title="다크 모드로 전환">
+          <svg class="icon-moon" viewBox="0 0 16 16" fill="currentColor"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>
+          <span id="themeToggleLabel">다크 모드</span></button>
+        <button id="lunarToggleBtn" type="button" role="menuitemcheckbox" aria-pressed="false" class="set-item lunar-toggle" title="달력 칸의 음력 날짜 줄 숨기기">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 2.2a6 6 0 1 0 3.3 8.3A4.8 4.8 0 0 1 10.5 2.2z"/></svg>
+          <span id="lunarToggleLabel">음력 숨기기</span></button>
+        <div class="set-sep"></div>
+        <a href="manual.html" target="_blank" rel="noopener" role="menuitem" class="set-item">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7.3v4"/><circle cx="8" cy="5" r=".5" fill="currentColor"/></svg>사용 설명서</a>
+      </div>
+    </div>
     <!-- 상단 벽걸이 고리 구멍 장식 -->
     <div class="flex justify-center mb-1 no-print">
-      <div class="w-4 h-4 rounded-full bg-stone-300 border border-stone-400 shadow-inner" title="벽걸이 타공"></div>
+      <a href="manual.html" target="_blank" rel="noopener" class="info-btn" title="사용 설명서 (새 창)" aria-label="사용 설명서 열기">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5"/><circle cx="10" cy="6.2" r=".6" fill="currentColor"/></svg>
+      </a>
     </div>
 
     <!-- 1. 상단 헤더 영역: 좌측 전월 미니달력 / 중앙 큰 월 & 간지 / 우측 익월 미니달력 -->
@@ -964,40 +1082,6 @@
       </table>
     </section>
 
-    <!-- 3. 하단 사용자 일정 Export / Import 바 (기존 1~31 스트립 대체) -->
-    <section aria-label="사용자 입력 일정 내보내기 및 가져오기"
-             class="mt-3 sm:mt-4 pt-3 border-t-2 border-stone-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 no-print">
-      <div class="min-w-0 text-[11px] sm:text-xs text-stone-700 truncate">
-        <span class="font-bold text-stone-900">데이터 백업·복원</span>
-        <span id="userScheduleSummary" class="ml-1.5 text-stone-500"></span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0 whitespace-nowrap">
-        <button id="themeToggleBtn" type="button" aria-pressed="false" title="다크 모드로 전환"
-                class="theme-toggle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
-          <svg class="icon-moon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor"><path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7z"/></svg>
-          <svg class="icon-sun w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>
-          <span id="themeToggleLabel">다크 모드</span>
-        </button>
-        <button id="lunarToggleBtn" type="button" aria-pressed="false" title="달력 칸의 음력 날짜 줄 숨기기"
-                class="lunar-toggle inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.5 2.2a6 6 0 1 0 3.3 8.3A4.8 4.8 0 0 1 10.5 2.2z"/></svg>
-          <span id="lunarToggleLabel">음력 숨기기</span>
-        </button>
-        <button id="exportUserDataBtn" type="button" title="메모·마일스톤·주요업무(첨부 포함)·위험관리를 JSON 파일 하나로 저장"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold text-stone-800 bg-white hover:bg-stone-100 border border-stone-400 transition cursor-pointer">
-          전체 백업
-        </button>
-        <button id="excelExportBtn" type="button" title="사용자 메모·마일스톤·주요업무 히스토리·위험 대응기한을 날짜별 엑셀 파일로 저장"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-[#0d8a7a] hover:bg-[#0b7568] transition cursor-pointer">
-          엑셀 다운로드
-        </button>
-        <button id="importUserDataBtn" type="button" title="백업 JSON 파일을 불러와 현재 데이터에 합치기"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-700 hover:bg-red-800 transition cursor-pointer">
-          전체 복원
-        </button>
-        <input id="importUserDataInput" type="file" accept="application/json,.json" class="hidden" />
-      </div>
-    </section>
   </main>
 
   <!-- 우측 열: 마일스톤 + 주요업무 -->
@@ -1007,7 +1091,7 @@
          class="notes-panel rounded-xl flex flex-col min-h-0 shrink max-h-[50vh]">
     <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
       <div class="flex items-center justify-between">
-        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">마일스톤</h2>
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight"><button type="button" class="cv-title" data-cell-view="milestone" title="누르면 달력에 마일스톤 표시">마일스톤<span class="cv-on">달력 표시 중</span></button></h2>
         <button id="addMilestoneBtn" type="button" title="마일스톤 추가" aria-label="마일스톤 추가"
                 class="bm-add-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition">
           <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
@@ -1025,7 +1109,7 @@
          class="notes-panel rounded-xl flex flex-col min-h-0 flex-1">
     <div class="px-3 pt-3 pb-2 border-b border-stone-300/70">
       <div class="flex items-center justify-between">
-        <h2 class="text-[15px] font-black text-stone-900 tracking-tight">주요업무</h2>
+        <h2 class="text-[15px] font-black text-stone-900 tracking-tight"><button type="button" class="cv-title" data-cell-view="task" title="누르면 달력에 주요업무 표시">주요업무<span class="cv-on">달력 표시 중</span></button></h2>
         <button id="addTaskBtn" type="button" title="주요업무 추가" aria-label="주요업무 추가"
                 class="bm-add-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition">
           <svg class="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>
@@ -1055,7 +1139,11 @@
         <input id="customHolidayNameInput" type="text" />
       </div>
 
-      <div class="mt-4">
+      <div class="mt-4 flex items-center gap-2">
+        <label for="memoGroupSelect" class="text-xs font-semibold text-stone-700 shrink-0">그룹</label>
+        <select id="memoGroupSelect" class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none"></select>
+      </div>
+      <div class="mt-3">
         <label for="memoInput" id="memoInputLabel" class="block text-xs font-semibold text-stone-700 mb-1.5">표시할 메모 내용 (줄바꿈 가능)</label>
         <textarea id="memoInput" rows="8" placeholder="예: 가족 모임, 세금 납부, 병원 예약..." class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none"></textarea>
       </div>
@@ -1440,6 +1528,50 @@
     </div>
   </div>
 
+  <!-- 전체 복원 방식 선택 -->
+  <div id="restoreModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
+      <div class="px-5 pt-5 pb-2">
+        <h3 id="restoreTitle" class="text-base font-black text-stone-900">전체 복원</h3>
+        <p id="restoreInfo" class="mt-1 text-xs text-stone-500 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-2 space-y-2">
+        <label class="rs-opt"><input type="radio" name="restoreMode" value="merge" checked />
+          <span><b>현재 데이터와 합치기</b><em>지금 내용은 그대로 두고 백업 내용을 더합니다. 같은 업무·위험은 더 최근에 수정된 쪽을 남깁니다.</em></span></label>
+        <label class="rs-opt is-danger"><input type="radio" name="restoreMode" value="replace" />
+          <span><b>현재 데이터 삭제 후 복원</b><em>메모·그룹·마일스톤·주요업무·위험·이미지·첨부 파일을 모두 지우고 백업 내용으로 바꿉니다. 화면 설정은 유지됩니다.</em></span></label>
+        <label id="restoreConfirmRow" class="rs-confirm hidden"><input id="restoreConfirmCheck" type="checkbox" />
+          <span>현재 데이터가 모두 삭제되며 되돌릴 수 없다는 것을 확인했습니다.</span></label>
+      </div>
+      <div class="flex justify-end gap-2 px-5 py-3 mt-2 border-t border-stone-100">
+        <button id="restoreCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">취소</button>
+        <button id="restoreOkBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">복원</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메모 그룹 관리 -->
+  <div id="memoGroupModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="memoGroupTitle">
+      <div class="flex items-center justify-between px-5 pt-4 pb-3 border-b border-stone-100">
+        <h3 id="memoGroupTitle" class="text-base font-black text-stone-900">메모 그룹 관리</h3>
+        <button id="closeMemoGroupBtn" type="button" class="text-stone-400 hover:text-stone-700 text-xl leading-none px-1">&times;</button>
+      </div>
+      <div class="px-5 py-3 max-h-[55vh] overflow-y-auto">
+        <div id="memoGroupList"></div>
+        <div class="flex gap-2 mt-3">
+          <input id="memoGroupNewName" type="text" maxlength="20" placeholder="새 그룹 이름 (예: 회의, 개인, 보고)"
+                 class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+          <button id="memoGroupAddBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">추가</button>
+        </div>
+        <p class="mt-2 text-[11px] text-stone-500">그룹을 삭제해도 메모는 남고 "그룹 없음"이 됩니다.</p>
+      </div>
+      <div class="flex justify-end px-5 py-3 border-t border-stone-100">
+        <button id="doneMemoGroupBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 위험 비밀번호 입력/설정 -->
   <div id="riskPwModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4 no-print">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-stone-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="riskPwTitle">
@@ -1643,6 +1775,86 @@
     let bookmarkSearchText = '';
     let editingBookmarkId = null;      // 선택 항목의 날짜 (달력 칸 강조용)
     let scheduleSearchText = '';
+    // 달력 칸에 띄울 대상: task(주요업무 계획) | memo | risk | milestone
+    const CELL_VIEWS = { task: '주요업무 계획', memo: '사용자 메모', risk: '위험 대응기한', milestone: '마일스톤' };
+    let cellView = (() => { try { const v = localStorage.getItem('kr_wall_cal_cell_view'); return CELL_VIEWS[v] ? v : 'task'; } catch (e) { return 'task'; } })();
+    function cellItemsFor(dateKey, dayMemos) {
+      if (cellView === 'memo') {
+        return dayMemos.map((m, i) => { const mg = memoGroupOf(dateKey, m); return { text: m, cls: 'v-memo', bar: mg ? mg.color : '', title: (mg ? '[' + mg.name + '] ' : '') + m, open: 'memo:' + i }; });
+      }
+      if (cellView === 'task') {
+        const out = [];
+        tasks.forEach((t) => (t.history || []).forEach((h) => {
+          if (h.kind !== 'plan' || h.date !== dateKey) return;
+          const done = t.history.some((x) => x.kind !== 'plan' && x.planId === h.id);
+          out.push({ text: h.text, cls: 'v-task' + (done ? ' is-done' : ''), title: `[${t.name || '제목 없음'}] ${h.text}${done ? ' (실적 있음)' : ''}`, open: 'task:' + t.id + ':' + h.id });
+        }));
+        return out;
+      }
+      if (cellView === 'risk') {
+        return risksDueOn(dateKey).map((r) => ({ text: (isRiskLocked(r) ? '🔒 ' : '') + riskShownName(r), cls: 'v-risk', title: `[${RISK_GRADE_LABEL[riskGrade(r)]}] ${riskShownName(r)} · ${RISK_STATUS[r.status]}`, open: 'risk:' + r.id }));
+      }
+      return milestonesOn(dateKey).map((m) => ({ text: m.name, cls: 'v-milestone', title: `${MS_STARS[m.level]} ${m.name}`, open: 'ms:' + m.id }));
+    }
+    function setCellView(v) {
+      if (!CELL_VIEWS[v]) return;
+      cellView = v;
+      try { localStorage.setItem('kr_wall_cal_cell_view', v); } catch (e) { /* 무시 */ }
+      renderCalendar();
+      showToast(`달력에 ${CELL_VIEWS[v]}을(를) 표시합니다.`);
+    }
+    function syncCellViewTitles() {
+      document.querySelectorAll('[data-cell-view]').forEach((b) => {
+        const on = b.dataset.cellView === cellView;
+        b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    // 달력 칸의 항목 칩 → 해당 메모·계획·위험·마일스톤 열기
+    function openCellChip(dateKey, v) {
+      const [kind, a, b] = v.split(':');
+      if (kind === 'memo') return openScheduleEditModal(dateKey, Number(a));
+      if (kind === 'risk') return openRiskModal(a);
+      if (kind === 'ms') return openMilestoneModal(a);
+      if (kind === 'task') {
+        const t = tasks.find((x) => x.id === a); if (!t) return;
+        openTaskModal(a, 'plan');
+        taskFlashIds = [b]; renderTaskModal();
+        const el = document.querySelector(`#taskHistList [data-hid="${CSS.escape(b)}"]`);
+        if (el) setTimeout(() => el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+        taskFlashIds = [];
+      }
+    }
+    let cellRefreshTimer = null;
+    function refreshCellsSoon() { clearTimeout(cellRefreshTimer); cellRefreshTimer = setTimeout(() => renderCalendar(), 60); }
+    // ----- 메모 그룹: 그룹 목록 + (날짜, 메모 내용) → 그룹 연결 -----
+    const MEMO_GROUP_COLORS = ['#0d8a7a', '#3b6ec9', '#7048e8', '#d6336c', '#e8590c', '#a16207', '#2f9e44', '#64748b'];
+    let memoGroups = [];        // [{ id, name, color }]
+    let memoGroupMap = {};      // { "YYYY-MM-DD\u0001메모내용": groupId }
+    let memoGroupFilter = 'all'; // 'all' | 'none' | groupId
+    const memoGroupKey = (dateKey, text) => dateKey + '\u0001' + text;
+    function memoGroupOf(dateKey, text) {
+      const id = memoGroupMap[memoGroupKey(dateKey, text)];
+      return id ? memoGroups.find((g) => g.id === id) || null : null;
+    }
+    function setMemoGroup(dateKey, text, groupId) {
+      const k = memoGroupKey(dateKey, text);
+      if (groupId && memoGroups.some((g) => g.id === groupId)) memoGroupMap[k] = groupId; else delete memoGroupMap[k];
+    }
+    function normalizeMemoGroups(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((g) => g && g.id && String(g.name || '').trim()).map((g, i) => ({
+        id: String(g.id), name: String(g.name).trim().slice(0, 20),
+        color: /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color : MEMO_GROUP_COLORS[i % MEMO_GROUP_COLORS.length]
+      }));
+    }
+    function pruneMemoGroupMap() {
+      const out = {};
+      Object.entries(memoGroupMap || {}).forEach(([k, id]) => {
+        const [d, ...rest] = k.split('\u0001'); const text = rest.join('\u0001');
+        if ((userMemos[d] || []).includes(text) && memoGroups.some((g) => g.id === id)) out[k] = id;
+      });
+      memoGroupMap = out;
+    }
 
     function formatDateKey(year, month, day) {
       return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1707,6 +1919,11 @@
         console.warn('저장된 데이터를 불러오는 중 오류 발생:', e);
       }
       try {
+        memoGroups = normalizeMemoGroups(JSON.parse(localStorage.getItem('kr_wall_cal_memo_groups_v1') || '[]'));
+        const mp = JSON.parse(localStorage.getItem('kr_wall_cal_memo_group_map_v1') || '{}');
+        memoGroupMap = mp && typeof mp === 'object' ? mp : {};
+      } catch (e) { memoGroups = []; memoGroupMap = {}; }
+      try {
         const savedMilestones = localStorage.getItem('kr_wall_cal_milestones_v1');
         milestones = savedMilestones !== null ? normalizeMilestones(JSON.parse(savedMilestones)) : [];
       } catch (e) {
@@ -1734,6 +1951,9 @@
         localStorage.setItem('kr_wall_cal_custom_holidays_v1', JSON.stringify(savedCustomHolidays));
         localStorage.setItem('kr_wall_cal_bookmarks_v1', JSON.stringify(bookmarks));
         localStorage.setItem('kr_wall_cal_milestones_v1', JSON.stringify(milestones));
+        pruneMemoGroupMap();
+        localStorage.setItem('kr_wall_cal_memo_groups_v1', JSON.stringify(memoGroups));
+        localStorage.setItem('kr_wall_cal_memo_group_map_v1', JSON.stringify(memoGroupMap));
       } catch (e) {
         console.warn('데이터 저장 중 오류 발생:', e);
       }
@@ -2078,8 +2298,9 @@
               ? `<span class="ms-day-stars pl-0.5 ${isToday ? 'under-badge' : ''}">${riskMark}${msLevels.map((lv) => `<span class="ms-day-star ms-lv-${lv}">${MS_STARS[lv]}</span>`).join('')}</span>`
               : '';
             const firstLine = (t) => t.split('\n')[0];
-            const shownMemos = dayMemos.slice(0, 2);
-            const moreCount = dayMemos.length - shownMemos.length;
+            const cellItems = cellItemsFor(dateKey, dayMemos);
+            const shownItems = cellItems.slice(0, 2);
+            const moreCount = cellItems.length - shownItems.length;
 
             rowsHtml += `
               <td data-date-key="${dateKey}" data-day-label="${currentYear}년 ${currentMonth}월 ${dayNum}일 (음력 ${lunarStr} · ${ganjiStr}일)"
@@ -2106,8 +2327,8 @@
                     }
 
                     ${
-                      dayMemos.length
-                        ? `${shownMemos.map((m) => `<div class="mt-0.5 px-1 py-0.5 rounded bg-amber-100/90 border border-amber-300 text-[9px] sm:text-[10px] font-semibold text-amber-950 truncate" title="${escapeHtml(m)}">${escapeHtml(firstLine(m))}</div>`).join('')}${moreCount > 0 ? `<div class="mt-0.5 text-[9px] sm:text-[10px] font-bold text-amber-800">+${moreCount}건 더</div>` : ''}`
+                      cellItems.length
+                        ? `${shownItems.map((it) => `<div class="cell-chip ${it.cls}" data-chip-open="${escapeHtml(it.open || '')}" ${it.bar ? `style="border-left:3px solid ${it.bar}"` : ''} title="${escapeHtml(it.title + ' · 눌러서 열기')}">${escapeHtml(firstLine(it.text))}</div>`).join('')}${moreCount > 0 ? `<div class="cell-more">+${moreCount}건 더</div>` : ''}`
                         : `<div class="hidden group-hover:block text-[9px] text-stone-400 mt-0.5 no-print">+ 메모</div>`
                     }
                   </div>
@@ -2151,6 +2372,11 @@
 
       tbody.innerHTML = rowsHtml;
 
+      tbody.querySelectorAll('[data-chip-open]').forEach((chip) => chip.addEventListener('click', (e) => {
+        const v = chip.dataset.chipOpen; if (!v) return;
+        e.stopPropagation();
+        openCellChip(chip.closest('[data-date-key]').dataset.dateKey, v);
+      }));
       document.querySelectorAll('[data-date-key]').forEach((cell) => {
         cell.addEventListener('click', () => {
           const dateKey = cell.getAttribute('data-date-key');
@@ -2189,6 +2415,7 @@
       updateUserScheduleSummary();
       renderUserScheduleList();
       renderMilestoneList();
+      syncCellViewTitles();
     }
 
     /**
@@ -2203,6 +2430,86 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function renderMemoGroupBar(allItems) {
+      const bar = document.getElementById('memoGroupBar'); if (!bar) return;
+      if (memoGroupFilter !== 'all' && memoGroupFilter !== 'none' && !memoGroups.some((g) => g.id === memoGroupFilter)) memoGroupFilter = 'all';
+      const cnt = (fn) => allItems.filter(fn).length;
+      const chip = (val, label, color, n) => `<button type="button" class="mg-chip ${memoGroupFilter === val ? 'is-on' : ''}" data-mg-filter="${escapeHtml(val)}" ${color ? `style="--g:${color}"` : ''}>${color ? '<span class="mg-dot"></span>' : ''}${escapeHtml(label)}${n !== undefined ? ` ${n}` : ''}</button>`;
+      bar.innerHTML = chip('all', '전체', '', allItems.length)
+        + memoGroups.map((g) => chip(g.id, g.name, g.color, cnt((it) => it.group && it.group.id === g.id))).join('')
+        + (memoGroups.length ? chip('none', '그룹 없음', '#a8a29e', cnt((it) => it.kind === 'date' && it.memoIndex >= 0 && !it.group)) : '')
+        + `<button type="button" class="mg-chip mg-manage" data-mg-manage title="그룹 추가·수정·삭제">⚙ 그룹 관리</button>`;
+      bar.querySelectorAll('[data-mg-filter]').forEach((b) => b.addEventListener('click', () => {
+        memoGroupFilter = b.dataset.mgFilter; renderUserScheduleList();
+      }));
+      bar.querySelector('[data-mg-manage]').addEventListener('click', openMemoGroupModal);
+    }
+    function fillMemoGroupSelect(selId) {
+      const sel = document.getElementById('memoGroupSelect');
+      sel.innerHTML = '<option value="">그룹 없음</option>'
+        + memoGroups.map((g) => `<option value="${escapeHtml(g.id)}" ${g.id === selId ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')
+        + '<option value="__new">+ 새 그룹 만들기…</option>';
+      sel.dataset.prev = selId || '';
+    }
+    function memoGroupUsage(id) { return Object.values(memoGroupMap).filter((x) => x === id).length; }
+    function renderMemoGroupModal() {
+      const box = document.getElementById('memoGroupList');
+      box.innerHTML = memoGroups.length ? memoGroups.map((g) => `
+        <div class="mg-row" data-mg-row="${escapeHtml(g.id)}">
+          <input type="text" maxlength="20" value="${escapeHtml(g.name)}" data-mg-name
+                 class="modal-input flex-1 min-w-0 rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm text-stone-800 focus:outline-none" />
+          <div class="mg-swatches">${MEMO_GROUP_COLORS.map((c) => `<button type="button" class="mg-sw ${c === g.color ? 'is-on' : ''}" style="--g:${c}" data-mg-color="${c}" aria-label="색상 ${c}"></button>`).join('')}</div>
+          <span class="mg-cnt">${memoGroupUsage(g.id)}건</span>
+          <button type="button" class="task-x" data-mg-del title="그룹 삭제" aria-label="그룹 삭제">&times;</button>
+        </div>`).join('') : '<p class="text-sm text-stone-500 py-2">아직 만든 그룹이 없습니다.</p>';
+      box.querySelectorAll('[data-mg-row]').forEach((row) => {
+        const g = memoGroups.find((x) => x.id === row.dataset.mgRow); if (!g) return;
+        row.querySelector('[data-mg-name]').addEventListener('change', (e) => {
+          const v = e.target.value.trim(); if (v) g.name = v.slice(0, 20); else e.target.value = g.name;
+          saveStoredData(); renderCalendar();
+        });
+        row.querySelectorAll('[data-mg-color]').forEach((b) => b.addEventListener('click', () => {
+          g.color = b.dataset.mgColor; saveStoredData(); renderMemoGroupModal(); renderCalendar();
+        }));
+        row.querySelector('[data-mg-del]').addEventListener('click', (e) => {
+          const btn = e.currentTarget;
+          if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = '삭제?'; btn.style.width = 'auto'; btn.style.padding = '0 6px'; btn.style.color = '#e03131'; return; }
+          memoGroups = memoGroups.filter((x) => x.id !== g.id);
+          Object.keys(memoGroupMap).forEach((k) => { if (memoGroupMap[k] === g.id) delete memoGroupMap[k]; });
+          saveStoredData(); renderMemoGroupModal(); renderCalendar();
+          showToast(`"${g.name}" 그룹을 삭제했습니다.`);
+        });
+      });
+    }
+    function addMemoGroup(name) {
+      const n = String(name || '').trim().slice(0, 20); if (!n) return null;
+      const exist = memoGroups.find((g) => g.name === n); if (exist) return exist;
+      const used = new Set(memoGroups.map((g) => g.color));
+      const g = { id: 'mg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: n,
+        color: MEMO_GROUP_COLORS.find((c) => !used.has(c)) || MEMO_GROUP_COLORS[memoGroups.length % MEMO_GROUP_COLORS.length] };
+      memoGroups.push(g); saveStoredData();
+      return g;
+    }
+    function openMemoGroupModal() {
+      renderMemoGroupModal();
+      const m = document.getElementById('memoGroupModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => document.getElementById('memoGroupNewName').focus(), 30);
+    }
+    let memoGroupPickAfter = null;
+    function closeMemoGroupModal() {
+      const m = document.getElementById('memoGroupModal');
+      if (m.classList.contains('hidden')) return false;
+      m.classList.add('hidden'); m.classList.remove('flex'); renderCalendar();
+      if (memoGroupPickAfter) {
+        const pa = memoGroupPickAfter; memoGroupPickAfter = null;
+        const added = memoGroups.length > pa.count ? memoGroups[memoGroups.length - 1].id : pa.prev;
+        fillMemoGroupSelect(memoGroups.some((g) => g.id === added) ? added : '');
+      } else if (!document.getElementById('memoModal').classList.contains('hidden')) {
+        fillMemoGroupSelect(document.getElementById('memoGroupSelect').dataset.prev);
+      }
+      return true;
     }
 
     function collectScheduleItems() {
@@ -2231,7 +2538,8 @@
             holiday: idx === 0 ? holiday : '',
             title: lines[0] || '(제목 없음)',
             preview: lines.slice(1).join(' '),
-            dateLabel, memoIndex: idx
+            dateLabel, memoIndex: idx,
+            group: memoGroupOf(dateKey, memo)
           });
         });
       });
@@ -2268,19 +2576,23 @@
       const badgeEl = document.getElementById('sidebarItemCountBadge');
       if (!listEl) return;
 
-      const allItems = collectScheduleItems();
+      let allItems = collectScheduleItems();
+      renderMemoGroupBar(allItems);
+      if (memoGroupFilter !== 'all') {
+        allItems = allItems.filter((it) => (memoGroupFilter === 'none' ? !it.group : it.group && it.group.id === memoGroupFilter));
+      }
       if (badgeEl) badgeEl.textContent = `${allItems.length}건`;
 
       const q = scheduleSearchText.trim().toLowerCase();
       const items = q
-        ? allItems.filter((it) => [it.title, it.preview, it.holiday || '', it.dateLabel, it.sortKey]
+        ? allItems.filter((it) => [it.title, it.preview, it.holiday || '', it.dateLabel, it.sortKey, it.group ? it.group.name : '']
             .join(' ').toLowerCase().includes(q))
         : allItems;
 
       if (!items.length) {
         listEl.innerHTML = `
           <div class="px-4 py-10 text-center text-[12px] text-stone-500 leading-relaxed">
-            ${q ? '검색 결과가 없습니다.' : '아직 입력한 일정이 없습니다.<br/>달력의 날짜를 눌러 메모를 추가해 보세요.'}
+            ${q ? '검색 결과가 없습니다.' : memoGroupFilter !== 'all' ? '이 그룹에 속한 메모가 없습니다.' : '아직 입력한 일정이 없습니다.<br/>달력의 날짜를 눌러 메모를 추가해 보세요.'}
           </div>`;
         return;
       }
@@ -2306,7 +2618,8 @@
         }
         const tag = it.kind === 'tax'
           ? '<span class="notes-tag notes-tag-note">하단</span>'
-          : (it.holiday ? '<span class="notes-tag notes-tag-holiday">공휴일</span>' : '');
+          : (it.holiday ? '<span class="notes-tag notes-tag-holiday">공휴일</span>' : '')
+            + (it.group ? `<span class="notes-tag notes-tag-group" style="--g:${it.group.color}">${escapeHtml(it.group.name)}</span>` : '');
         const isSel = selectedScheduleKey === it.key;
         html += `
           <div class="notes-item ${isSel ? 'is-selected' : ''} ${it.isPast ? 'is-past' : ''}" role="button" tabindex="0"
@@ -2735,6 +3048,7 @@
       } catch (e) { tasks = []; }
     }
     function saveTasks() {
+      if (cellView === 'task') refreshCellsSoon();
       try { localStorage.setItem('kr_wall_cal_tasks_v1', JSON.stringify(tasks)); }
       catch (e) { console.warn('주요업무 저장 오류:', e); showToast('주요업무 저장 중 오류가 발생했습니다.'); }
     }
@@ -3445,6 +3759,7 @@
 
     function setupTaskUi() {
       loadTasks();
+      if (cellView === 'task') refreshCellsSoon();
       renderTaskList();
       initTaskStore();
       document.getElementById('addTaskBtn').addEventListener('click', () => openTaskModal(null));
@@ -4137,6 +4452,8 @@
         schema: 'kr-wall-calendar-user-data-v2',
         exportedAt: new Date().toISOString(),
         userMemos: JSON.parse(JSON.stringify(userMemos)),
+        memoGroups: JSON.parse(JSON.stringify(memoGroups)),
+        memoGroupMap: { ...memoGroupMap },
         customHolidays: { ...savedCustomHolidays },
         customBottomNotes: { ...taxMemos },
         bookmarks: bookmarks.map((b) => ({ name: b.name, url: b.url })),
@@ -4305,7 +4622,7 @@ ${merges}
           { v: ms.map((m) => `${MS_STARS[m.level]} ${m.name}`).join('\n'), s: 2 },
           { v: taskHist.join('\n'), s: 2 },
           { v: riskDueLines.join('\n'), s: 2 },
-          { v: memos.join('\n'), s: 2 }
+          { v: memos.map((m) => { const g = memoGroupOf(key, m); return g ? `[${g.name}] ${m}` : m; }).join('\n'), s: 2 }
         ]);
       }
       if (prevMonth !== null && rows.length + 1 > monthStartRow) merges.push(`A${monthStartRow}:A${rows.length + 1}`);
@@ -4465,6 +4782,55 @@ ${merges}
       }
     }
 
+    // ----- 전체 복원: 합치기 / 현재 데이터 삭제 후 복원 -----
+    let pendingRestoreText = null;
+    function restoreModeValue() { const r = document.querySelector('input[name="restoreMode"]:checked'); return r ? r.value : 'merge'; }
+    function syncRestoreModal() {
+      const replace = restoreModeValue() === 'replace';
+      document.getElementById('restoreConfirmRow').classList.toggle('hidden', !replace);
+      const ok = document.getElementById('restoreOkBtn');
+      ok.classList.toggle('is-danger', replace);
+      ok.textContent = replace ? '삭제 후 복원' : '복원';
+      ok.disabled = replace && !document.getElementById('restoreConfirmCheck').checked;
+    }
+    function openRestoreModal(text, fileName) {
+      let parsed;
+      try { parsed = JSON.parse(text); } catch (e) { showToast('올바른 JSON 파일 형식이 아닙니다.'); return; }
+      if (!parsed || typeof parsed !== 'object') { showToast('가져올 일정 데이터 구조가 올바르지 않습니다.'); return; }
+      pendingRestoreText = text;
+      const when = parsed.exportedAt ? new Date(parsed.exportedAt) : null;
+      document.getElementById('restoreInfo').textContent =
+        `${fileName ? `"${fileName}" · ` : ''}${when && !isNaN(when) ? `${when.getFullYear()}. ${when.getMonth() + 1}. ${when.getDate()}. 백업 · ` : ''}${backupCountText(parsed)}`;
+      document.querySelector('input[name="restoreMode"][value="merge"]').checked = true;
+      document.getElementById('restoreConfirmCheck').checked = false;
+      syncRestoreModal();
+      const m = document.getElementById('restoreModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeRestoreModal() {
+      const m = document.getElementById('restoreModal');
+      if (m.classList.contains('hidden')) return false;
+      m.classList.add('hidden'); m.classList.remove('flex'); pendingRestoreText = null;
+      return true;
+    }
+    async function clearAllUserData() {
+      userMemos = {}; taxMemos = {}; savedCustomHolidays = {};
+      milestones = []; bookmarks = []; memoGroups = []; memoGroupMap = {}; memoGroupFilter = 'all';
+      tasks = []; risks = [];
+      if (taskDbReady) { try { await idbTx('readwrite', (st) => st.clear()); } catch (e) { console.warn('첨부 저장소 비우기 실패:', e); } }
+      attachments.forEach((a) => { if (thumbUrls.has(a.id)) { URL.revokeObjectURL(thumbUrls.get(a.id)); thumbUrls.delete(a.id); } });
+      attachments = [];
+      selectedScheduleKey = null; selectedDateKey = null;
+      saveStoredData(); saveTasks(); saveRisks();
+    }
+    async function runRestore() {
+      const text = pendingRestoreText; if (!text) return;
+      const replace = restoreModeValue() === 'replace';
+      if (replace && !document.getElementById('restoreConfirmCheck').checked) return;
+      closeRestoreModal();
+      if (replace) await clearAllUserData();
+      importUserSchedulesFromJsonText(text);
+    }
+
     function importUserSchedulesFromJsonText(rawText) {
       let parsed;
       try {
@@ -4484,6 +4850,14 @@ ${merges}
       const importedBottomNotes = parsed.customBottomNotes && typeof parsed.customBottomNotes === 'object' ? parsed.customBottomNotes : {};
 
       let appliedCount = 0;
+
+      normalizeMemoGroups(parsed.memoGroups).forEach((g) => {
+        const cur = memoGroups.find((x) => x.id === g.id);
+        if (cur) { cur.name = g.name; cur.color = g.color; } else memoGroups.push(g);
+      });
+      if (parsed.memoGroupMap && typeof parsed.memoGroupMap === 'object') {
+        Object.entries(parsed.memoGroupMap).forEach(([k, id]) => { if (typeof id === 'string' && memoGroups.some((g) => g.id === id)) memoGroupMap[k] = id; });
+      }
 
       Object.entries(importedMemos).forEach(([dateKey, value]) => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return;
@@ -4589,6 +4963,9 @@ ${merges}
 
       const input = document.getElementById('memoInput');
       input.value = target.type === 'edit' ? (target.value || '') : '';
+      const curGroup = target.type === 'edit' && target.key ? memoGroupOf(target.key, target.value || '') : null;
+      fillMemoGroupSelect(curGroup ? curGroup.id
+        : (target.type !== 'edit' && memoGroupFilter !== 'all' && memoGroupFilter !== 'none' ? memoGroupFilter : ''));
       const modal = document.getElementById('memoModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -4788,6 +5165,26 @@ ${merges}
       setupTaskUi();
       setupRiskUi();
 
+      document.getElementById('memoGroupSelect').addEventListener('change', (e) => {
+        const sel = e.target;
+        if (sel.value !== '__new') { sel.dataset.prev = sel.value; return; }
+        // 새 그룹은 그룹 관리 창에서 만들고, 창을 닫으면 방금 만든 그룹이 선택됨
+        memoGroupPickAfter = { prev: sel.dataset.prev, count: memoGroups.length };
+        openMemoGroupModal();
+      });
+      document.getElementById('memoGroupAddBtn').addEventListener('click', () => {
+        const inp = document.getElementById('memoGroupNewName');
+        const g = addMemoGroup(inp.value);
+        if (!g) { inp.focus(); return; }
+        inp.value = ''; renderMemoGroupModal(); renderUserScheduleList(); inp.focus();
+      });
+      document.getElementById('memoGroupNewName').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('memoGroupAddBtn').click(); }
+      });
+      document.getElementById('closeMemoGroupBtn').addEventListener('click', closeMemoGroupModal);
+      document.getElementById('doneMemoGroupBtn').addEventListener('click', closeMemoGroupModal);
+      document.getElementById('memoGroupModal').addEventListener('mousedown', (e) => { if (e.target.id === 'memoGroupModal') closeMemoGroupModal(); });
+      document.querySelectorAll('[data-cell-view]').forEach((b) => b.addEventListener('click', () => setCellView(b.dataset.cellView)));
       const searchInput = document.getElementById('scheduleSearchInput');
       searchInput.addEventListener('input', () => {
         scheduleSearchText = searchInput.value;
@@ -4804,7 +5201,7 @@ ${merges}
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (ev) => {
-          importUserSchedulesFromJsonText(String(ev.target?.result || ''));
+          openRestoreModal(String(ev.target?.result || ''), file.name);
         };
         reader.onerror = () => {
           showToast('파일을 읽는 중 오류가 발생했습니다.');
@@ -4812,6 +5209,24 @@ ${merges}
         reader.readAsText(file, 'utf-8');
       });
 
+      // 설정 메뉴 열기/닫기
+      const setBtn = document.getElementById('settingsBtn');
+      const setMenu = document.getElementById('settingsMenu');
+      const toggleSettings = (open) => {
+        const willOpen = open === undefined ? setMenu.classList.contains('hidden') : open;
+        setMenu.classList.toggle('hidden', !willOpen);
+        setBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      };
+      setBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSettings(); });
+      document.addEventListener('mousedown', (e) => { if (!setMenu.classList.contains('hidden') && !e.target.closest('.set-wrap')) toggleSettings(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !setMenu.classList.contains('hidden')) { toggleSettings(false); setBtn.focus(); } });
+      ['exportUserDataBtn', 'importUserDataBtn', 'excelExportBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => toggleSettings(false)));
+      setMenu.querySelector('a.set-item').addEventListener('click', () => toggleSettings(false));
+      document.querySelectorAll('input[name="restoreMode"]').forEach((r) => r.addEventListener('change', syncRestoreModal));
+      document.getElementById('restoreConfirmCheck').addEventListener('change', syncRestoreModal);
+      document.getElementById('restoreCancelBtn').addEventListener('click', closeRestoreModal);
+      document.getElementById('restoreOkBtn').addEventListener('click', runRestore);
+      document.getElementById('restoreModal').addEventListener('mousedown', (e) => { if (e.target.id === 'restoreModal') closeRestoreModal(); });
       document.getElementById('closeModalBtn').addEventListener('click', closeMemoModal);
       document.getElementById('cancelModalBtn').addEventListener('click', closeMemoModal);
 
@@ -4820,16 +5235,19 @@ ${merges}
         const val = document.getElementById('memoInput').value.trim();
         const t = activeEditTarget;
 
+        const gSel = document.getElementById('memoGroupSelect').value;
+        const gid = gSel === '__new' ? '' : gSel;
         if (t.type === 'edit') {
           const list = [...(userMemos[t.key] || [])];
-          if (val) list[t.index] = val;
+          if (list[t.index] !== undefined) setMemoGroup(t.key, list[t.index], '');
+          if (val) { list[t.index] = val; setMemoGroup(t.key, val, gid); }
           else list.splice(t.index, 1);
           if (list.length) userMemos[t.key] = list;
           else delete userMemos[t.key];
           selectedScheduleKey = null;
         } else if (activeEditTarget.type === 'date') {
           // 날짜 클릭 창: 새 일정 1건 추가 (기존 일정은 그대로)
-          if (val) userMemos[t.key] = [...(userMemos[t.key] || []), val];
+          if (val) { userMemos[t.key] = [...(userMemos[t.key] || []), val]; setMemoGroup(t.key, val, gid); }
 
         } else if (activeEditTarget.type === 'tax') {
           const defaultVal = getDefaultTaxText(activeEditTarget.key).trim();
@@ -4866,6 +5284,8 @@ ${merges}
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && closeRiskPwModal()) return;
+        if (e.key === 'Escape' && closeMemoGroupModal()) return;
+        if (e.key === 'Escape' && closeRestoreModal()) return;
         if (e.key === 'Escape') { closeMemoModal(); closeMilestoneModal(); closeExcelModal(); if (!document.getElementById('taskLightbox').classList.contains('hidden')) { closeLightbox(); return; } closeRiskModal(); closeTaskModal(); }
       });
     });
