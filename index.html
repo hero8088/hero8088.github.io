@@ -553,6 +553,29 @@
     .task-tab-count { display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 3px; border-radius: 999px; font-size: 10px; background: rgba(0,0,0,.06); color: inherit; text-align: center; }
     .task-tab.is-active .task-tab-count { background: rgba(13,138,122,.12); }
     .task-hist-form { display: flex; gap: 8px; align-items: flex-start; }
+    /* 수행내용 서식 편집 */
+    .rt-bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+    .rt-size { height: 28px; border: 1px solid #d6d3d1; border-radius: 8px; padding: 0 6px; font-size: 12px; background: #fff; color: #44403c; }
+    .rt-btn { width: 28px; height: 28px; border: 1px solid #d6d3d1; border-radius: 8px; background: #fff; color: #44403c; font-size: 14px; line-height: 1; }
+    .rt-btn:hover, .rt-color:hover { border-color: #0d8a7a; }
+    .rt-btn.is-on { background: rgba(13,138,122,.12); border-color: #0d8a7a; color: #0d8a7a; }
+    .rt-sep { width: 1px; height: 18px; background: #d6d3d1; margin: 0 3px; }
+    .rt-color { width: 26px; height: 26px; border-radius: 8px; border: 1px solid #e7e5e4; background: #fff; display: inline-flex; align-items: center; justify-content: center; }
+    .rt-color span { font-size: 13px; font-weight: 800; color: var(--c); border-bottom: 3px solid var(--c); line-height: 1.1; }
+    .rt-editor { min-height: 190px; max-height: 420px; overflow-y: auto; resize: vertical; white-space: pre-wrap; word-break: break-word; background: #fff; }
+    .rt-editor.rt-memo { min-height: 284px; max-height: 55vh; }
+    .rt-editor:empty::before { content: attr(data-placeholder); color: #9ca3af; pointer-events: none; }
+    :root[data-theme="dark"] .rt-size, :root[data-theme="dark"] .rt-btn, :root[data-theme="dark"] .rt-color { background: #1f1e1c; border-color: #4a4843; color: #ece9e2; }
+    :root[data-theme="dark"] .rt-color[data-rt-color=""] { --c: #ece9e2 !important; }
+    :root[data-theme="dark"] .rt-editor { background: #1f1e1c; color: #ece9e2; }
+    .task-hist-dates { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    #taskHistText { align-self: stretch; min-height: 64px; }
+    .task-hist-edit .task-hist-dates + textarea[data-edit-text] { align-self: stretch; }
+    .task-date-lbl { display: flex; align-items: center; gap: 6px; }
+    .task-date-lbl > span { font-size: 11px; font-weight: 700; color: #78716c; width: 36px; white-space: nowrap; }
+    :root[data-theme="dark"] .task-date-lbl > span { color: #a8a29e; }
+    .task-hist-due { font-weight: 700; color: #78716c; margin-left: 4px; }
+    :root[data-theme="dark"] .task-hist-due { color: #a8a29e; }
     @media (max-width: 560px) { .task-hist-form { flex-wrap: wrap; } }
     .task-hist-list { position: relative; }
     .task-hist-item { position: relative; display: flex; gap: 12px; padding: 8px 4px 12px 4px; }
@@ -739,7 +762,7 @@
     .rk-link.add-resp { color: #78716c; background: transparent; border-color: #d6d3d1; border-style: dashed; }
     .rk-link.add-resp:hover { color: #0d8a7a; border-color: #0d8a7a; }
     .rk-link.unlinked { color: #8a8780; background: rgba(120,113,108,.07); border-color: rgba(120,113,108,.18); cursor: default; }
-    .rk-hist-item.is-flash { animation: rkFlash 1.6s ease-out; border-radius: 10px; }
+    .rk-hist-item.is-flash, .tk-hist-item.is-flash { animation: rkFlash 1.6s ease-out; border-radius: 10px; }
     @keyframes rkFlash { 0%, 40% { background: rgba(250,204,21,.28); } 100% { background: transparent; } }
     :root[data-theme="dark"] .rk-occur-pick label { color: #c9c4bb; }
     :root[data-theme="dark"] .rk-link.to-occur { color: #ff8a8a; background: rgba(255,138,138,.1); border-color: rgba(255,138,138,.25); }
@@ -1313,7 +1336,7 @@
 
   <!-- 일정/메모/커스텀공휴일 편집 모달 -->
   <div id="memoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-stone-200">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 border border-stone-200 overflow-y-auto max-h-[90vh]">
       <div class="flex items-center justify-between border-b border-stone-100 pb-3">
         <div>
           <h3 id="modalTitle" class="text-base font-bold text-stone-900">날짜 일정 메모</h3>
@@ -1343,7 +1366,22 @@
       <p id="memoRepeatInfo" class="mt-1.5 text-[11px] text-stone-500" style="display:none">반복 메모를 고치면 모든 날짜에 반영되고, 삭제하면 반복 전체가 지워집니다. "반복 안 함"으로 바꾸면 시작일의 일반 메모가 됩니다.</p>
       <div class="mt-3">
         <label for="memoInput" id="memoInputLabel" class="block text-xs font-semibold text-stone-700 mb-1.5">표시할 메모 내용 (줄바꿈 가능)</label>
-        <textarea id="memoInput" rows="8" placeholder="예: 가족 모임, 세금 납부, 병원 예약..." class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none"></textarea>
+        <div class="rt-bar" id="memoInputBar" role="toolbar" aria-label="메모 서식">
+          <select class="rt-size" data-rt-size title="글자 크기">
+            <option value="" selected disabled>크기</option>
+            <option value="12">작게</option><option value="14">보통</option><option value="17">크게</option><option value="21">아주 크게</option>
+          </select>
+          <button type="button" class="rt-btn rt-bold" data-rt-bold title="굵게 (Ctrl+B)"><b>B</b></button>
+          <span class="rt-sep"></span>
+          <button type="button" class="rt-color" data-rt-color="" title="기본색" style="--c:#44403c"><span>가</span></button>
+          <button type="button" class="rt-color" data-rt-color="#dc2626" title="빨강" style="--c:#dc2626"><span>가</span></button>
+          <button type="button" class="rt-color" data-rt-color="#ea580c" title="주황" style="--c:#ea580c"><span>가</span></button>
+          <button type="button" class="rt-color" data-rt-color="#16a34a" title="초록" style="--c:#16a34a"><span>가</span></button>
+          <button type="button" class="rt-color" data-rt-color="#2563eb" title="파랑" style="--c:#2563eb"><span>가</span></button>
+          <button type="button" class="rt-color" data-rt-color="#9333ea" title="보라" style="--c:#9333ea"><span>가</span></button>
+        </div>
+        <div id="memoInput" class="rt-editor rt-memo modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none leading-relaxed"
+             contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="예: 가족 모임, 세금 납부, 병원 예약..."></div>
       </div>
 
       <div class="mt-4 flex items-center justify-end gap-2">
@@ -1510,8 +1548,22 @@
           </div>
           <div>
             <label for="taskSummaryInput" class="block text-xs font-semibold text-stone-700 mb-1.5">수행내용</label>
-            <textarea id="taskSummaryInput" rows="8" placeholder="업무 범위, 주요 산출물, 목표 등을 적어 주세요."
-                      class="modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none resize-y leading-relaxed"></textarea>
+            <div class="rt-bar" id="taskSummaryBar" role="toolbar" aria-label="수행내용 서식">
+              <select class="rt-size" data-rt-size title="글자 크기">
+                <option value="" selected disabled>크기</option>
+                <option value="12">작게</option><option value="14">보통</option><option value="17">크게</option><option value="21">아주 크게</option>
+              </select>
+              <button type="button" class="rt-btn rt-bold" data-rt-bold title="굵게 (Ctrl+B)"><b>B</b></button>
+              <span class="rt-sep"></span>
+              <button type="button" class="rt-color" data-rt-color="" title="기본색" style="--c:#44403c"><span>가</span></button>
+              <button type="button" class="rt-color" data-rt-color="#dc2626" title="빨강" style="--c:#dc2626"><span>가</span></button>
+              <button type="button" class="rt-color" data-rt-color="#ea580c" title="주황" style="--c:#ea580c"><span>가</span></button>
+              <button type="button" class="rt-color" data-rt-color="#16a34a" title="초록" style="--c:#16a34a"><span>가</span></button>
+              <button type="button" class="rt-color" data-rt-color="#2563eb" title="파랑" style="--c:#2563eb"><span>가</span></button>
+              <button type="button" class="rt-color" data-rt-color="#9333ea" title="보라" style="--c:#9333ea"><span>가</span></button>
+            </div>
+            <div id="taskSummaryInput" class="rt-editor modal-input w-full rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none leading-relaxed"
+                 contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="업무 범위, 주요 산출물, 목표 등을 적어 주세요."></div>
           </div>
         </div>
         <!-- 히스토리 -->
@@ -1522,8 +1574,14 @@
                     class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none"></select>
           </div>
           <div class="task-hist-form">
-            <input id="taskHistDate" type="date"
-                   class="modal-input rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+            <div class="task-hist-dates">
+              <label class="task-date-lbl"><span id="taskHistDateLbl">계획일</span>
+              <input id="taskHistDate" type="date"
+                     class="modal-input rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" /></label>
+              <label id="taskHistDueWrap" class="task-date-lbl"><span>완료일</span>
+              <input id="taskHistDue" type="date"
+                     class="modal-input rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" /></label>
+            </div>
             <textarea id="taskHistText" rows="2" placeholder="진행 내용 (Ctrl+Enter로 추가)"
                       class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none resize-y"></textarea>
             <button id="addTaskHistBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition self-stretch">추가</button>
@@ -2185,7 +2243,8 @@
         .map((r) => ({
           id: typeof r.id === 'string' && r.id ? r.id : newId('rp'), text: r.text.trim(), start: r.start, freq: r.freq,
           until: isValidDateKey(r.until) && r.until >= r.start ? r.until : '',
-          groupId: typeof r.groupId === 'string' ? r.groupId : '', updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : ''
+          groupId: typeof r.groupId === 'string' ? r.groupId : '', updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : '',
+          ...(typeof r.html === 'string' && r.html ? { html: sanitizeRichHtml(r.html) } : {})
         }));
     }
     function repeatHits(r, key) {
@@ -2216,11 +2275,12 @@
 
     // ----- 지연 계획 · 이행률 -----
     function planDone(t, h) { return t.history.some((x) => x.kind !== 'plan' && x.planId === h.id); }
-    function isPlanLate(t, h) { return h.kind === 'plan' && t.status !== 'done' && h.date < TODAY_DATE_STR && !planDone(t, h); }
-    function latePlansOf(t) { return t.history.filter((h) => isPlanLate(t, h)).sort((a, b) => (a.date < b.date ? -1 : 1)); }
+    function planDue(h) { return h.due && h.due >= h.date ? h.due : h.date; } // 완료일 (없으면 계획일)
+    function isPlanLate(t, h) { return h.kind === 'plan' && t.status !== 'done' && planDue(h) < TODAY_DATE_STR && !planDone(t, h); }
+    function latePlansOf(t) { return t.history.filter((h) => isPlanLate(t, h)).sort((a, b) => (planDue(a) < planDue(b) ? -1 : 1)); }
     function allLatePlans() {
       const out = []; tasks.forEach((t) => latePlansOf(t).forEach((h) => out.push({ t, h })));
-      return out.sort((a, b) => (a.h.date < b.h.date ? -1 : 1));
+      return out.sort((a, b) => (planDue(a.h) < planDue(b.h) ? -1 : 1));
     }
     function taskProgress(t) {
       const plans = t.history.filter((h) => h.kind === 'plan');
@@ -2278,7 +2338,7 @@
       (userMemos[today] || []).forEach((m, i) => todayRows.push({ tag: '메모', cls: 'k-memo', text: m, sub: '', go: `memo:${i}`, date: today }));
       repeatMemosOn(today).forEach((r) => todayRows.push({ tag: '반복', cls: 'k-memo', text: r.text, sub: repeatLabel(r).split(' · ')[0], go: `rep:${r.id}` }));
       milestonesOn(today).forEach((m) => todayRows.push({ tag: '마일스톤', cls: 'k-ms', text: m.name, sub: MS_STARS[m.level], go: `ms:${m.id}` }));
-      const late = allLatePlans().map(({ t, h }) => ({ tag: `${keyDiff(h.date, today)}일 지연`, cls: 'k-late', text: h.text, sub: `${t.name || '제목 없음'} · 계획 ${mdw(h.date)}`, go: `plans:${t.id}:${h.id}` }));
+      const late = allLatePlans().map(({ t, h }) => ({ tag: `${keyDiff(planDue(h), today)}일 지연`, cls: 'k-late', text: h.text, sub: `${t.name || '제목 없음'} · 완료일 ${mdw(planDue(h))}`, go: `plans:${t.id}:${h.id}` }));
       const next = [];
       tasks.forEach((t) => { if (t.status === 'done') return; t.history.forEach((h) => {
         if (h.kind === 'plan' && h.date > today && h.date <= wk) next.push({ date: h.date, tag: mdw(h.date), cls: 'k-plan', text: h.text, sub: t.name || '제목 없음', go: `plans:${t.id}:${h.id}` });
@@ -2356,7 +2416,7 @@
       ['doing', 'wait', 'done'].forEach((st) => tasks.filter((t) => t.status === st).forEach((t) => {
         const done = t.history.filter((h) => h.kind !== 'plan' && h.date >= ws && h.date <= we).sort(byDate);
         const plan = st === 'done' ? [] : t.history.filter((h) => h.kind === 'plan' && h.date >= ns && h.date <= ne).sort(byDate);
-        const late = st === 'done' ? [] : t.history.filter((h) => h.kind === 'plan' && h.date < ns && !planDone(t, h)).sort(byDate);
+        const late = st === 'done' ? [] : t.history.filter((h) => h.kind === 'plan' && planDue(h) < ns && !planDone(t, h)).sort(byDate);
         const rk = risksOfTask(t.id).filter(isRiskActive);
         if (!done.length && !plan.length && !late.length && !rk.length) return;
         shown++;
@@ -2365,7 +2425,7 @@
         const sec = (title, arr, fmt) => { if (!arr.length) return; lines.push(` ○ ${title}`); arr.forEach((x) => lines.push(fmt(x))); };
         sec('이번 주 실적', done, (h) => `  - ${mdw(h.date)} ${h.text.replace(/\n+/g, ' / ')}`);
         sec('다음 주 계획', plan, (h) => `  - ${mdw(h.date)} ${h.text.replace(/\n+/g, ' / ')}`);
-        sec('실적 없는 계획 (이번 주까지)', late, (h) => `  - ${mdw(h.date)} ${h.text.replace(/\n+/g, ' / ')} (실적 없음)`);
+        sec('실적 없는 계획 (이번 주까지)', late, (h) => `  - ${mdw(h.date)}${planDue(h) !== h.date ? ` ~ ${mdw(planDue(h))}` : ''} ${h.text.replace(/\n+/g, ' / ')} (실적 없음)`);
         sec('위험', rk, riskLine);
         lines.push('');
       }));
@@ -2693,7 +2753,20 @@
         color: /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color : MEMO_GROUP_COLORS[i % MEMO_GROUP_COLORS.length]
       }));
     }
+    // 메모 서식: { "YYYY-MM-DD\u0001메모내용": 서식 HTML }
+    let memoRichMap = {};
+    function memoRichOf(dateKey, text) { return memoRichMap[memoGroupKey(dateKey, text)] || ''; }
+    function setMemoRich(dateKey, text, html) {
+      const k = memoGroupKey(dateKey, text);
+      if (html) memoRichMap[k] = html; else delete memoRichMap[k];
+    }
     function pruneMemoGroupMap() {
+      const rich = {};
+      Object.entries(memoRichMap || {}).forEach(([k, html]) => {
+        const [d, ...rest] = k.split('\u0001');
+        if ((userMemos[d] || []).includes(rest.join('\u0001')) && typeof html === 'string') rich[k] = html;
+      });
+      memoRichMap = rich;
       const out = {};
       Object.entries(memoGroupMap || {}).forEach(([k, id]) => {
         const [d, ...rest] = k.split('\u0001'); const text = rest.join('\u0001');
@@ -2769,6 +2842,11 @@
         const mp = JSON.parse(localStorage.getItem('kr_wall_cal_memo_group_map_v1') || '{}');
         memoGroupMap = mp && typeof mp === 'object' ? mp : {};
       } catch (e) { memoGroups = []; memoGroupMap = {}; }
+      try {
+        const rm = JSON.parse(localStorage.getItem('kr_wall_cal_memo_rich_v1') || '{}');
+        memoRichMap = {};
+        if (rm && typeof rm === 'object') Object.entries(rm).forEach(([k, h]) => { if (typeof h === 'string') memoRichMap[k] = sanitizeRichHtml(h); });
+      } catch (e) { memoRichMap = {}; }
       try { repeatMemos = normalizeRepeatMemos(JSON.parse(localStorage.getItem('kr_wall_cal_repeat_memos_v1') || '[]')); } catch (e) { repeatMemos = []; }
       try {
         const savedMilestones = localStorage.getItem('kr_wall_cal_milestones_v1');
@@ -2801,6 +2879,7 @@
         pruneMemoGroupMap();
         localStorage.setItem('kr_wall_cal_memo_groups_v1', JSON.stringify(memoGroups));
         localStorage.setItem('kr_wall_cal_memo_group_map_v1', JSON.stringify(memoGroupMap));
+        localStorage.setItem('kr_wall_cal_memo_rich_v1', JSON.stringify(memoRichMap));
         localStorage.setItem('kr_wall_cal_repeat_memos_v1', JSON.stringify(repeatMemos));
       } catch (e) {
         console.warn('데이터 저장 중 오류 발생:', e);
@@ -3286,9 +3365,12 @@
       if (memoGroupFilter !== 'all' && memoGroupFilter !== 'none' && !memoGroups.some((g) => g.id === memoGroupFilter)) memoGroupFilter = 'all';
       const cnt = (fn) => allItems.filter(fn).length;
       const chip = (val, label, color, n) => `<button type="button" class="mg-chip ${memoGroupFilter === val ? 'is-on' : ''}" data-mg-filter="${escapeHtml(val)}" ${color ? `style="--g:${color}"` : ''}>${color ? '<span class="mg-dot"></span>' : ''}${escapeHtml(label)}${n !== undefined ? ` ${n}` : ''}</button>`;
-      bar.innerHTML = chip('all', '전체', '', allItems.length)
-        + memoGroups.map((g) => chip(g.id, g.name, g.color, cnt((it) => it.group && it.group.id === g.id))).join('')
-        + (memoGroups.length ? chip('none', '그룹 없음', '#a8a29e', cnt((it) => it.kind === 'date' && it.memoIndex >= 0 && !it.group)) : '')
+      // 반복 메모는 날짜마다 세지 않고 1건으로 셈 (기한 없는 반복 포함)
+      const validGid = (r) => (r.groupId && memoGroups.some((g) => g.id === r.groupId) ? r.groupId : '');
+      const repCnt = (gid) => repeatMemos.filter((r) => (gid === undefined ? true : validGid(r) === gid)).length;
+      bar.innerHTML = chip('all', '전체', '', allItems.length + repCnt())
+        + memoGroups.map((g) => chip(g.id, g.name, g.color, cnt((it) => it.group && it.group.id === g.id) + repCnt(g.id))).join('')
+        + (memoGroups.length ? chip('none', '그룹 없음', '#a8a29e', cnt((it) => it.kind === 'date' && it.memoIndex >= 0 && !it.group) + repCnt('')) : '')
         + `<button type="button" class="mg-chip mg-manage" data-mg-manage title="그룹 추가·수정·삭제">⚙ 그룹 관리</button>`;
       bar.querySelectorAll('[data-mg-filter]').forEach((b) => b.addEventListener('click', () => {
         memoGroupFilter = b.dataset.mgFilter; renderUserScheduleList();
@@ -3895,9 +3977,10 @@
           return { name: String(f.name || '').slice(0, 60), path: String(f.path || '').slice(0, 400) };
         }),
         summary: String(t.summary || ''),
+        ...(t.summaryHtml ? { summaryHtml: sanitizeRichHtml(String(t.summaryHtml)) } : {}),
         history: Array.isArray(t.history)
           ? t.history.filter((h) => h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && String(h.text || '').trim())
-              .map((h) => ({ id: String(h.id || newId('h')), kind: h.kind === 'plan' ? 'plan' : 'result', date: h.date, text: String(h.text), ...(h.kind !== 'plan' && h.planId ? { planId: String(h.planId) } : {}) }))
+              .map((h) => ({ id: String(h.id || newId('h')), kind: h.kind === 'plan' ? 'plan' : 'result', date: h.date, text: String(h.text), ...(h.kind === 'plan' ? { due: /^\d{4}-\d{2}-\d{2}$/.test(h.due || '') && h.due >= h.date ? h.due : h.date } : {}), ...(h.kind !== 'plan' && h.planId ? { planId: String(h.planId) } : {}) }))
           : []
       }));
     }
@@ -4114,10 +4197,11 @@
         document.querySelector(`[data-folder-name="${i}"]`).value = f.name;
         document.querySelector(`[data-folder-path="${i}"]`).value = f.path;
       });
-      document.getElementById('taskSummaryInput').value = t.summary || '';
+      document.getElementById('taskSummaryInput').innerHTML = taskSummaryHtml(t);
       updateTaskPeriodInfo();
       document.getElementById('taskStatusSelect').value = t.status;
       document.getElementById('taskHistDate').value = TODAY_DATE_STR;
+      document.getElementById('taskHistDue').value = addDaysKey(TODAY_DATE_STR, 1);
       document.getElementById('taskHistText').value = '';
       const modal = document.getElementById('taskModal');
       modal.classList.remove('hidden');
@@ -4148,8 +4232,12 @@
       return `
             <div class="task-hist-edit">${extraHtml || ''}
               <div class="flex gap-2 items-start">
-                <input type="date" data-edit-date value="${escapeHtml(h.date)}"
-                       class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none" />
+                ${h.kind === 'plan' ? `<div class="task-hist-dates">
+                <label class="task-date-lbl"><span>계획일</span><input type="date" data-edit-date value="${escapeHtml(h.date)}"
+                       class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none" /></label>
+                <label class="task-date-lbl"><span>완료일</span><input type="date" data-edit-due value="${escapeHtml(planDue(h))}"
+                       class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none" /></label></div>` : `<input type="date" data-edit-date value="${escapeHtml(h.date)}"
+                       class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none" />`}
                 <textarea data-edit-text rows="3"
                           class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none resize-y">${escapeHtml(h.text)}</textarea>
               </div>
@@ -4177,15 +4265,19 @@
         const date = dateEl.value; const text = textEl.value.trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast('날짜를 입력해 주세요.'); dateEl.focus(); return; }
         if (!text) { showToast('내용을 입력해 주세요.'); textEl.focus(); return; }
+        const dueEl = form.querySelector('[data-edit-due]');
+        if (dueEl && (!/^\d{4}-\d{2}-\d{2}$/.test(dueEl.value) || dueEl.value < date)) { showToast('완료일은 계획일과 같거나 뒤여야 합니다.'); dueEl.focus(); return; }
         const occEl = form.querySelector('[data-edit-occur]');
-        onSave(date, text, occEl ? occEl.value : undefined);
+        onSave(date, text, occEl ? occEl.value : undefined, dueEl ? dueEl.value : undefined);
       };
       form.querySelector('[data-save-edit]').addEventListener('click', save);
       form.querySelector('[data-cancel-edit]').addEventListener('click', onCancel);
-      [dateEl, textEl, form.querySelector('[data-edit-occur]')].filter(Boolean).forEach((el) => el.addEventListener('keydown', (e) => {
+      [dateEl, textEl, form.querySelector('[data-edit-occur]'), form.querySelector('[data-edit-due]')].filter(Boolean).forEach((el) => el.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onCancel(); }
         else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
       }));
+      const dueEditEl = form.querySelector('[data-edit-due]');
+      if (dueEditEl) dateEl.addEventListener('change', () => { if (/^\d{4}-\d{2}-\d{2}$/.test(dateEl.value) && (!dueEditEl.value || dueEditEl.value < dateEl.value)) dueEditEl.value = addDaysKey(dateEl.value, 1); });
       setTimeout(() => { textEl.focus(); textEl.setSelectionRange(textEl.value.length, textEl.value.length); }, 0);
     }
 
@@ -4217,6 +4309,8 @@
       // 히스토리
       const hl = document.getElementById('taskHistList');
       const histKind = taskTab === 'plan' ? 'plan' : 'result';
+      document.getElementById('taskHistDueWrap').style.display = histKind === 'plan' ? '' : 'none';
+      document.getElementById('taskHistDateLbl').textContent = histKind === 'plan' ? '계획일' : '실적일';
       document.getElementById('taskHistText').placeholder = histKind === 'plan'
         ? '계획 내용 (Ctrl+Enter로 추가)' : '실적 내용 (Ctrl+Enter로 추가)';
       const byDateDesc = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
@@ -4243,7 +4337,7 @@
           return `<div class="rk-link-row">${rs.length
             ? `<button type="button" class="rk-link to-resp" data-goto-result="${escapeHtml(h.id)}" title="연결된 실적 보기"><span>실적 ${rs.length}건 →</span></button>`
             : `<span class="rk-link no-resp"><span>실적 없음</span></span>`}
-            ${isPlanLate(t, h) ? `<span class="rk-link is-late"><span>${keyDiff(h.date, TODAY_DATE_STR)}일 지연</span></span>` : ''}
+            ${isPlanLate(t, h) ? `<span class="rk-link is-late"><span>${keyDiff(planDue(h), TODAY_DATE_STR)}일 지연</span></span>` : ''}
             <button type="button" class="rk-link add-resp" data-add-result="${escapeHtml(h.id)}"><span>+ 실적 기록</span></button>
             <button type="button" class="rk-link add-resp" data-move-kind="${escapeHtml(h.id)}" title="이 항목을 실적으로 옮깁니다"><span>⇄ 실적으로</span></button></div>`;
         }
@@ -4261,7 +4355,7 @@
             ${h.id === editingTaskHistId ? histEditFormHtml(h, h.kind !== 'plan' ? `
               <div class="rk-occur-pick"><label>대상 계획</label>
                 <select data-edit-occur class="modal-input rounded-xl border border-stone-300 px-3 py-1.5 text-sm text-stone-800 focus:outline-none">${planOptions(h.planId || '')}</select></div>` : '') : `
-            <div class="task-hist-date">${escapeHtml(shortDate(h.date))}</div>
+            <div class="task-hist-date">${escapeHtml(shortDate(h.date))}${h.kind === 'plan' ? `<span class="task-hist-due">→ 완료 ${escapeHtml(shortDate(planDue(h)))}</span>` : ''}</div>
             <div class="task-hist-text">${escapeHtml(h.text)}</div>
             ${tLinkHtml(h)}`}
             ${h.id === pendingHistDeleteId ? `
@@ -4276,10 +4370,11 @@
       hl.querySelectorAll('[data-edit-hist]').forEach((b) => b.addEventListener('click', () => {
         editingTaskHistId = b.dataset.editHist; pendingHistDeleteId = null; renderTaskModal();
       }));
-      wireHistEdit(hl, (date, text, planId) => {
+      wireHistEdit(hl, (date, text, planId, due) => {
         const h = t.history.find((x) => x.id === editingTaskHistId);
         if (h) {
           h.date = date; h.text = text;
+          if (h.kind === 'plan') h.due = due || (h.due && h.due >= date ? h.due : date);
           if (h.kind !== 'plan' && planId !== undefined) { if (planId) h.planId = planId; else delete h.planId; }
         }
         editingTaskHistId = null;
@@ -4321,10 +4416,10 @@
       hl.querySelectorAll('[data-move-kind]').forEach((b) => b.addEventListener('click', () => {
         const h = t.history.find((x) => x.id === b.dataset.moveKind); if (!h) return;
         if (h.kind === 'plan') {
-          h.kind = 'result';
+          h.kind = 'result'; delete h.due;
           t.history.forEach((x) => { if (x.planId === h.id) delete x.planId; });
         } else {
-          h.kind = 'plan'; delete h.planId;
+          h.kind = 'plan'; delete h.planId; h.due = h.date;
         }
         touchTask(t); saveTasks(); renderTaskModal(); renderTaskList();
         showToast(`${TASK_HIST_KIND[h.kind]}으로 옮겼습니다.`);
@@ -4415,6 +4510,139 @@
       return `${t.periodStart ? shortDate(t.periodStart) : ''} ~ ${t.periodEnd ? shortDate(t.periodEnd) : ''}`;
     }
 
+    // ----- 수행내용 서식 (글자 크기 · 굵게 · 글자색) -----
+    const RT_SIZES = ['12', '14', '17', '21'];
+    function sanitizeRichHtml(html) {
+      const tpl = document.createElement('template'); tpl.innerHTML = html;
+      const okColor = (c) => /^(#[0-9a-f]{3,6}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))$/i.test(c.trim());
+      const walk = (node) => {
+        [...node.childNodes].forEach((n) => {
+          if (n.nodeType === 3) { if (n.data.includes('\u200B')) n.data = n.data.replace(/\u200B/g, ''); return; }
+          if (n.nodeType !== 1) { n.remove(); return; }
+          walk(n);
+          const tag = n.tagName;
+          if (tag === 'BR') { [...n.attributes].forEach((a) => n.removeAttribute(a.name)); return; }
+          if (['B', 'STRONG', 'DIV', 'P', 'SPAN', 'FONT'].includes(tag)) {
+            const st = [];
+            const fs = n.style && n.style.fontSize; const col = n.style && n.style.color; const fw = n.style && n.style.fontWeight;
+            if (fs && RT_SIZES.includes(String(parseInt(fs, 10)))) st.push(`font-size:${parseInt(fs, 10)}px`);
+            if (col && okColor(col)) st.push(`color:${col}`);
+            if (tag === 'FONT' && n.getAttribute('color') && okColor(n.getAttribute('color'))) st.push(`color:${n.getAttribute('color')}`);
+            if (fw && (fw === 'bold' || parseInt(fw, 10) >= 600)) st.push('font-weight:700');
+            let el = n;
+            if (tag === 'FONT') { el = document.createElement('span'); while (n.firstChild) el.appendChild(n.firstChild); n.replaceWith(el); }
+            [...el.attributes].forEach((a) => el.removeAttribute(a.name));
+            if (st.length && el.tagName !== 'B' && el.tagName !== 'STRONG') el.setAttribute('style', st.join(';'));
+            if (el.tagName === 'SPAN' && !st.length) el.replaceWith(...el.childNodes);
+            return;
+          }
+          n.replaceWith(...n.childNodes); // 그 밖의 태그는 글자만 남김
+        });
+      };
+      walk(tpl.content);
+      return tpl.innerHTML;
+    }
+    function taskSummaryHtml(t) {
+      if (t.summaryHtml) return t.summaryHtml;
+      return escapeHtml(t.summary || '').replace(/\n/g, '<br>');
+    }
+    // 서식 편집기에서 글자·서식 꺼내기 (서식이 없으면 html 은 '')
+    function richEditorValue(ed) {
+      const html = sanitizeRichHtml(ed.innerHTML);
+      return { text: ed.innerText.replace(/\u200B/g, '').replace(/\n$/, ''), html: /<(b|strong|span)\b/i.test(html) ? html : '' };
+    }
+    function setupRichSummary() {
+      const ed = document.getElementById('taskSummaryInput');
+      setupRichEditor(ed, document.getElementById('taskSummaryBar'), () => {
+        const t = currentTask(); if (!t) return;
+        const v = richEditorValue(ed);
+        t.summary = v.text;
+        if (v.html) t.summaryHtml = v.html; else delete t.summaryHtml;
+        touchTask(t); saveTasks(); renderTaskList();
+      });
+    }
+    function setupRichEditor(ed, bar, onChange) {
+      let savedRange = null;
+      const keepRange = () => { const sel = window.getSelection(); if (sel.rangeCount && ed.contains(sel.anchorNode)) savedRange = sel.getRangeAt(0).cloneRange(); };
+      const restoreRange = () => { ed.focus(); if (savedRange && ed.contains(savedRange.startContainer)) { const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(savedRange); } };
+      const save = () => {
+        if (!ed.textContent.trim() && !ed.querySelector('br + br, div')) ed.innerHTML = '';
+        if (onChange) onChange();
+      };
+      const syncBold = () => { bar.querySelector('[data-rt-bold]').classList.toggle('is-on', document.queryCommandState('bold')); };
+      // execCommand 결과(font 태그)를 span 스타일로 바꿈
+      const fixFonts = (sizePx, color) => {
+        ed.querySelectorAll('font').forEach((f) => {
+          const sp = document.createElement('span');
+          if (sizePx && f.getAttribute('size') === '7') sp.style.fontSize = sizePx + 'px';
+          else if (f.style.fontSize) sp.style.fontSize = f.style.fontSize;
+          const c = f.getAttribute('color');
+          if (c && color !== undefined) { if (color) sp.style.color = color; }
+          else if (c) sp.style.color = c;
+          while (f.firstChild) sp.appendChild(f.firstChild);
+          sp.querySelectorAll('span').forEach((x) => { if (sizePx) x.style.fontSize = ''; if (color !== undefined) x.style.color = ''; });
+          f.replaceWith(sp);
+        });
+        if (sizePx === '14') ed.querySelectorAll('span[style*="font-size: 14px"]').forEach((sp) => { sp.style.fontSize = ''; });
+      };
+      // 선택한 글자가 없으면: 커서 자리에 서식 칸을 만들어 이어서 쓰는 글자에 적용
+      const caretStyle = (st) => {
+        const sel = window.getSelection(); let range = sel.getRangeAt(0);
+        if (!ed.contains(range.startContainer)) return;
+        const anc = (prop) => { let n = range.startContainer; while (n && n !== ed) { if (n.nodeType === 1 && n.style && n.style[prop]) return n; n = n.parentNode; } return null; };
+        const prop = 'color' in st ? 'color' : 'fontSize';
+        const val = st[prop];
+        if (!val) { // 기본값으로: 서식이 걸린 칸 밖으로 빠져나감
+          const a = anc(prop);
+          if (!a) { keepRange(); return; }
+          range = document.createRange(); range.setStartAfter(a); range.collapse(true);
+        }
+        const sp = document.createElement('span');
+        if (val) sp.style[prop] = val;
+        sp.textContent = '\u200B';
+        range.insertNode(sp);
+        const r = document.createRange(); r.setStart(sp.firstChild, 1); r.collapse(true);
+        sel.removeAllRanges(); sel.addRange(r);
+        keepRange(); ed.focus();
+      };
+      ed.addEventListener('input', () => { keepRange(); save(); });
+      document.addEventListener('selectionchange', () => { if (document.activeElement === ed) keepRange(); });
+      ed.addEventListener('keyup', () => { keepRange(); syncBold(); });
+      ed.addEventListener('mouseup', () => { keepRange(); syncBold(); });
+      ed.addEventListener('blur', keepRange);
+      ed.addEventListener('paste', (e) => { // 붙여넣기는 글자만
+        e.preventDefault();
+        const txt = (e.clipboardData || window.clipboardData).getData('text/plain');
+        document.execCommand('insertText', false, txt);
+      });
+      bar.addEventListener('mousedown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+      bar.querySelector('[data-rt-bold]').addEventListener('click', () => {
+        restoreRange(); document.execCommand('styleWithCSS', false, false); document.execCommand('bold'); syncBold(); keepRange(); save();
+      });
+      const sizeSel = bar.querySelector('[data-rt-size]');
+      sizeSel.addEventListener('change', () => {
+        const px = sizeSel.value; sizeSel.value = '';
+        restoreRange();
+        const sel = window.getSelection();
+        if (!sel.rangeCount) return;
+        if (sel.isCollapsed) { caretStyle({ fontSize: px === '14' ? '' : px + 'px' }); return; }
+        document.execCommand('styleWithCSS', false, false);
+        document.execCommand('fontSize', false, '7'); fixFonts(px); keepRange(); save();
+      });
+      bar.querySelectorAll('[data-rt-color]').forEach((b) => b.addEventListener('click', () => {
+        const color = b.dataset.rtColor;
+        restoreRange();
+        const sel = window.getSelection();
+        if (!sel.rangeCount) return;
+        if (sel.isCollapsed) { caretStyle({ color }); return; }
+        document.execCommand('styleWithCSS', false, false);
+        document.execCommand('foreColor', false, color || '#010203');
+        fixFonts(undefined, color);
+        if (!color) ed.querySelectorAll('span').forEach((sp) => { if (/rgb\(1, 2, 3\)|#010203/i.test(sp.style.color)) sp.style.color = ''; });
+        keepRange(); save();
+      }));
+    }
+
     // ----- 업무 보고서 (읽기 전용 HTML 한 장) -----
     async function buildTaskReportHtml(t) {
       const esc = escapeHtml;
@@ -4435,7 +4663,7 @@
       const planHtml = plans.map((p) => {
         const rs = results.filter((r) => r.planId === p.id);
         return `<div class="plan ${rs.length ? '' : 'is-empty'}">
-          <div class="plan-head"><span class="d">${esc(shortDate(p.date))}</span><span class="tag ${rs.length ? 'ok' : 'none'}">${rs.length ? `실적 ${rs.length}건` : '실적 없음'}</span></div>
+          <div class="plan-head"><span class="d">계획 ${esc(shortDate(p.date))}</span><span class="d due">→ 완료 ${esc(shortDate(planDue(p)))}</span><span class="tag ${rs.length ? 'ok' : 'none'}">${rs.length ? `실적 ${rs.length}건` : '실적 없음'}</span>${isPlanLate(t, p) ? `<span class="tag late">${keyDiff(planDue(p), TODAY_DATE_STR)}일 지연</span>` : ''}</div>
           <div class="plan-text">${nl(p.text)}</div>
           ${rs.length ? `<ul class="res">${rs.map(resRow).join('')}</ul>` : ''}
         </div>`;
@@ -4467,7 +4695,8 @@
   .d{font-size:12px;font-weight:800;color:#4c5fd5;white-space:nowrap}
   .plan-text{font-size:14px;font-weight:700;margin-top:2px}
   .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
-  .tag.ok{background:rgba(13,138,122,.1);color:#0d8a7a}.tag.none{background:rgba(234,88,12,.1);color:#c2410c}
+  .tag.ok{background:rgba(13,138,122,.1);color:#0d8a7a}.tag.none{background:rgba(234,88,12,.1);color:#c2410c}.tag.late{background:rgba(220,38,38,.1);color:#dc2626}
+  .d.due{color:#78716c}
   ul.res{list-style:none;margin:10px 0 0;padding:10px 0 0 12px;border-top:1px dashed #e7e3db}
   ul.res li{display:flex;gap:10px;font-size:13.5px;margin:4px 0}
   ul.res .d{color:#0d8a7a}
@@ -4497,7 +4726,7 @@
     <div><b>수행인력</b><span>${esc(t.members || '-')}</span></div>
     <div><b>계획 이행</b><span>${plans.length ? `${doneN} / ${plans.length}건` : '-'}</span></div>
   </div>
-  ${t.summary ? `<h2>수행내용</h2><div class="summary">${nl(t.summary)}</div>` : ''}
+  ${t.summary.trim() ? `<h2>수행내용</h2><div class="summary">${taskSummaryHtml(t)}</div>` : ''}
   <h2>계획 대비 실적 <small>계획 ${plans.length} · 실적 ${results.length}</small></h2>
   ${plans.length ? planHtml : '<p class="empty">등록된 계획이 없습니다.</p>'}
   ${orphan.length ? `<h2>기타 실적 <small>계획과 연결되지 않은 실적 ${orphan.length}건</small></h2><ul class="res flat">${orphan.map(resRow).join('')}</ul>` : ''}
@@ -4558,6 +4787,11 @@
       if (!text) { textEl.focus(); return; }
       const kind = taskTab === 'plan' ? 'plan' : 'result';
       const rec = { id: newId('h'), kind, date, text };
+      if (kind === 'plan') {
+        const due = document.getElementById('taskHistDue').value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(due) || due < date) { showToast('완료일은 계획일과 같거나 뒤여야 합니다.'); return; }
+        rec.due = due;
+      }
       if (kind === 'result') { const pid = document.getElementById('taskHistPlan').value; if (pid) rec.planId = pid; }
       t.history.push(rec);
       touchTask(t); saveTasks();
@@ -4645,13 +4879,17 @@
       bindField('taskPeriodStart', 'periodStart', updateTaskPeriodInfo);
       bindField('taskPeriodEnd', 'periodEnd', updateTaskPeriodInfo);
       bindField('taskMembersInput', 'members');
-      bindField('taskSummaryInput', 'summary');
+      setupRichSummary();
+      setupRichEditor(document.getElementById('memoInput'), document.getElementById('memoInputBar'));
       document.getElementById('taskStatusSelect').addEventListener('change', (e) => {
         const t = currentTask(); if (!t) return;
         t.status = e.target.value; touchTask(t); saveTasks(); renderTaskList();
       });
       document.querySelectorAll('.task-tab').forEach((b) => b.addEventListener('click', () => { taskTab = b.dataset.tab; pendingHistDeleteId = null; pendingAttDeleteId = null; editingTaskHistId = null; renderTaskModal(); }));
       document.getElementById('addTaskHistBtn').addEventListener('click', addTaskHistory);
+      document.getElementById('taskHistDate').addEventListener('change', (e) => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) document.getElementById('taskHistDue').value = addDaysKey(e.target.value, 1);
+      });
       document.getElementById('exportTaskReportBtn').addEventListener('click', exportTaskReport);
       document.querySelectorAll('[data-folder-name], [data-folder-path]').forEach((el) => el.addEventListener('input', () => {
         const t = currentTask(); if (!t) return;
@@ -5322,6 +5560,7 @@
         userMemos: JSON.parse(JSON.stringify(userMemos)),
         memoGroups: JSON.parse(JSON.stringify(memoGroups)),
         memoGroupMap: { ...memoGroupMap },
+        memoRichMap: { ...memoRichMap },
         repeatMemos: JSON.parse(JSON.stringify(repeatMemos)),
         customHolidays: { ...savedCustomHolidays },
         customBottomNotes: { ...taxMemos },
@@ -5686,7 +5925,7 @@ ${merges}
     }
     async function clearAllUserData() {
       userMemos = {}; taxMemos = {}; savedCustomHolidays = {};
-      milestones = []; bookmarks = []; memoGroups = []; memoGroupMap = {}; memoGroupFilter = 'all'; repeatMemos = [];
+      milestones = []; bookmarks = []; memoGroups = []; memoGroupMap = {}; memoRichMap = {}; memoGroupFilter = 'all'; repeatMemos = [];
       tasks = []; risks = [];
       if (taskDbReady) { try { await idbTx('readwrite', (st) => st.clear()); } catch (e) { console.warn('첨부 저장소 비우기 실패:', e); } }
       attachments.forEach((a) => { if (thumbUrls.has(a.id)) { URL.revokeObjectURL(thumbUrls.get(a.id)); thumbUrls.delete(a.id); } });
@@ -5734,6 +5973,9 @@ ${merges}
       });
       if (parsed.memoGroupMap && typeof parsed.memoGroupMap === 'object') {
         Object.entries(parsed.memoGroupMap).forEach(([k, id]) => { if (typeof id === 'string' && memoGroups.some((g) => g.id === id)) memoGroupMap[k] = id; });
+      }
+      if (parsed.memoRichMap && typeof parsed.memoRichMap === 'object') {
+        Object.entries(parsed.memoRichMap).forEach(([k, h]) => { if (typeof h === 'string' && h) memoRichMap[k] = sanitizeRichHtml(h); });
       }
 
       Object.entries(importedMemos).forEach(([dateKey, value]) => {
@@ -5830,7 +6072,7 @@ ${merges}
       const deleteBtn = document.getElementById('deleteMemoBtn');
       const label = document.getElementById('memoInputLabel');
       document.getElementById('memoToMilestoneBtn').classList.toggle('hidden', target.type !== 'date' || !target.key);
-      const repRow = target.type === 'date' || target.type === 'rep';
+      const repRow = target.type === 'date' || target.type === 'rep' || target.type === 'edit';
       document.getElementById('memoRepeatRow').style.display = repRow ? '' : 'none';
       document.getElementById('memoRepeatInfo').style.display = target.type === 'rep' ? '' : 'none';
       const repObj = target.type === 'rep' ? repeatMemos.find((x) => x.id === target.repId) : null;
@@ -5847,7 +6089,10 @@ ${merges}
       }
 
       const input = document.getElementById('memoInput');
-      input.value = target.type === 'edit' || target.type === 'rep' ? (target.value || '') : '';
+      const plainHtml = (v) => escapeHtml(v || '').replace(/\n/g, '<br>');
+      input.innerHTML = target.type === 'edit' ? (memoRichOf(target.key, target.value || '') || plainHtml(target.value))
+        : target.type === 'rep' ? ((repObj && repObj.html) || plainHtml(target.value)) : '';
+      document.getElementById('memoInputBar').style.display = target.type === 'tax' ? 'none' : '';
       const curGroup = target.type === 'edit' && target.key ? memoGroupOf(target.key, target.value || '') : null;
       fillMemoGroupSelect(curGroup ? curGroup.id
         : (target.type !== 'edit' && memoGroupFilter !== 'all' && memoGroupFilter !== 'none' ? memoGroupFilter : ''));
@@ -6120,7 +6365,9 @@ ${merges}
 
       document.getElementById('saveMemoBtn').addEventListener('click', () => {
         if (!activeEditTarget) return;
-        const val = document.getElementById('memoInput').value.trim();
+        const rv = richEditorValue(document.getElementById('memoInput'));
+        const val = rv.text.trim();
+        const html = val ? rv.html : '';
         const t = activeEditTarget;
 
         const gSel = document.getElementById('memoGroupSelect').value;
@@ -6134,23 +6381,29 @@ ${merges}
             if (!val) repeatMemos.splice(i, 1);
             else if (!freq) { // 반복 해제 → 시작일의 일반 메모
               repeatMemos.splice(i, 1);
-              userMemos[t.key] = [...(userMemos[t.key] || []), val]; setMemoGroup(t.key, val, gid);
-            } else Object.assign(repeatMemos[i], { text: val, freq, until, groupId: gid, updatedAt: new Date().toISOString() });
+              userMemos[t.key] = [...(userMemos[t.key] || []), val]; setMemoGroup(t.key, val, gid); setMemoRich(t.key, val, html);
+            } else {
+              Object.assign(repeatMemos[i], { text: val, freq, until, groupId: gid, updatedAt: new Date().toISOString() });
+              if (html) repeatMemos[i].html = html; else delete repeatMemos[i].html;
+            }
           }
           selectedScheduleKey = null;
         } else if (t.type === 'date' && val && freq) {
-          repeatMemos.push({ id: newId('rp'), text: val, start: t.key, freq, until, groupId: gid, updatedAt: new Date().toISOString() });
+          repeatMemos.push({ id: newId('rp'), text: val, start: t.key, freq, until, groupId: gid, updatedAt: new Date().toISOString(), ...(html ? { html } : {}) });
         } else if (t.type === 'edit') {
           const list = [...(userMemos[t.key] || [])];
-          if (list[t.index] !== undefined) setMemoGroup(t.key, list[t.index], '');
-          if (val) { list[t.index] = val; setMemoGroup(t.key, val, gid); }
+          if (list[t.index] !== undefined) { setMemoGroup(t.key, list[t.index], ''); setMemoRich(t.key, list[t.index], ''); }
+          if (val && freq) { // 일반 메모 → 반복 메모로 전환 (이 날짜가 시작일)
+            list.splice(t.index, 1);
+            repeatMemos.push({ id: newId('rp'), text: val, start: t.key, freq, until, groupId: gid, updatedAt: new Date().toISOString(), ...(html ? { html } : {}) });
+          } else if (val) { list[t.index] = val; setMemoGroup(t.key, val, gid); setMemoRich(t.key, val, html); }
           else list.splice(t.index, 1);
           if (list.length) userMemos[t.key] = list;
           else delete userMemos[t.key];
           selectedScheduleKey = null;
         } else if (activeEditTarget.type === 'date') {
           // 날짜 클릭 창: 새 일정 1건 추가 (기존 일정은 그대로)
-          if (val) { userMemos[t.key] = [...(userMemos[t.key] || []), val]; setMemoGroup(t.key, val, gid); }
+          if (val) { userMemos[t.key] = [...(userMemos[t.key] || []), val]; setMemoGroup(t.key, val, gid); setMemoRich(t.key, val, html); }
 
         } else if (activeEditTarget.type === 'tax') {
           const defaultVal = getDefaultTaxText(activeEditTarget.key).trim();
