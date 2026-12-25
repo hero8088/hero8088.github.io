@@ -265,6 +265,32 @@
     :root[data-theme="dark"] .info-btn { color: #a8a29e; background: #2a2926; border-color: #44403c; }
     /* 우측 상단 설정 메뉴 */
     .set-wrap { position: absolute; top: 8px; right: 10px; z-index: 30; }
+    .cat-wrap { position: absolute; top: 8px; left: 10px; z-index: 30; }
+    .cat-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border-radius: 9px; font-size: 12.5px; font-weight: 800; color: #0d8a7a; background: rgba(13,138,122,.08); border: 1px solid rgba(13,138,122,.25); }
+    .cat-btn svg { width: 15px; height: 15px; }
+    .cat-btn em { font-style: normal; font-size: 10px; color: #78716c; }
+    .cat-btn:hover, .cat-btn[aria-expanded="true"] { background: #fff; border-color: #0d8a7a; }
+    .cat-menu { position: absolute; top: 36px; left: 0; min-width: 190px; background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,.14); padding: 6px; }
+    .cat-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; color: #292524; text-align: left; }
+    .cat-item:hover { background: #f5f5f4; }
+    .cat-item .ck { width: 14px; color: #0d8a7a; font-weight: 900; }
+    .cat-item.is-cur { color: #0d8a7a; font-weight: 800; }
+    .cat-sep { height: 1px; background: #eeebe5; margin: 5px 4px; }
+    .cat-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; }
+    .cat-list li:hover { background: #faf8f4; }
+    .cat-list input { flex: 1; min-width: 0; font-size: 13px; padding: 5px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #292524; }
+    .cat-list input:focus { border-color: #0d8a7a; outline: none; background: #fff; }
+    .cat-list .cat-tag { font-size: 10.5px; font-weight: 800; color: #0d8a7a; background: rgba(13,138,122,.1); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .cat-list .cat-del { font-size: 11.5px; font-weight: 700; color: #a8a29e; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+    .cat-list .cat-del:hover { color: #e03131; background: #fef2f2; }
+    .cat-list .cat-del.is-armed { color: #fff; background: #e03131; }
+    :root[data-theme="dark"] .cat-btn { color: #4fd1bd; background: rgba(79,209,189,.1); border-color: rgba(79,209,189,.3); }
+    :root[data-theme="dark"] .cat-btn:hover, :root[data-theme="dark"] .cat-btn[aria-expanded="true"] { background: #2a2926; }
+    :root[data-theme="dark"] .cat-menu { background: #2a2926; border-color: #44403c; }
+    :root[data-theme="dark"] .cat-item { color: #ece9e2; }
+    :root[data-theme="dark"] .cat-item:hover, :root[data-theme="dark"] .cat-list li:hover { background: #34322e; }
+    :root[data-theme="dark"] .cat-list input { color: #ece9e2; }
+    :root[data-theme="dark"] .cat-list input:focus { background: #1f1e1c; }
     .set-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9px; color: #78716c; background: transparent; border: 1px solid transparent; transition: color .12s, background-color .12s, border-color .12s, transform .25s; }
     .set-btn svg { width: 19px; height: 19px; }
     .set-btn:hover, .set-btn[aria-expanded="true"] { color: #0d8a7a; background: #fff; border-color: #d6d3d1; }
@@ -1156,6 +1182,14 @@
 
   <!-- 메인 달력 시트 -->
   <main id="calendarSheet" class="calendar-sheet relative order-1 lg:order-2 lg:col-span-8 w-full p-4 sm:p-7 rounded-sm select-none">
+    <!-- 카테고리 전환: 좌측 상단 -->
+    <div class="cat-wrap no-print">
+      <button id="catBtn" type="button" class="cat-btn" aria-haspopup="menu" aria-expanded="false" title="카테고리 전환">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.8 4.2c0-.7.5-1.2 1.2-1.2h3l1.4 1.5h5.6c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3c-.7 0-1.2-.5-1.2-1.2z"/></svg>
+        <span id="catBtnName"></span><em>▾</em>
+      </button>
+      <div id="catMenu" class="cat-menu hidden" role="menu" aria-label="카테고리"></div>
+    </div>
     <!-- 설정(기능) 메뉴: 우측 상단 -->
     <div class="set-wrap no-print">
       <button id="settingsBtn" type="button" class="set-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="settingsMenu" title="설정 · 기능">
@@ -1788,6 +1822,44 @@
     </div>
   </div>
 
+  <!-- 카테고리 관리 -->
+  <div id="catModal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="s2-card bg-white rounded-2xl shadow-2xl w-full max-w-md border border-stone-200 flex flex-col max-h-[90vh]" role="dialog" aria-modal="true" aria-labelledby="catTitle">
+      <div class="s2-head"><div><h3 id="catTitle">카테고리 관리</h3><span class="s2-sub">카테고리마다 메모·마일스톤·주요업무·위험·첨부를 따로 저장합니다. 백업·복원도 지금 카테고리만 대상입니다.</span></div><button type="button" class="s2-x" data-s2-close aria-label="닫기">&times;</button></div>
+      <div class="s2-body">
+        <ul id="catList" class="cat-list"></ul>
+        <div class="flex items-center gap-2 mt-3">
+          <input id="catAddName" type="text" maxlength="20" placeholder="새 카테고리 이름 (예: 공부)"
+                 class="modal-input flex-1 min-w-0 rounded-xl border border-stone-300 px-3 py-2 text-sm text-stone-800 focus:outline-none" />
+          <button id="catAddBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">추가</button>
+        </div>
+      </div>
+      <div class="s2-foot"><span class="s2-sub">테마·음력 숨김 같은 화면 설정은 모든 카테고리에 같이 적용됩니다.</span><button type="button" class="s2-btn" data-s2-close>닫기</button></div>
+    </div>
+  </div>
+
+  <!-- 전체 백업 방식 선택 -->
+  <div id="backupModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+      <div class="px-5 pt-5 pb-2">
+        <h3 id="backupTitle" class="text-base font-black text-stone-900">전체 백업</h3>
+        <p id="backupInfo" class="mt-1 text-xs text-stone-500 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-2 space-y-2">
+        <label class="rs-opt"><input type="radio" name="backupMode" value="keep" checked />
+          <span><b>백업만 하기</b><em>지금 데이터를 JSON 파일로 저장하고, 달력 내용은 그대로 둡니다.</em></span></label>
+        <label class="rs-opt is-danger"><input type="radio" name="backupMode" value="reset" />
+          <span><b>백업 후 초기화</b><em>백업 파일 저장이 끝나면 지금 카테고리의 메모·그룹·마일스톤·주요업무·위험·이미지·첨부 파일을 모두 지웁니다. 추가한 공휴일도 지워지고, 테마 같은 화면 설정은 유지됩니다. 새 프로젝트를 시작할 때 쓰세요.</em></span></label>
+        <label id="backupConfirmRow" class="rs-confirm hidden"><input id="backupConfirmCheck" type="checkbox" />
+          <span>백업 후 현재 데이터가 모두 삭제되며, 되살리려면 이 백업 파일로 복원해야 한다는 것을 확인했습니다.</span></label>
+      </div>
+      <div class="flex justify-end gap-2 px-5 py-3 mt-2 border-t border-stone-100">
+        <button id="backupCancelBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition">취소</button>
+        <button id="backupOkBtn" type="button" class="modal-save px-4 py-2 rounded-xl text-xs font-semibold text-white transition">백업</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 전체 복원 방식 선택 -->
   <div id="restoreModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4 no-print">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-stone-200 overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
@@ -1799,7 +1871,7 @@
         <label class="rs-opt"><input type="radio" name="restoreMode" value="merge" checked />
           <span><b>현재 데이터와 합치기</b><em>지금 내용은 그대로 두고 백업 내용을 더합니다. 같은 업무·위험은 더 최근에 수정된 쪽을 남깁니다.</em></span></label>
         <label class="rs-opt is-danger"><input type="radio" name="restoreMode" value="replace" />
-          <span><b>현재 데이터 삭제 후 복원</b><em>메모·그룹·마일스톤·주요업무·위험·이미지·첨부 파일을 모두 지우고 백업 내용으로 바꿉니다. 화면 설정은 유지됩니다.</em></span></label>
+          <span><b>현재 데이터 삭제 후 복원</b><em>지금 카테고리의 메모·그룹·마일스톤·주요업무·위험·이미지·첨부 파일을 모두 지우고 백업 내용으로 바꿉니다. 다른 카테고리와 화면 설정은 유지됩니다.</em></span></label>
         <label id="restoreConfirmRow" class="rs-confirm hidden"><input id="restoreConfirmCheck" type="checkbox" />
           <span>현재 데이터가 모두 삭제되며 되돌릴 수 없다는 것을 확인했습니다.</span></label>
       </div>
@@ -1990,6 +2062,31 @@
 
   <script>
     /**
+     * 0. 카테고리 (업무 · 공부 등) — 카테고리마다 데이터를 따로 저장
+     *    기본 카테고리(main)는 예전 저장 키를 그대로 쓰고, 나머지는 kr_wall_cal_c_<id>__ 접두사를 붙임
+     */
+    var CAT_LIST_KEY = 'kr_wall_cal_categories_v1', CAT_CUR_KEY = 'kr_wall_cal_category_cur';
+    var CAT_DATA_KEYS = ['cell_view', 'last_backup', 'brief_seen', 'auto_backup_last', 'memos_v1', 'tax_v1', 'custom_holidays_v1', 'memo_groups_v1', 'memo_group_map_v1', 'memo_rich_v1', 'repeat_memos_v1', 'milestones_v1', 'risks_v1', 'bookmarks_v1', 'tasks_v1'];
+    var categories = (function () {
+      try {
+        const l = JSON.parse(localStorage.getItem(CAT_LIST_KEY) || 'null');
+        if (Array.isArray(l) && l.some((c) => c && c.id === 'main')) return l.filter((c) => c && /^[a-z0-9]+$/.test(c.id) && String(c.name || '').trim()).map((c) => ({ id: c.id, name: String(c.name).trim().slice(0, 20) }));
+      } catch (e) { /* 무시 */ }
+      return [{ id: 'main', name: '업무' }];
+    })();
+    var currentCatId = (function () { let c = ''; try { c = localStorage.getItem(CAT_CUR_KEY) || ''; } catch (e) { /* 무시 */ } return categories.some((x) => x.id === c) ? c : 'main'; })();
+    function currentCat() { return categories.find((c) => c.id === currentCatId) || categories[0]; }
+    function catKey(k, id) { id = id || currentCatId; return id === 'main' ? k : `kr_wall_cal_c_${id}__${k.replace(/^kr_wall_cal_/, '')}`; }
+    function catDbName(id) { id = id || currentCatId; return id === 'main' ? 'kr_wall_cal_files' : `kr_wall_cal_files__${id}`; }
+    function catFileTag(id) { const c = categories.find((x) => x.id === (id || currentCatId)); return (c ? c.name : '').replace(/[\\/:*?"<>|\s]+/g, '_'); }
+    function saveCategories() { try { localStorage.setItem(CAT_LIST_KEY, JSON.stringify(categories)); } catch (e) { /* 무시 */ } }
+    function switchCategory(id) {
+      if (id === currentCatId || !categories.some((c) => c.id === id)) return;
+      try { localStorage.setItem(CAT_CUR_KEY, id); } catch (e) { /* 무시 */ }
+      location.reload();
+    }
+
+    /**
      * 1. 기본 달력 상수 및 내장 데이터 (Export 대상에서 제외됨)
      */
     const MONTH_NAMES_ENG = [
@@ -2164,7 +2261,7 @@
     let scheduleSearchText = '';
     // 달력 칸에 띄울 대상: task(주요업무 계획) | memo | risk | milestone
     const CELL_VIEWS = { task: '주요업무 계획', memo: '사용자 메모', risk: '위험 대응기한', milestone: '마일스톤' };
-    let cellView = (() => { try { const v = localStorage.getItem('kr_wall_cal_cell_view'); return CELL_VIEWS[v] ? v : 'task'; } catch (e) { return 'task'; } })();
+    let cellView = (() => { try { const v = localStorage.getItem(catKey('kr_wall_cal_cell_view')); return CELL_VIEWS[v] ? v : 'task'; } catch (e) { return 'task'; } })();
     function cellItemsFor(dateKey, dayMemos) {
       if (cellView === 'memo') {
         return dayMemos.map((m, i) => { const mg = memoGroupOf(dateKey, m); return { text: m, cls: 'v-memo', bar: mg ? mg.color : '', title: (mg ? '[' + mg.name + '] ' : '') + m, open: 'memo:' + i }; })
@@ -2188,7 +2285,7 @@
     function setCellView(v) {
       if (!CELL_VIEWS[v]) return;
       cellView = v;
-      try { localStorage.setItem('kr_wall_cal_cell_view', v); } catch (e) { /* 무시 */ }
+      try { localStorage.setItem(catKey('kr_wall_cal_cell_view'), v); } catch (e) { /* 무시 */ }
       renderCalendar();
       showToast(`달력에 ${CELL_VIEWS[v]}을(를) 표시합니다.`);
     }
@@ -2301,7 +2398,7 @@
 
     // ----- 백업 알림 -----
     function backupAgeDays() {
-      let v = null; try { v = localStorage.getItem('kr_wall_cal_last_backup'); } catch (e) { /* 무시 */ }
+      let v = null; try { v = localStorage.getItem(catKey('kr_wall_cal_last_backup')); } catch (e) { /* 무시 */ }
       return isValidDateKey(v) ? Math.max(0, keyDiff(v, TODAY_DATE_STR)) : null;
     }
     function hasAnyUserData() {
@@ -2309,7 +2406,7 @@
     }
     function backupNeeded() { if (!hasAnyUserData()) return false; const d = backupAgeDays(); return d === null || d >= BACKUP_REMIND_DAYS; }
     function backupAgeText() { const d = backupAgeDays(); return d === null ? '아직 전체 백업을 받은 적이 없습니다' : d === 0 ? '마지막 백업: 오늘' : `마지막 백업: ${d}일 전`; }
-    function markBackupDone() { try { localStorage.setItem('kr_wall_cal_last_backup', TODAY_DATE_STR); } catch (e) { /* 무시 */ } updateBackupNotice(); }
+    function markBackupDone() { try { localStorage.setItem(catKey('kr_wall_cal_last_backup'), TODAY_DATE_STR); } catch (e) { /* 무시 */ } updateBackupNotice(); }
     function updateBackupNotice() {
       const need = backupNeeded();
       let abWarn = false; try { abWarn = abNeedsAttention(); } catch (e) { /* 초기화 전 */ }
@@ -2393,9 +2490,9 @@
     function maybeAutoBrief() {
       try {
         if (localStorage.getItem('kr_wall_cal_brief_auto') === '0') return;
-        if (localStorage.getItem('kr_wall_cal_brief_seen') === TODAY_DATE_STR) return;
+        if (localStorage.getItem(catKey('kr_wall_cal_brief_seen')) === TODAY_DATE_STR) return;
         if (!hasAnyUserData()) return;
-        localStorage.setItem('kr_wall_cal_brief_seen', TODAY_DATE_STR);
+        localStorage.setItem(catKey('kr_wall_cal_brief_seen'), TODAY_DATE_STR);
       } catch (e) { return; }
       if (document.querySelector('.fixed.inset-0.flex')) return; // 다른 창이 열려 있으면 띄우지 않음
       if (renderBrief() || backupNeeded()) s2Open('briefModal');
@@ -2592,7 +2689,7 @@
     async function abSet(k, v) { const db = await abDb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); if (v === undefined) tx.objectStore('kv').delete(k); else tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
     const abSupported = () => typeof window.showDirectoryPicker === 'function';
     let abState = { handle: null, perm: 'none', lastError: '' };
-    function abLast() { try { return localStorage.getItem('kr_wall_cal_auto_backup_last') || ''; } catch (e) { return ''; } }
+    function abLast() { try { return localStorage.getItem(catKey('kr_wall_cal_auto_backup_last')) || ''; } catch (e) { return ''; } }
     function abKeep() { try { return Number(localStorage.getItem('kr_wall_cal_auto_backup_keep')) || 7; } catch (e) { return 7; } }
     async function abLoad() {
       if (!abSupported() || !window.indexedDB) return;
@@ -2604,14 +2701,15 @@
     async function abWrite() {
       const h = abState.handle; if (!h) throw new Error('폴더가 지정되지 않았습니다.');
       const payload = Object.assign(buildUserExportPayload(), await buildTaskExportPart());
-      const name = `calendar-autobackup-${TODAY_DATE_STR}.json`;
+      const tag = currentCatId === 'main' ? '' : catFileTag() + '-';
+      const name = `calendar-autobackup-${tag}${TODAY_DATE_STR}.json`;
       const fh = await h.getFileHandle(name, { create: true });
       const w = await fh.createWritable(); await w.write(JSON.stringify(payload, null, 2)); await w.close();
       // 보관 개수 초과분 삭제
       const olds = [];
-      for await (const [n, e] of h.entries()) if (e.kind === 'file' && /^calendar-autobackup-\d{4}-\d{2}-\d{2}\.json$/.test(n)) olds.push(n);
+      for await (const [n, e] of h.entries()) if (e.kind === 'file' && n.startsWith('calendar-autobackup-' + tag) && /^\d{4}-\d{2}-\d{2}\.json$/.test(n.slice(('calendar-autobackup-' + tag).length))) olds.push(n);
       olds.sort().reverse().slice(abKeep()).forEach((n) => h.removeEntry(n).catch(() => {}));
-      try { localStorage.setItem('kr_wall_cal_auto_backup_last', TODAY_DATE_STR); } catch (e) { /* 무시 */ }
+      try { localStorage.setItem(catKey('kr_wall_cal_auto_backup_last'), TODAY_DATE_STR); } catch (e) { /* 무시 */ }
       abState.lastError = '';
       markBackupDone();
       return name;
@@ -2650,6 +2748,66 @@
         ${abState.lastError ? `<p class="ab-warn">최근 자동 백업 실패: ${escapeHtml(abState.lastError)}</p>` : ''}`;
     }
     async function openAutoBackupModal() { await abLoad(); renderAutoBackupModal(); s2Open('autoBackupModal'); }
+
+    // ----- 카테고리 전환 · 관리 -----
+    function renderCatMenu() {
+      document.getElementById('catBtnName').textContent = currentCat().name;
+      const menu = document.getElementById('catMenu');
+      menu.innerHTML = categories.map((c) => `<button type="button" role="menuitem" class="cat-item ${c.id === currentCatId ? 'is-cur' : ''}" data-cat-go="${escapeHtml(c.id)}"><span class="ck">${c.id === currentCatId ? '✓' : ''}</span>${escapeHtml(c.name)}</button>`).join('')
+        + `<div class="cat-sep"></div><button type="button" role="menuitem" class="cat-item" data-cat-manage><span class="ck">⚙</span>카테고리 관리</button>`;
+      menu.querySelectorAll('[data-cat-go]').forEach((b) => b.addEventListener('click', () => { closeCatMenu(); switchCategory(b.dataset.catGo); }));
+      menu.querySelector('[data-cat-manage]').addEventListener('click', () => { closeCatMenu(); openCatModal(); });
+    }
+    function closeCatMenu() { document.getElementById('catMenu').classList.add('hidden'); document.getElementById('catBtn').setAttribute('aria-expanded', 'false'); }
+    let catDelArmed = null;
+    function renderCatModal() {
+      const ul = document.getElementById('catList');
+      ul.innerHTML = categories.map((c) => `<li>
+          <input type="text" maxlength="20" value="${escapeHtml(c.name)}" data-cat-name="${escapeHtml(c.id)}" aria-label="카테고리 이름" />
+          ${c.id === currentCatId ? '<span class="cat-tag">사용 중</span>' : `<button type="button" class="cat-del" data-cat-open="${escapeHtml(c.id)}">전환</button>`}
+          ${c.id === currentCatId || categories.length < 2 ? '' : `<button type="button" class="cat-del ${catDelArmed === c.id ? 'is-armed' : ''}" data-cat-del="${escapeHtml(c.id)}" title="이 카테고리의 데이터를 모두 지웁니다">${catDelArmed === c.id ? '한 번 더 누르면 삭제' : '삭제'}</button>`}
+        </li>`).join('');
+      ul.querySelectorAll('[data-cat-name]').forEach((inp) => inp.addEventListener('change', () => {
+        const c = categories.find((x) => x.id === inp.dataset.catName); const v = inp.value.trim().slice(0, 20);
+        if (!c) return;
+        if (!v || categories.some((x) => x !== c && x.name === v)) { inp.value = c.name; showToast(!v ? '이름을 입력해 주세요.' : '같은 이름의 카테고리가 있습니다.'); return; }
+        c.name = v; saveCategories(); renderCatMenu(); showToast(`카테고리 이름을 "${v}"(으)로 바꿨습니다.`);
+      }));
+      ul.querySelectorAll('[data-cat-open]').forEach((b) => b.addEventListener('click', () => switchCategory(b.dataset.catOpen)));
+      ul.querySelectorAll('[data-cat-del]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.dataset.catDel;
+        if (catDelArmed !== id) { catDelArmed = id; renderCatModal(); return; }
+        const c = categories.find((x) => x.id === id); catDelArmed = null;
+        CAT_DATA_KEYS.forEach((k) => { try { localStorage.removeItem(catKey('kr_wall_cal_' + k, id)); } catch (e) { /* 무시 */ } });
+        try { indexedDB.deleteDatabase(catDbName(id)); } catch (e) { /* 무시 */ }
+        categories = categories.filter((x) => x.id !== id); saveCategories();
+        renderCatModal(); renderCatMenu();
+        showToast(`"${c ? c.name : ''}" 카테고리와 그 데이터를 삭제했습니다.`);
+      }));
+    }
+    function openCatModal() { catDelArmed = null; renderCatModal(); s2Open('catModal'); }
+    function setupCategories() {
+      renderCatMenu();
+      document.title = currentCatId === 'main' ? document.title : `${document.title} · ${currentCat().name}`;
+      const btn = document.getElementById('catBtn'), menu = document.getElementById('catMenu');
+      btn.addEventListener('click', (e) => { e.stopPropagation(); const open = menu.classList.contains('hidden'); menu.classList.toggle('hidden', !open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+      document.addEventListener('mousedown', (e) => { if (!menu.classList.contains('hidden') && !e.target.closest('.cat-wrap')) closeCatMenu(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) closeCatMenu(); });
+      S2_MODALS.push('catModal');
+      const m = document.getElementById('catModal');
+      m.addEventListener('mousedown', (e) => { if (e.target === m) s2Close('catModal'); });
+      m.querySelectorAll('[data-s2-close]').forEach((b) => b.addEventListener('click', () => s2Close('catModal')));
+      const add = () => {
+        const inp = document.getElementById('catAddName'); const v = inp.value.trim().slice(0, 20);
+        if (!v) { inp.focus(); return; }
+        if (categories.some((x) => x.name === v)) { showToast('같은 이름의 카테고리가 있습니다.'); return; }
+        const id = 'c' + Date.now().toString(36);
+        categories.push({ id, name: v }); saveCategories(); inp.value = '';
+        renderCatModal(); renderCatMenu(); showToast(`"${v}" 카테고리를 만들었습니다. 목록의 "전환"을 누르면 그 카테고리로 바뀝니다.`);
+      };
+      document.getElementById('catAddBtn').addEventListener('click', add);
+      document.getElementById('catAddName').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    }
 
     function setupCommercial() {
       document.getElementById('openHolidayBtn').addEventListener('click', () => { document.getElementById('settingsMenu').classList.add('hidden'); document.getElementById('settingsBtn').setAttribute('aria-expanded', 'false'); openHolidayModal(); });
@@ -2827,9 +2985,9 @@
 
     function loadStoredData() {
       try {
-        const savedMemos = localStorage.getItem('kr_wall_cal_memos_v1');
-        const savedTax = localStorage.getItem('kr_wall_cal_tax_v1');
-        const savedHolidays = localStorage.getItem('kr_wall_cal_custom_holidays_v1');
+        const savedMemos = localStorage.getItem(catKey('kr_wall_cal_memos_v1'));
+        const savedTax = localStorage.getItem(catKey('kr_wall_cal_tax_v1'));
+        const savedHolidays = localStorage.getItem(catKey('kr_wall_cal_custom_holidays_v1'));
         if (savedMemos !== null) userMemos = JSON.parse(savedMemos) || {};
         if (savedTax !== null) taxMemos = JSON.parse(savedTax) || {};
         if (savedHolidays !== null) {
@@ -2842,30 +3000,30 @@
         console.warn('저장된 데이터를 불러오는 중 오류 발생:', e);
       }
       try {
-        memoGroups = normalizeMemoGroups(JSON.parse(localStorage.getItem('kr_wall_cal_memo_groups_v1') || '[]'));
-        const mp = JSON.parse(localStorage.getItem('kr_wall_cal_memo_group_map_v1') || '{}');
+        memoGroups = normalizeMemoGroups(JSON.parse(localStorage.getItem(catKey('kr_wall_cal_memo_groups_v1')) || '[]'));
+        const mp = JSON.parse(localStorage.getItem(catKey('kr_wall_cal_memo_group_map_v1')) || '{}');
         memoGroupMap = mp && typeof mp === 'object' ? mp : {};
       } catch (e) { memoGroups = []; memoGroupMap = {}; }
       try {
-        const rm = JSON.parse(localStorage.getItem('kr_wall_cal_memo_rich_v1') || '{}');
+        const rm = JSON.parse(localStorage.getItem(catKey('kr_wall_cal_memo_rich_v1')) || '{}');
         memoRichMap = {};
         if (rm && typeof rm === 'object') Object.entries(rm).forEach(([k, h]) => { if (typeof h === 'string') memoRichMap[k] = sanitizeRichHtml(h); });
       } catch (e) { memoRichMap = {}; }
-      try { repeatMemos = normalizeRepeatMemos(JSON.parse(localStorage.getItem('kr_wall_cal_repeat_memos_v1') || '[]')); } catch (e) { repeatMemos = []; }
+      try { repeatMemos = normalizeRepeatMemos(JSON.parse(localStorage.getItem(catKey('kr_wall_cal_repeat_memos_v1')) || '[]')); } catch (e) { repeatMemos = []; }
       try {
-        const savedMilestones = localStorage.getItem('kr_wall_cal_milestones_v1');
+        const savedMilestones = localStorage.getItem(catKey('kr_wall_cal_milestones_v1'));
         milestones = savedMilestones !== null ? normalizeMilestones(JSON.parse(savedMilestones)) : [];
       } catch (e) {
         milestones = [];
       }
       try {
-        const savedRisks = localStorage.getItem('kr_wall_cal_risks_v1');
+        const savedRisks = localStorage.getItem(catKey('kr_wall_cal_risks_v1'));
         risks = savedRisks ? normalizeRisks(JSON.parse(savedRisks)) : [];
       } catch (e) {
         risks = [];
       }
       try {
-        const savedBookmarks = localStorage.getItem('kr_wall_cal_bookmarks_v1');
+        const savedBookmarks = localStorage.getItem(catKey('kr_wall_cal_bookmarks_v1'));
         bookmarks = savedBookmarks !== null ? normalizeBookmarks(JSON.parse(savedBookmarks)) : [];
       } catch (e) {
         bookmarks = [];
@@ -2875,16 +3033,16 @@
     function saveStoredData() {
       try {
         sanitizeUserData();
-        localStorage.setItem('kr_wall_cal_memos_v1', JSON.stringify(userMemos));
-        localStorage.setItem('kr_wall_cal_tax_v1', JSON.stringify(taxMemos));
-        localStorage.setItem('kr_wall_cal_custom_holidays_v1', JSON.stringify(savedCustomHolidays));
-        localStorage.setItem('kr_wall_cal_bookmarks_v1', JSON.stringify(bookmarks));
-        localStorage.setItem('kr_wall_cal_milestones_v1', JSON.stringify(milestones));
+        localStorage.setItem(catKey('kr_wall_cal_memos_v1'), JSON.stringify(userMemos));
+        localStorage.setItem(catKey('kr_wall_cal_tax_v1'), JSON.stringify(taxMemos));
+        localStorage.setItem(catKey('kr_wall_cal_custom_holidays_v1'), JSON.stringify(savedCustomHolidays));
+        localStorage.setItem(catKey('kr_wall_cal_bookmarks_v1'), JSON.stringify(bookmarks));
+        localStorage.setItem(catKey('kr_wall_cal_milestones_v1'), JSON.stringify(milestones));
         pruneMemoGroupMap();
-        localStorage.setItem('kr_wall_cal_memo_groups_v1', JSON.stringify(memoGroups));
-        localStorage.setItem('kr_wall_cal_memo_group_map_v1', JSON.stringify(memoGroupMap));
-        localStorage.setItem('kr_wall_cal_memo_rich_v1', JSON.stringify(memoRichMap));
-        localStorage.setItem('kr_wall_cal_repeat_memos_v1', JSON.stringify(repeatMemos));
+        localStorage.setItem(catKey('kr_wall_cal_memo_groups_v1'), JSON.stringify(memoGroups));
+        localStorage.setItem(catKey('kr_wall_cal_memo_group_map_v1'), JSON.stringify(memoGroupMap));
+        localStorage.setItem(catKey('kr_wall_cal_memo_rich_v1'), JSON.stringify(memoRichMap));
+        localStorage.setItem(catKey('kr_wall_cal_repeat_memos_v1'), JSON.stringify(repeatMemos));
       } catch (e) {
         console.warn('데이터 저장 중 오류 발생:', e);
       }
@@ -3990,13 +4148,13 @@
     }
     function loadTasks() {
       try {
-        const raw = localStorage.getItem('kr_wall_cal_tasks_v1');
+        const raw = localStorage.getItem(catKey('kr_wall_cal_tasks_v1'));
         tasks = raw ? normalizeTasks(JSON.parse(raw)) : [];
       } catch (e) { tasks = []; }
     }
     function saveTasks() {
       if (cellView === 'task') refreshCellsSoon();
-      try { localStorage.setItem('kr_wall_cal_tasks_v1', JSON.stringify(tasks)); }
+      try { localStorage.setItem(catKey('kr_wall_cal_tasks_v1'), JSON.stringify(tasks)); }
       catch (e) { console.warn('주요업무 저장 오류:', e); showToast('주요업무 저장 중 오류가 발생했습니다.'); }
     }
     function touchTask(t) { t.updatedAt = new Date().toISOString(); }
@@ -4007,7 +4165,7 @@
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('IndexedDB 없음'));
         let req;
-        try { req = indexedDB.open('kr_wall_cal_files', 1); } catch (e) { return reject(e); }
+        try { req = indexedDB.open(catDbName(), 1); } catch (e) { return reject(e); }
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains('attachments')) {
@@ -4999,7 +5157,7 @@
       }));
     }
     function saveRisks() {
-      try { localStorage.setItem('kr_wall_cal_risks_v1', JSON.stringify(risks)); }
+      try { localStorage.setItem(catKey('kr_wall_cal_risks_v1'), JSON.stringify(risks)); }
       catch (e) { console.warn('위험관리 저장 오류:', e); showToast('위험관리 저장 중 오류가 발생했습니다.'); }
     }
     function riskGrade(r) {
@@ -5560,6 +5718,7 @@
       sanitizeUserData();
       return {
         schema: 'kr-wall-calendar-user-data-v2',
+        category: currentCat().name,
         exportedAt: new Date().toISOString(),
         userMemos: JSON.parse(JSON.stringify(userMemos)),
         memoGroups: JSON.parse(JSON.stringify(memoGroups)),
@@ -5856,7 +6015,7 @@ ${merges}
             Object.keys(payload.customHolidays).length +
             Object.keys(payload.customBottomNotes).length;
           const handle = await window.showSaveFilePicker({
-            suggestedName: `calendar-backup-${TODAY_DATE_STR}.json`,
+            suggestedName: `calendar-backup-${catFileTag()}-${TODAY_DATE_STR}.json`,
             types: [{ description: '달력 전체 백업 (JSON)', accept: { 'application/json': ['.json'] } }]
           });
           Object.assign(payload, await buildTaskExportPart());
@@ -5865,9 +6024,9 @@ ${merges}
           await writable.close();
           markBackupDone();
           showToast(`${backupCountText(payload)}을 "${handle.name}"에 백업했습니다.`);
-          return;
+          return true;
         } catch (err) {
-          if (err && err.name === 'AbortError') return; // 사용자가 취소
+          if (err && err.name === 'AbortError') return false; // 사용자가 취소
           console.warn('저장 대화상자 사용 불가, 기본 다운로드로 대체:', err);
         }
       }
@@ -5883,7 +6042,7 @@ ${merges}
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `calendar-backup-${TODAY_DATE_STR}.json`;
+        link.download = `calendar-backup-${catFileTag()}-${TODAY_DATE_STR}.json`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -5891,10 +6050,46 @@ ${merges}
 
         markBackupDone();
         showToast(`${backupCountText(payload)}을 백업 파일로 저장했습니다.`);
+        return true;
       } catch (err) {
         console.error('Export 오류:', err);
         showToast('내보내기 중 오류가 발생했습니다.');
+        return false;
       }
+    }
+
+    // ----- 전체 백업: 백업만 / 백업 후 초기화 -----
+    function backupModeValue() { const r = document.querySelector('input[name="backupMode"]:checked'); return r ? r.value : 'keep'; }
+    function syncBackupModal() {
+      const reset = backupModeValue() === 'reset';
+      document.getElementById('backupConfirmRow').classList.toggle('hidden', !reset);
+      const ok = document.getElementById('backupOkBtn');
+      ok.classList.toggle('is-danger', reset);
+      ok.textContent = reset ? '백업 후 초기화' : '백업';
+      ok.disabled = reset && !document.getElementById('backupConfirmCheck').checked;
+    }
+    function openBackupModal() {
+      document.getElementById('backupInfo').textContent = `카테고리 "${currentCat().name}" · ${backupCountText({ userMemos, milestones, tasks, risks })}${repeatMemos.length ? `, 반복 메모 ${repeatMemos.length}건` : ''}${attachments.length ? `, 첨부 ${attachments.length}건` : ''}`;
+      document.querySelector('input[name="backupMode"][value="keep"]').checked = true;
+      document.getElementById('backupConfirmCheck').checked = false;
+      syncBackupModal();
+      const m = document.getElementById('backupModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeBackupModal() {
+      const m = document.getElementById('backupModal');
+      if (m.classList.contains('hidden')) return false;
+      m.classList.add('hidden'); m.classList.remove('flex');
+      return true;
+    }
+    async function runBackup() {
+      const reset = backupModeValue() === 'reset';
+      if (reset && !document.getElementById('backupConfirmCheck').checked) return;
+      closeBackupModal();
+      const ok = await exportUserSchedulesToJson();
+      if (!ok || !reset) { if (!ok && reset) showToast('백업이 완료되지 않아 초기화하지 않았습니다.'); return; }
+      await clearAllUserData();
+      renderCalendar(); renderRiskList(); renderTaskList();
+      setTimeout(() => showToast('백업을 저장하고 모든 데이터를 초기화했습니다.'), 2600);
     }
 
     // ----- 전체 복원: 합치기 / 현재 데이터 삭제 후 복원 -----
@@ -5915,7 +6110,8 @@ ${merges}
       pendingRestoreText = text;
       const when = parsed.exportedAt ? new Date(parsed.exportedAt) : null;
       document.getElementById('restoreInfo').textContent =
-        `${fileName ? `"${fileName}" · ` : ''}${when && !isNaN(when) ? `${when.getFullYear()}. ${when.getMonth() + 1}. ${when.getDate()}. 백업 · ` : ''}${backupCountText(parsed)}`;
+        `${fileName ? `"${fileName}" · ` : ''}${when && !isNaN(when) ? `${when.getFullYear()}. ${when.getMonth() + 1}. ${when.getDate()}. 백업 · ` : ''}${backupCountText(parsed)}`
+        + ` → 지금 카테고리 "${currentCat().name}"에 복원합니다.${parsed.category && parsed.category !== currentCat().name ? ` (이 백업은 "${parsed.category}" 카테고리에서 만든 것입니다. 다른 카테고리에 넣으려면 취소하고 위쪽 카테고리를 바꾼 뒤 복원하세요.)` : ''} 다른 카테고리의 데이터는 바뀌지 않습니다.`;
       document.querySelector('input[name="restoreMode"][value="merge"]').checked = true;
       document.getElementById('restoreConfirmCheck').checked = false;
       syncRestoreModal();
@@ -6214,7 +6410,7 @@ ${merges}
         }
       });
 
-      exportBtn.addEventListener('click', exportUserSchedulesToJson);
+      exportBtn.addEventListener('click', openBackupModal);
       document.getElementById('memoToMilestoneBtn').addEventListener('click', () => {
         const key = activeEditTarget && activeEditTarget.key;
         if (!key) return;
@@ -6301,6 +6497,7 @@ ${merges}
       setupRiskUi();
       setupSeason2();
       setupCommercial();
+      setupCategories();
 
       document.getElementById('memoGroupSelect').addEventListener('change', (e) => {
         const sel = e.target;
@@ -6360,6 +6557,11 @@ ${merges}
       ['exportUserDataBtn', 'importUserDataBtn', 'excelExportBtn'].forEach((id) => document.getElementById(id).addEventListener('click', () => toggleSettings(false)));
       setMenu.querySelector('a.set-item').addEventListener('click', () => toggleSettings(false));
       document.querySelectorAll('input[name="restoreMode"]').forEach((r) => r.addEventListener('change', syncRestoreModal));
+      document.querySelectorAll('input[name="backupMode"]').forEach((r) => r.addEventListener('change', syncBackupModal));
+      document.getElementById('backupConfirmCheck').addEventListener('change', syncBackupModal);
+      document.getElementById('backupCancelBtn').addEventListener('click', closeBackupModal);
+      document.getElementById('backupOkBtn').addEventListener('click', runBackup);
+      document.getElementById('backupModal').addEventListener('mousedown', (e) => { if (e.target.id === 'backupModal') closeBackupModal(); });
       document.getElementById('restoreConfirmCheck').addEventListener('change', syncRestoreModal);
       document.getElementById('restoreCancelBtn').addEventListener('click', closeRestoreModal);
       document.getElementById('restoreOkBtn').addEventListener('click', runRestore);
@@ -6450,6 +6652,7 @@ ${merges}
         if (e.key === 'Escape' && s2CloseTop()) return;
         if (e.key === 'Escape' && closeMemoGroupModal()) return;
         if (e.key === 'Escape' && closeRestoreModal()) return;
+        if (e.key === 'Escape' && closeBackupModal()) return;
         if (e.key === 'Escape') { closeMemoModal(); closeMilestoneModal(); closeExcelModal(); if (!document.getElementById('taskLightbox').classList.contains('hidden')) { closeLightbox(); return; } closeRiskModal(); closeTaskModal(); }
       });
     });
